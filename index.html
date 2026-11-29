@@ -676,7 +676,7 @@ function renderTradingPage(){
  $('ltMembershipButton').onclick=()=>{location.hash='#menu-subscriptions'};
  const paymentRef=new URLSearchParams(location.search).get('reference')||new URLSearchParams(location.search).get('trxref')||localStorage.getItem('mwLearnTradingPaymentRef');
  if(paymentRef){membershipRequest('verify',{reference:paymentRef}).then(d=>{if(d.verified){localStorage.removeItem('mwLearnTradingPaymentRef');$('ltFundStatus').textContent='Payment confirmed. Your virtual funds balance has been updated.';load();}}).catch(e=>{$('ltFundStatus').textContent=e.message;$('ltFundStatus').classList.add('error')})}
- setDirection('up');updatePotential();load();setInterval(refreshQuotes,15000);setInterval(load,45000);
+ if(window.__mwLearnTradingTimers)window.__mwLearnTradingTimers.forEach(clearInterval);setDirection('up');updatePotential();load();const quoteTimer=setInterval(()=>{if(!$('ltBalance')){clearInterval(quoteTimer);return}refreshQuotes()},15000);const portfolioTimer=setInterval(()=>{if(!$('ltBalance')){clearInterval(portfolioTimer);return}load()},45000);window.__mwLearnTradingTimers=[quoteTimer,portfolioTimer];
 }
 function renderAffiliatePage(){
  $('menuPageIntro').textContent='Invite people to join MyWorld with your personal referral link. Referral registrations are tracked; commission rules and payouts will be announced when the programme is formally enabled.';
