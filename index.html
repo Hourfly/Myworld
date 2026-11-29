@@ -195,7 +195,7 @@ html[data-theme="light"] .tab.active{background:#E8EAF8}
 <script>
 const API='https://wjffjcaloydlkcuxychf.supabase.co',KEY='sb_publishable_sFkmhaGDNPfyyMMs5tiagQ_RBCZAOUB',STORE='sb-wjffjcaloydlkcuxychf-auth-token';
 const $=id=>document.getElementById(id);let token='';
-function applyPrefs(){const theme=localStorage.getItem('myworld-theme')||'light',size=localStorage.getItem('myworld-text-size')||'normal';document.documentElement.dataset.theme=theme;document.documentElement.style.fontSize=size==='large'?'17px':size==='xlarge'?'19px':'16px';if($('theme'))$('theme').value=theme;if($('textSize'))$('textSize').value=size}
+function applyPrefs(){if(!localStorage.getItem('myworld-theme-fix-v1')){localStorage.setItem('myworld-theme','light');localStorage.setItem('myworld-theme-fix-v1','1')}const theme=localStorage.getItem('myworld-theme')||'light',size=localStorage.getItem('myworld-text-size')||'normal';document.documentElement.dataset.theme=theme;document.documentElement.style.fontSize=size==='large'?'17px':size==='xlarge'?'19px':'16px';if($('theme'))$('theme').value=theme;if($('textSize'))$('textSize').value=size}
 applyPrefs();
 let currentUserEmail='',authReady=false;const ADMIN_EMAIL='ugohjeremiah16@gmail.com';
 let myWorldFeatureFlags=null,featureSyncBusy=false;
@@ -260,7 +260,7 @@ function renderMenuPage(key){if(key==='admin'&&(!authReady||currentUserEmail!==A
  if(key==='myworld-card'){renderMyWorldCardPage();return;}
  if(key==='wallet'){renderWalletRoom();return;}
  if(key==='social'){renderMySocialPage();return;}
- if(key==='spiderweb'){renderSpiderWebPage();return;}
+ if(key==='spiderweb'){if(typeof window.renderSpiderWebPage==='function')window.renderSpiderWebPage();return;}
  if(key==='subscriptions'){renderMembershipPage();return}
  if(key==='support'){renderSupportPage();return}
  if(key==='withdraw'){renderWithdrawPage();return}
