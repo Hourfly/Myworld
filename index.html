@@ -196,6 +196,7 @@ html[data-theme="light"] .tab.active{background:#E8EAF8}
 const API='https://wjffjcaloydlkcuxychf.supabase.co',KEY='sb_publishable_sFkmhaGDNPfyyMMs5tiagQ_RBCZAOUB',STORE='sb-wjffjcaloydlkcuxychf-auth-token';
 const $=id=>document.getElementById(id);let token='';
 function applyPrefs(){const theme=localStorage.getItem('myworld-theme')||'dark',size=localStorage.getItem('myworld-text-size')||'normal';document.documentElement.dataset.theme=theme;document.documentElement.style.fontSize=size==='large'?'17px':size==='xlarge'?'19px':'16px';if($('theme'))$('theme').value=theme;if($('textSize'))$('textSize').value=size}
+applyPrefs();
 let currentUserEmail='',authReady=false;const ADMIN_EMAIL='ugohjeremiah16@gmail.com';
 let myWorldFeatureFlags=null,featureSyncBusy=false;
 function updateComingSoonRoomAccess(){const admin=authReady&&currentUserEmail===ADMIN_EMAIL;document.querySelectorAll('[data-coming-soon]').forEach(room=>{room.setAttribute('aria-disabled',admin?'false':'true');room.tabIndex=admin?0:-1;room.title=admin?'Administrator preview access':'Coming soon — available to users when launched'})}
