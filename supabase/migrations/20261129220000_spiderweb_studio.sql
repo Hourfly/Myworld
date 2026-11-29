@@ -106,6 +106,7 @@ create policy spiderweb_sites_owner_update on public.spiderweb_sites for update 
 drop policy if exists spiderweb_sites_owner_delete on public.spiderweb_sites;
 create policy spiderweb_sites_owner_delete on public.spiderweb_sites for delete to authenticated using (owner_id = (select auth.uid()));
 
+create schema if not exists private;
 create or replace function private.spiderweb_has_active_hosting(p_site_id uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.spiderweb_hosting_subscriptions h
