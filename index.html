@@ -298,6 +298,89 @@ function membershipMoney(kobo){return new Intl.NumberFormat('en-NG',{style:'curr
 function membershipPeriod(plan){return plan.is_lifetime?'Lifetime access':Number(plan.duration_months)+' months access'}
 function membershipRequest(action,extra={}){const session=getStoredSession(),access=session?.access_token||token;if(!access)throw Error('Please sign in before managing your membership.');return fetch(API+'/functions/v1/paystack',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json'},body:JSON.stringify({action,...extra})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||d.message||'Membership request failed.');return d})}
 
+function membershipEscape(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function membershipRead(path){
+ const session=getStoredSession(),access=session?.access_token||token;
+ if(!access)throw Error('Your sign-in session is missing. Please sign in again.');
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+ try{const response=await fetch(API+'/rest/v1/'+path,{headers:{apikey:KEY,Authorization:'Bearer '+access},signal:controller.signal});const data=await response.json().catch(()=>[]);if(!response.ok)throw Error(data.message||data.error||'Membership information could not be loaded.');return data}
+ catch(e){if(e.name==='AbortError')throw Error('Membership is taking too long to load. Please try again.');throw e}
+ finally{clearTimeout(timeout)}
+}
+function renderMembershipPage(){
+ $('menuPageIntro').textContent='Compare membership levels, view your current access and manage premium membership securely.';
+ $('menuPageContent').innerHTML='<style>'+
+ '.membership-room{display:grid;gap:15px;color:var(--text);min-width:0}.membership-room *{box-sizing:border-box}'+
+ '.membership-room-hero{position:relative;overflow:hidden;padding:22px;border:1px solid color-mix(in srgb,var(--violet) 30%,var(--line));border-radius:22px;background:radial-gradient(ellipse at 95% 0%,color-mix(in srgb,var(--violet) 18%,transparent),transparent 48%),var(--card)}'+
+ '.membership-room-hero small{font-size:10px;font-weight:850;letter-spacing:1.4px;color:var(--violet)}.membership-room-hero h2{margin:8px 0 6px;font-size:clamp(23px,5vw,31px);color:var(--text)}.membership-room-hero p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}'+
+ '.membership-room-current{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.membership-room-current strong{display:block;font-size:14px;color:var(--text)}.membership-room-current small{display:block;margin-top:4px;color:var(--muted);font-size:11px}.membership-room-check{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--mint) 14%,var(--card));color:var(--mint);font-size:20px}'+
+ '.membership-room-heading h3{margin:0;font-size:17px;color:var(--text)}.membership-room-heading p{margin:4px 0 0;color:var(--muted);font-size:11px}'+
+ '.membership-room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.membership-room-plan{display:flex;flex-direction:column;min-width:0;padding:17px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text);box-shadow:0 8px 24px #0000000a}.membership-room-plan.gold{border-top:3px solid #c69a45}.membership-room-plan.diamond{border-top:3px solid #56a9c0}.membership-room-plan.platinum{border-top:3px solid #8b7be1}.membership-room-plan.lifetime{border-top:3px solid #b58a43}'+
+ '.membership-room-plan h4{margin:12px 0 3px;font-size:20px;color:var(--text)}.membership-room-plan small{color:var(--muted);font-size:11px}.membership-room-price{margin:14px 0 3px;font-size:26px;font-weight:850;color:var(--text);overflow-wrap:anywhere}.membership-room-benefits{display:grid;gap:8px;margin:13px 0 17px;padding:0;list-style:none;flex:1}.membership-room-benefits li{display:flex;gap:8px;color:var(--muted);font-size:11px;line-height:1.45}.membership-room-benefits li:before{content:"✓";color:var(--mint);font-weight:900}.membership-room-plan .action{width:100%;margin-top:auto}.membership-room-plan button:disabled{opacity:.55}.membership-room-status{min-height:18px;margin:0;color:var(--muted);font-size:12px;line-height:1.5}.membership-room-status.error{color:#d45b67}.membership-room-note{padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--muted);font-size:11px;line-height:1.6}'+
+ '@media(max-width:560px){.membership-room-grid{grid-template-columns:1fr}.membership-room-hero{padding:19px}}@media(min-width:900px){.membership-room-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}'+
+ '</style><div class="membership-room"><section class="membership-room-hero"><small>MYWORLD MEMBERSHIP</small><h2>More access. More possibilities.</h2><p>Explore membership levels, compare benefits and manage your premium access from one place.</p></section><section class="membership-room-current" id="membershipCurrent"><div><strong>Checking your membership…</strong><small>Your current access will appear here.</small></div><span class="membership-room-check">♛</span></section><div class="membership-room-heading"><h3>Choose your membership</h3><p>All prices are displayed in Nigerian naira.</p></div><div id="membershipPlans" class="membership-room-grid" aria-live="polite"><div class="membership-room-note">Loading available plans…</div></div><p class="membership-room-status" id="membershipStatus" role="status" aria-live="polite"></p><div class="membership-room-note">Payments are securely processed by Paystack. Membership is activated only after payment verification. Lifetime membership is a one-time purchase.</div></div>';
+ loadMembershipRoom();
+}
+async function loadMembershipRoom(){
+ const plansBox=$('membershipPlans'),currentBox=$('membershipCurrent'),status=$('membershipStatus');
+ if(!plansBox||!currentBox)return;
+ plansBox.innerHTML='<div class="membership-room-note">Loading available plans…</div>';
+ if(status){status.textContent='';status.classList.remove('error')}
+ try{
+  const [plans,memberships]=await Promise.all([
+   membershipRead('membership_plans?select=slug,name,price_kobo,duration_months,is_lifetime,sort_order,highlights&is_available=eq.true&order=sort_order.asc'),
+   membershipRead('user_memberships?select=plan_slug,starts_at,expires_at,status')
+  ]);
+  const current=Array.isArray(memberships)?memberships[0]:null,active=!!current&&current.status==='active'&&(!current.expires_at||new Date(current.expires_at).getTime()>Date.now());
+  const activePlan=active?(plans||[]).find(p=>p.slug===current.plan_slug):null;
+  currentBox.innerHTML=active?'<div><strong>'+membershipEscape(activePlan?.name||current.plan_slug)+' membership active</strong><small>'+(current.expires_at?'Access until '+new Date(current.expires_at).toLocaleDateString():'Lifetime access · No expiry')+'</small></div><span class="membership-room-check">✓</span>':'<div><strong>No active membership</strong><small>Choose a plan below to unlock its included benefits.</small></div><span class="membership-room-check">♛</span>';
+  const icons={gold:'✦',diamond:'◇',platinum:'✧',lifetime:'♛'},labels={gold:'Popular',diamond:'Enhanced',platinum:'Premium',lifetime:'One-time'};
+  const ordered=(plans||[]).slice().sort((a,b)=>membershipPlanOrder.indexOf(a.slug)-membershipPlanOrder.indexOf(b.slug));
+  if(!ordered.length){plansBox.innerHTML='<div class="membership-room-note">No membership plans are currently available. Please check back later.</div>';return}
+  plansBox.innerHTML=ordered.map(plan=>{
+   const slug=membershipEscape(plan.slug),name=membershipEscape(plan.name),benefits=Array.isArray(plan.highlights)?plan.highlights:[];
+   const already=active&&current.plan_slug===plan.slug,period=membershipPeriod(plan);
+   return '<article class="membership-room-plan '+slug+'"><div><span>'+ (icons[plan.slug]||'✦') +' &nbsp; '+(labels[plan.slug]||'MEMBERSHIP')+'</span></div><h4>'+name+'</h4><small>'+membershipEscape(period)+'</small><div class="membership-room-price">'+membershipEscape(membershipMoney(plan.price_kobo))+'</div><ul class="membership-room-benefits">'+benefits.map(x=>'<li>'+membershipEscape(x)+'</li>').join('')+'</ul><button class="action '+(already?'secondary':'')+'" type="button" data-membership-buy="'+slug+'" '+(already?'disabled':'')+'>'+(already?'Current plan':'Continue with '+name)+'</button></article>';
+  }).join('');
+ }catch(e){
+  currentBox.innerHTML='<div><strong>Membership status unavailable</strong><small>'+membershipEscape(e.message)+'</small></div><span class="membership-room-check">!</span>';
+  plansBox.innerHTML='<div class="membership-room-note">We could not load membership plans. <button type="button" id="membershipRetry" class="action secondary">Try again</button></div>';
+  const retry=$('membershipRetry');if(retry)retry.onclick=loadMembershipRoom;
+  if(status){status.textContent=e.message;status.classList.add('error')}
+ }
+}
+async function startMembershipPurchase(planSlug){
+ if(membershipBusy)return;
+ const button=document.querySelector('[data-membership-buy="'+planSlug+'"]'),status=$('membershipStatus');
+ if(button){button.disabled=true;button.textContent='Preparing checkout…'}
+ if(status){status.textContent='Connecting to Paystack securely…';status.classList.remove('error')}
+ membershipBusy=true;
+ try{
+  const callback=location.origin+location.pathname+'?membership_return=1#menu-subscriptions';
+  const result=await membershipRequest('membership-initialize',{plan_slug:planSlug,callback_url:callback});
+  if(!result.authorization_url)throw Error('Secure checkout could not be started.');
+  localStorage.setItem('myworld-pending-payment-kind','membership');
+  localStorage.setItem('myworld-pending-membership-plan',planSlug);
+  localStorage.setItem('myworld-pending-membership-reference',result.reference||'');
+  location.assign(result.authorization_url);
+ }catch(e){
+  if(status){status.textContent=e.message;status.classList.add('error')}
+  if(button){button.disabled=false;button.textContent='Try again'}
+  membershipBusy=false;
+ }
+}
+async function handleMembershipReturn(reference){
+ const status=$('membershipStatus');
+ if(status){status.textContent='Verifying your membership payment…';status.classList.remove('error')}
+ try{
+  const result=await membershipRequest('membership-verify',{reference});
+  if(!result.verified)throw Error(result.message||'Payment is not confirmed yet. Refresh this room shortly.');
+  localStorage.removeItem('myworld-pending-payment-kind');localStorage.removeItem('myworld-pending-membership-plan');localStorage.removeItem('myworld-pending-membership-reference');
+  await loadMembershipRoom();
+  if(status)status.textContent='Payment verified. Your membership is now active. Welcome to MyWorld premium!';
+ }catch(e){if(status){status.textContent=e.message;status.classList.add('error')}}
+}
+
 async function adminAction(action,extra={}){
  const session=getStoredSession(),access=session?.access_token||token;
  if(!access)throw Error('Please sign in again.');
