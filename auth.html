@@ -111,12 +111,12 @@ $('authForm').addEventListener('submit',async e=>{
 });
 $('googleBtn').addEventListener('click',()=>{
  const b=$('googleBtn');b.disabled=true;
- const redirect='https://myworld-4by.pages.dev/auth.html';
+ const referral=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);const redirect='https://myworld-4by.pages.dev/auth.html'+(referral.length>=8?'?ref='+encodeURIComponent(referral):'');
  const url=SUPABASE_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirect)+'&apikey='+encodeURIComponent(SUPABASE_KEY);
  location.assign(url);
 });
 $('whatsappBtn').addEventListener('click',()=>notify('WhatsApp verification is not connected yet. It needs a WhatsApp OTP provider and credentials before this button can send a real code.'));
-(async()=>{try{if(readHashSession()){location.replace('index.html');return;}const s=await getSession();if(s)location.replace('index.html');}catch(err){localStorage.removeItem(STORAGE_KEY);notify(err.message);}})();
+(async()=>{try{const oauthReturn=readHashSession();const s=await getSession();if(s){const referral=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);if(oauthReturn&&referral.length>=8){try{await fetch(SUPABASE_URL+'/functions/v1/myworld-services',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'affiliate-attach-referral',referral_code:referral})})}catch(e){console.warn('Referral attribution could not be confirmed',e)}}location.replace('index.html');}}catch(err){localStorage.removeItem(STORAGE_KEY);notify(err.message);}})();
 
 </script>
 </body>
