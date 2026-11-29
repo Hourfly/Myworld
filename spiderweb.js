@@ -40,6 +40,55 @@ function swStyles(){return `
 .sw-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.sw-category{position:relative;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid #e3e7f0;background:#fff;border-radius:14px;padding:12px;cursor:pointer;min-height:67px;transition:.18s}.sw-category:hover{border-color:#a99aff;transform:translateY(-1px)}.sw-category.selected{border:1.5px solid #8068ff;background:#f5f2ff;box-shadow:0 0 0 3px #8068ff12}.sw-category-icon{width:36px;height:36px;border-radius:11px;background:#f0edff;color:#7156ef;display:grid;place-items:center;font-size:18px;flex:none}.sw-category b{display:block;font-size:11px;color:#202b40}.sw-category small{display:block;font-size:9px;color:#8791a4;margin-top:3px}.sw-prompt{min-height:116px!important;font-size:14px!important;line-height:1.7!important}.sw-upload-tile{border:1px dashed #cfd4e2;border-radius:15px;padding:14px;background:#fff}.sw-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sw-feature-grid .sw-choice{display:flex;align-items:center}.sw-step-label{font-size:10px;font-weight:850;letter-spacing:1px;color:#7258eb;text-transform:uppercase;margin-bottom:8px}.sw-modal-divider{height:1px;background:#eaedf3;margin:1px 0}
 @media(max-width:720px){.sw-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-studio-intro{align-items:flex-start;flex-direction:column}.sw-hero-art{width:110px;height:110px}.sw-hero-art svg{width:68px;height:68px}}
 @media(max-width:420px){.sw-category{padding:10px;min-height:62px}.sw-category-icon{width:32px;height:32px}.sw-modal-head{padding:16px}.sw-modal-body{padding:16px}.sw-hero{border-radius:22px}}
+
+/* FUTURE CLASSIC — SpiderWEB Studio */
+.sw-room{--sw-ink:#17191b;--sw-muted:#777b80;--sw-line:#e6e5e0;--sw-paper:#f4f3ef;--sw-gold:#c6a96b;max-width:1360px;gap:25px;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#17191b}
+.sw-hero{min-height:365px;padding:clamp(30px,6vw,76px);border:1px solid #303236;border-radius:4px;background:radial-gradient(ellipse at 82% 22%,#c7a96b22,transparent 28%),linear-gradient(112deg,#111315 0%,#1b1d1e 62%,#252522 100%);box-shadow:none}
+.sw-hero:after{width:420px;height:420px;right:5%;top:-175px;border:1px solid #c6a96b33;box-shadow:0 0 0 45px #c6a96b09,0 0 0 90px #c6a96b06}
+.sw-kicker{font-size:10px;letter-spacing:3px;color:#d7bd87}
+.sw-hero h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(42px,6.2vw,76px);font-weight:400;letter-spacing:-2.6px;line-height:.99;margin:22px 0 17px;max-width:730px}
+.sw-hero p{font-size:14px;line-height:1.9;color:#c3c4c1;max-width:540px}
+.sw-hero-art{width:205px;height:205px;border-radius:50%;border:1px solid #c6a96b55;background:linear-gradient(145deg,#ffffff0d,#ffffff02);transform:none;box-shadow:none}
+.sw-hero-art svg{stroke:#d6bd8b;width:115px;height:115px}
+.sw-btn{border-radius:2px;padding:14px 19px;font-size:11px;letter-spacing:.35px;text-transform:uppercase;box-shadow:none!important}
+.sw-btn.primary,.sw-btn.gold{background:#c6a96b;color:#151515;border:1px solid #c6a96b}
+.sw-btn.primary:hover,.sw-btn.gold:hover{background:#ddc58f;border-color:#ddc58f}
+.sw-btn.ghost{border:1px solid #ffffff55;color:#f6f3eb}
+.sw-stats{gap:0;border-top:1px solid #e4e2dc;border-bottom:1px solid #e4e2dc;background:#fbfaf7}
+.sw-stat{border:0;border-right:1px solid #e8e6e0;border-radius:0;background:transparent;box-shadow:none;padding:22px 24px}
+.sw-stat:last-child{border-right:0}.sw-stat small{letter-spacing:1.5px;color:#85847f}.sw-stat strong{font-family:Georgia,serif;font-size:34px;font-weight:400;letter-spacing:-1px}
+.sw-section-head h3,.sw-studio-intro h4{font-family:Georgia,"Times New Roman",serif;font-size:32px;font-weight:400;letter-spacing:-.7px}
+.sw-project{border:1px solid #e4e2dc;border-radius:2px;box-shadow:none}.sw-project:hover{transform:translateY(-2px);box-shadow:0 14px 34px #1a1a1a0d}
+.sw-project-preview{height:180px;background:linear-gradient(135deg,#e9e6df,#f8f7f3)}
+.sw-project-content{padding:20px}.sw-project h4{font-family:Georgia,serif;font-size:20px;font-weight:400}
+.sw-modal-backdrop{background:#101112d9;backdrop-filter:blur(15px)}
+.sw-modal{width:min(980px,100%);border-radius:3px;background:#f8f7f3;box-shadow:0 35px 100px #0008}
+.sw-modal-head{padding:23px 30px;background:#f8f7f3;border-bottom:1px solid #e5e2da}
+.sw-modal-head h3{font:400 27px Georgia,serif;letter-spacing:-.4px}
+.sw-modal-body{padding:30px;gap:24px}
+.sw-studio-intro{align-items:flex-start;padding:4px 0 18px;border-bottom:1px solid #e3e0d8}
+.sw-studio-intro h4{font-size:clamp(30px,4vw,43px);margin:8px 0 9px}
+.sw-studio-intro p{font-size:13px;max-width:580px;line-height:1.8;color:#666963}
+.sw-ai-label{border:1px solid #d9c89f;background:#f0eadb;color:#725d35;border-radius:2px;padding:10px 13px;letter-spacing:1px;text-transform:uppercase}
+.sw-step-label{color:#967943;letter-spacing:1.8px}
+.sw-field label{color:#454640;font-size:10px;letter-spacing:1.2px}
+.sw-field input,.sw-field textarea,.sw-field select{border:1px solid #dedbd2;border-radius:2px;background:#fff;padding:15px 16px;font-size:13px;color:#20211f}
+.sw-field input:focus,.sw-field textarea:focus,.sw-field select:focus{border-color:#b89a5b;box-shadow:0 0 0 3px #c6a96b20}
+.sw-prompt{min-height:160px!important;font-family:Georgia,serif!important;font-size:17px!important;line-height:1.75!important}
+.sw-category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sw-category{border:1px solid #e3e0d8;border-radius:2px;background:#fff;min-height:72px;padding:12px;transition:background .2s,border-color .2s}
+.sw-category:hover{border-color:#bda36f;background:#fbf8f0;transform:none}
+.sw-category.selected{border:1px solid #9b804c;background:#f2eddf;box-shadow:inset 3px 0 #b99b5d}
+.sw-category-icon{border-radius:2px;background:#f1eee7;color:#78633d}
+.sw-feature-grid{gap:7px}.sw-choice{border-radius:2px;padding:12px;border-color:#e2dfd7}
+.sw-upload-tile{border-radius:2px;border-color:#cfc9bb;background:#fff}
+.sw-modal-divider{background:#e4e0d6}
+.sw-site-detail .sw-detail-top{border-radius:2px;background:#17191b;padding:26px}
+.sw-detail-box{border-radius:2px;box-shadow:none}
+.sw-tabs{border-color:#dedbd2}.sw-tab.active{border-radius:2px;background:#eee7d7;color:#65502b}
+.sw-plan{border-radius:2px}.sw-plan.selected{border:1px solid #a88d57;border-radius:2px;background:#f4efdf;padding:13px 10px}
+@media(max-width:720px){.sw-hero{min-height:310px}.sw-hero-art{width:105px;height:105px}.sw-hero-art svg{width:65px;height:65px}.sw-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-stat:nth-child(2){border-right:0}.sw-stat:nth-child(-n+2){border-bottom:1px solid #e8e6e0}.sw-modal-body{padding:19px}.sw-modal-head{padding:18px}}
+@media(max-width:420px){.sw-hero-art{display:none}.sw-hero h2{font-size:43px}.sw-category{min-height:66px}.sw-studio-intro h4{font-size:32px}}
 </style>`}
 
 function swSetPage(html){$("menuPageContent").innerHTML=swStyles()+html}
@@ -63,8 +112,8 @@ const chosen=site.category||"business";
 const modal=swShowModal(isEdit?"Edit website project":"Create with SpiderWEB",`
 <div class="sw-studio-intro"><div><div class="sw-step-label">YOUR CREATIVE WORKSPACE</div><h4>${isEdit?"Shape your website":"What are we creating today?"}</h4><p>Start with a category, describe your idea, then add the details that make it yours.</p></div><span class="sw-ai-label">✦ AI STUDIO EXPERIENCE</span></div>
 <form id="swCreateForm" class="sw-form-grid">
-<div class="sw-field full"><label>1 · Choose a website category</label><div class="sw-category-grid" id="swCategoryGrid">${categories.map(([id,ico,name,sub])=>'<button type="button" class="sw-category '+(chosen===id?'selected':'')+'" data-category="'+id+'"><span class="sw-category-icon">'+ico+'</span><span><b>'+name+'</b><small>'+sub+'</small></span></button>').join("")}</div><input type="hidden" name="category" value="${swEsc(chosen)}"></div>
-<div class="sw-field full"><label>2 · Tell us about your website</label><textarea class="sw-prompt" name="description" required maxlength="4000" placeholder="Example: Create a modern website for my fashion brand. Show my collections, introduce my story, display a photo gallery and let customers contact me on WhatsApp…">${swEsc(site.description||"")}</textarea><small>Be clear about your audience, what you offer and what visitors should be able to do.</small></div>
+<div class="sw-field full"><div class="sw-step-label">01 / THE CREATIVE BRIEF</div><label>Describe the website you want us to create *</label><textarea class="sw-prompt" name="description" required minlength="20" maxlength="4000" placeholder="Tell us what your website is for, who it should speak to, the style you imagine, what visitors should see, and what actions they should be able to take.\n\nExample: I need an elegant website for my luxury fashion label in Lagos. I want a cinematic home page, our story, a collection gallery, customer testimonials and a WhatsApp enquiry button. Use a refined black, ivory and champagne palette.">${swEsc(site.description||"")}</textarea><small>This brief is essential. Our planned AI website builder will use it to understand your idea and shape the website around your goals.</small></div>
+<div class="sw-field full"><div class="sw-step-label">02 / WEBSITE DIRECTION</div><label>Choose the closest website category</label><div class="sw-category-grid" id="swCategoryGrid">${categories.map(([id,ico,name,sub])=>'<button type="button" class="sw-category '+(chosen===id?'selected':'')+'" data-category="'+id+'"><span class="sw-category-icon">'+ico+'</span><span><b>'+name+'</b><small>'+sub+'</small></span></button>').join("")}</div><input type="hidden" name="category" value="${swEsc(chosen)}"></div>
 <div class="sw-field"><label>Website / brand name</label><input name="name" required maxlength="100" placeholder="e.g. The Studio by Jerry" value="${swEsc(site.name||"")}"></div>
 <div class="sw-field"><label>Website address (slug)</label><input name="slug" required maxlength="60" pattern="[a-zA-Z0-9-]+" placeholder="your-brand" value="${swEsc(site.slug||"")}"><small>Letters, numbers and hyphens only.</small></div>
 <div class="sw-field full"><label>3 · Add your brand logo</label><div class="sw-upload-tile"><input name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>PNG, JPG, WebP or SVG · maximum 5 MB</small></div></div>
@@ -83,7 +132,7 @@ modal.querySelectorAll("[data-category]").forEach(btn=>btn.addEventListener("cli
 form.elements.name.addEventListener("input",()=>{if(!isEdit||!form.elements.slug.dataset.touched)form.elements.slug.value=form.elements.name.value.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")});
 form.elements.slug.addEventListener("input",()=>form.elements.slug.dataset.touched="1");
 modal.querySelector("#swCancelForm").onclick=()=>modal.remove();
-form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('[type="submit"]'),status=modal.querySelector("#swFormStatus");btn.disabled=true;status.textContent="Saving your website project…";try{let logo=site.logo_url||null;if(form.elements.logo.files[0])logo=await swUploadLogo(form.elements.logo.files[0]);const payload={name:form.elements.name.value.trim(),slug:form.elements.slug.value.trim(),description:form.elements.description.value.trim(),url_style:site.url_style||"path",logo_url:logo,theme:{primary:form.elements.primary.value,accent:form.elements.accent.value,background:"#f7f8fc",surface:"#ffffff",text:"#17212b"},sections:[...form.querySelectorAll('[name="sections"]:checked')].map(x=>x.value),contact_address:form.elements.contact_address.value.trim(),whatsapp_enabled:form.elements.whatsapp_enabled.checked,whatsapp_number:form.elements.whatsapp_number.value.trim(),whatsapp_message:form.elements.whatsapp_message.value.trim(),whatsapp_button_text:form.elements.whatsapp_button_text.value.trim()};if(payload.whatsapp_enabled&&!/^\+?[0-9]{8,15}$/.test(payload.whatsapp_number.replace(/\s/g,"")))throw new Error("Enter a valid WhatsApp number with country code.");if(isEdit)await swRequest("site-update",{site_id:site.id,...payload});else await swRequest("site-create",payload);modal.remove();await swLoad()}catch(err){status.textContent=err.message;btn.disabled=false}}
+form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('[type="submit"]'),status=modal.querySelector("#swFormStatus");btn.disabled=true;if(form.elements.description.value.trim().length<20){status.textContent="Please describe your website in at least 20 characters so the studio understands your idea.";btn.disabled=false;return}status.textContent="Saving your website brief and project…";try{let logo=site.logo_url||null;if(form.elements.logo.files[0])logo=await swUploadLogo(form.elements.logo.files[0]);const payload={name:form.elements.name.value.trim(),slug:form.elements.slug.value.trim(),description:form.elements.description.value.trim(),category:form.elements.category.value,url_style:site.url_style||"path",logo_url:logo,theme:{primary:form.elements.primary.value,accent:form.elements.accent.value,background:"#f7f8fc",surface:"#ffffff",text:"#17212b"},sections:[...form.querySelectorAll('[name="sections"]:checked')].map(x=>x.value),contact_address:form.elements.contact_address.value.trim(),whatsapp_enabled:form.elements.whatsapp_enabled.checked,whatsapp_number:form.elements.whatsapp_number.value.trim(),whatsapp_message:form.elements.whatsapp_message.value.trim(),whatsapp_button_text:form.elements.whatsapp_button_text.value.trim()};if(payload.whatsapp_enabled&&!/^\+?[0-9]{8,15}$/.test(payload.whatsapp_number.replace(/\s/g,"")))throw new Error("Enter a valid WhatsApp number with country code.");if(isEdit)await swRequest("site-update",{site_id:site.id,...payload});else await swRequest("site-create",payload);modal.remove();await swLoad()}catch(err){status.textContent=err.message;btn.disabled=false}}
 }
 async function swOpenManage(siteId){const site=swSites.find(s=>s.id===siteId);if(!site)return;swCurrent=site;const h=site.active_hosting;const modal=swShowModal("Website workspace",'<div id="swManageBody"><div class="sw-empty"><p>Opening your website workspace…</p></div></div>');await swRenderManage(modal,site)}
 async function swRenderManage(modal,site){const h=site.active_hosting;const url=swSiteUrl(site);const hostText=h?"Active · expires "+new Date(h.expires_at).toLocaleDateString():"No active hosting";modal.querySelector("#swManageBody").innerHTML=`
