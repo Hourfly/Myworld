@@ -106,17 +106,18 @@ create policy spiderweb_sites_owner_update on public.spiderweb_sites for update 
 drop policy if exists spiderweb_sites_owner_delete on public.spiderweb_sites;
 create policy spiderweb_sites_owner_delete on public.spiderweb_sites for delete to authenticated using (owner_id = (select auth.uid()));
 
-create or replace function public.spiderweb_has_active_hosting(p_site_id uuid)
+create or replace function private.spiderweb_has_active_hosting(p_site_id uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.spiderweb_hosting_subscriptions h
     where h.site_id = p_site_id and h.status = 'active' and h.expires_at > now());
 $$;
-revoke all on function public.spiderweb_has_active_hosting(uuid) from public;
-grant execute on function public.spiderweb_has_active_hosting(uuid) to anon, authenticated;
+grant usage on schema private to anon, authenticated;
+revoke all on function private.spiderweb_has_active_hosting(uuid) from public;
+grant execute on function private.spiderweb_has_active_hosting(uuid) to anon, authenticated;
 
 drop policy if exists spiderweb_sites_public_published on public.spiderweb_sites;
 create policy spiderweb_sites_public_published on public.spiderweb_sites for select to anon
-using (status = 'published' and public.spiderweb_has_active_hosting(id));
+using (status = 'published' and private.spiderweb_has_active_hosting(id));
 
 drop policy if exists spiderweb_hosting_owner_select on public.spiderweb_hosting_subscriptions;
 create policy spiderweb_hosting_owner_select on public.spiderweb_hosting_subscriptions for select to authenticated using (owner_id = (select auth.uid()));
