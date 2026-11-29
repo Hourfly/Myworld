@@ -473,7 +473,31 @@ function openAdminRoom(id){
  if(!target||!room)return;
  if(mwAdminLiveTimer){clearInterval(mwAdminLiveTimer);mwAdminLiveTimer=null;}
  target.onclick=e=>{if(e.target.closest('#mwAdminBack'))openAdminRoom('overview')};
- const roomIcon=id==='support-queue'?'<svg viewBox="0 0 48 48" width="30" height="30" fill="none" aria-hidden="true"><path d="M9 12.5A5.5 5.5 0 0 1 14.5 7h19A5.5 5.5 0 0 1 39 12.5v15a5.5 5.5 0 0 1-5.5 5.5H23l-9 7v-7.2A5.5 5.5 0 0 1 9 27.5v-15Z" stroke="url(#mwChatRoomGradient)" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 18h14M17 24h9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><defs><linearGradient id="mwChatRoomGradient" x1="9" y1="7" x2="39" y2="39"><stop stop-color="#8293FF"/><stop offset="1" stop-color="#20C6AE"/></linearGradient></defs></svg>':room[2];const head='<div class="mw-admin-roombar"><button type="button" class="mw-admin-back" id="mwAdminBack">← Command centre</button><span>ADMIN WORKSPACE / '+walletEsc(room[1])+'</span></div><div class="admin-room-head"><small>MYWORLD ADMINISTRATION · PRIVATE OWNER ACCESS</small><h2><span style="display:inline-flex;vertical-align:middle;margin-right:8px">'+roomIcon+'</span>'+walletEsc(room[1])+'</h2><p>'+walletEsc(room[3])+'</p></div>';
+ const roomDesign='<style id="mwAdminRoomDesign">
+#adminRoomContent{width:100%;max-width:100%;min-width:0;overflow:hidden;display:grid;gap:12px}
+#adminRoomContent *{box-sizing:border-box;min-width:0}
+#adminRoomContent .admin-room-head{position:relative;overflow:hidden;padding:clamp(15px,3.5vw,22px);margin:0 0 2px;border:1px solid color-mix(in srgb,#7185f2 35%,var(--line));border-radius:20px;background:radial-gradient(circle at 92% 4%,#6b7cf044,transparent 35%),linear-gradient(130deg,color-mix(in srgb,var(--card) 88%,#27386d 12%),color-mix(in srgb,var(--card) 90%,#138e83 10%));}
+#adminRoomContent .admin-room-head h2{display:flex;align-items:center;gap:8px;font-size:clamp(19px,4vw,26px);line-height:1.15;margin:8px 0 5px;letter-spacing:-.4px}
+#adminRoomContent .admin-room-head p{font-size:11px;line-height:1.5;color:var(--muted);margin:0;max-width:680px}
+#adminRoomContent .admin-room-head small{font-size:8px;letter-spacing:1.4px;font-weight:900;color:#7183e9}
+#adminRoomContent .panel,#adminRoomContent .admin-stat,#adminRoomContent .menu-page-card,#adminRoomContent .admin-module-note{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:clamp(12px,3vw,17px);box-shadow:0 7px 24px #15224a08}
+#adminRoomContent .panel h2,#adminRoomContent .panel h3{font-size:14px;letter-spacing:-.2px}
+#adminRoomContent .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+#adminRoomContent .admin-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+#adminRoomContent input,#adminRoomContent textarea,#adminRoomContent select{max-width:100%;width:100%;min-height:40px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--page);color:var(--text);font:inherit;font-size:12px}
+#adminRoomContent textarea{resize:vertical;min-height:76px}
+#adminRoomContent button.action{border-radius:11px;min-height:39px;font-weight:800;letter-spacing:.1px}
+#adminRoomContent button:focus-visible,#adminRoomContent input:focus-visible,#adminRoomContent textarea:focus-visible,#adminRoomContent select:focus-visible{outline:2px solid #7285f2;outline-offset:2px}
+#adminRoomContent table{width:100%;border-collapse:separate;border-spacing:0;font-size:11px}
+#adminRoomContent th{background:var(--page);color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.7px}
+#adminRoomContent th,#adminRoomContent td{padding:10px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+#adminRoomContent .section-heading{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+#adminRoomContent .admin-hint,#adminRoomContent .muted{font-size:10px;line-height:1.5;color:var(--muted)}
+#adminRoomContent .planned{display:inline-flex;align-items:center;border-radius:30px;padding:5px 9px;background:color-mix(in srgb,#e8b65b 18%,var(--card));font-size:9px;font-weight:800}
+#adminRoomContent .mw-admin-roombar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0}
+#adminRoomContent .mw-admin-back{border-radius:10px;background:var(--card);border:1px solid var(--line);padding:9px 12px;font-size:10px;font-weight:850}
+@media(max-width:520px){#adminRoomContent .admin-grid{grid-template-columns:1fr}#adminRoomContent .admin-room-head{border-radius:15px}#adminRoomContent .panel{padding:12px}#adminRoomContent table{display:block;overflow-x:auto;white-space:nowrap}}
+</style>';const roomIcon=id==='support-queue'?'<svg viewBox="0 0 48 48" width="30" height="30" fill="none" aria-hidden="true"><path d="M9 12.5A5.5 5.5 0 0 1 14.5 7h19A5.5 5.5 0 0 1 39 12.5v15a5.5 5.5 0 0 1-5.5 5.5H23l-9 7v-7.2A5.5 5.5 0 0 1 9 27.5v-15Z" stroke="url(#mwChatRoomGradient)" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 18h14M17 24h9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><defs><linearGradient id="mwChatRoomGradient" x1="9" y1="7" x2="39" y2="39"><stop stop-color="#8293FF"/><stop offset="1" stop-color="#20C6AE"/></linearGradient></defs></svg>':room[2];const head=roomDesign+'<div class="mw-admin-roombar"><button type="button" class="mw-admin-back" id="mwAdminBack">← Command centre</button><span>ADMIN WORKSPACE / '+walletEsc(room[1])+'</span></div><div class="admin-room-head"><small>MYWORLD ADMINISTRATION · PRIVATE OWNER ACCESS</small><h2><span style="display:inline-flex;vertical-align:middle;margin-right:8px">'+roomIcon+'</span>'+walletEsc(room[1])+'</h2><p>'+walletEsc(room[3])+'</p></div>';
  if(id==='overview'){renderAdminDashboard();return;}
  if(id==='affiliates'){
   target.innerHTML=head+'<div class="panel"><h3>Affiliate programme</h3><p class="admin-hint">10% commission on each referred customer’s first qualifying purchase within 30 days of registration. Minimum payout ₦20,000. Approving a request starts a Paystack transfer.</p><div id="mwAdminAffiliateSummary" class="admin-grid"><p class="muted">Loading affiliates…</p></div></div><div class="panel"><h3>Withdrawal approvals</h3><div id="mwAdminAffiliatePayouts" class="muted">Loading payout requests…</div></div>';
