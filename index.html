@@ -1044,4 +1044,5 @@ $('changePassword').addEventListener('click',async()=>{const a=$('newPassword').
 $('signOut').addEventListener('click',async()=>{const b=$('signOut');b.disabled=true;b.textContent='Signing out…';try{if(token)await fetch(API+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token}})}finally{localStorage.removeItem(STORE);location.replace('auth.html')}});
 boot().catch(e=>{localStorage.removeItem(STORE);$('accountStatus').textContent=e.message;setTimeout(()=>location.replace('auth.html'),1200)});
 </script>
-<script src="spiderweb.js"></script>\n</body></html>
+<script src="spiderweb.js"></script>
+</body></html>
