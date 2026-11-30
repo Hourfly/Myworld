@@ -195,6 +195,7 @@ var originalFetch=window.fetch;window.fetch=function(){var args=arguments;return
 <a class="room searchable coming-soon-room" data-coming-soon href="#projects" data-search="business chat fictional chat mockups"><span class="room-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 11.2a7.8 7.8 0 0 1-8 7.8H6l-3 2v-6a8 8 0 1 1 17-3.8Z"/><path d="M8 10h8M8 14h5"/></svg></span><h3>Business Chat</h3><p>Chat mockups</p><span class="status-tag">COMING SOON</span></a>
 <a class="room searchable" href="#menu-social" data-search="my social digital services subscriptions email accounts social media streaming vpn marketplace"><span class="room-icon pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="8.5" cy="7.5" r="3.2"/><path d="M2.5 20a6 6 0 0 1 12 0M16 4.8a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 4.5 5"/></svg></span><h3>My Social</h3><p>Digital services marketplace</p><span class="status-tag">EXPLORE MARKET</span></a>
 <a class="room searchable" href="#menu-spiderweb" data-search="spiderweb portfolio website builder hosting"><span class="room-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></span><h3>SpiderWEB</h3><p>Portfolio builder</p><span class="status-tag">OPEN STUDIO</span></a>
+<a class="room searchable" href="#menu-nextotp" data-search="nextotp virtual phone numbers sms inbox receive messages number marketplace suppliers"><span class="room-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="2.5" width="14" height="19" rx="2.8"/><path d="M9 6h6M9 17.5h6M8 10h8l-2.2 2.2M16 10l-2.2-2.2"/></svg></span><h3>NextOTP</h3><p>Virtual numbers & SMS</p><span class="status-tag">EXPLORE MARKET</span></a>
 <p class="empty" id="noResults">No experiences match your search.</p>
 </div>
 </section>
@@ -253,6 +254,7 @@ function navigate(){const route=(location.hash||'#home').slice(1);const valid=['
 const menuPages={
 social:["My Social","Discover digital accounts and services from MyWorld. Browse listings, preview available profiles and purchase securely with your Naira wallet or Paystack.",["Search email, social, streaming and VPN listings","Review listing details before buying","Your purchases are delivered privately after payment"]],
 spiderweb:["SpiderWEB","Create and host a refined portfolio or business website, manage client conversations and control your hosting from one private studio.",["Build and preview your website","Publish with 3–12 month managed hosting","Receive client messages and optional WhatsApp enquiries"]],
+nextotp:["NextOTP","Explore approved virtual numbers from independent suppliers and wholesale providers, rent eligible numbers and receive incoming SMS in a private MyWorld inbox.",["Browse available SMS-capable numbers across supported countries","Apply to become a supplier and connect an authorized API or SMS gateway","Manage number inventory, proposed prices and supplier earnings","MyWorld administrator approval is required before numbers become available"]],
 wallet:["Wallet","Your MyWorld wallet will show available, pending and held balances. Deposits will be connected to a verified payment provider; every credit and debit must be recorded on the server.",["Available balance — loaded from your secure wallet ledger","Add money — payment checkout and verified payment webhook required","Pending balance — funds awaiting approval or settlement","Wallet activity — auditable deposits, credits and debits"]],
 "myworld-card":["MyWorld Card","Redeem a MyWorld Card code to add its value directly to your MyWorld wallet. Active cards are checked automatically and can only be redeemed once.",["Enter your unique MyWorld Card code","The site checks its value, status and expiry","Successful redemption credits your wallet immediately","Each card can only be used once"]],redeem:["Redeem Gift Cards","Choose a supported gift-card brand, provide its denomination and upload clear card images. A live quote requires a connected pricing source; submitted cards are credited only after verification and approval.",["Supported brands and denominations — admin-managed list","Card image upload — secure private storage required","Quote — provider-backed rate with timestamp and expiry","Review status — submitted, under review, approved or rejected"]],
 withdraw:["Withdraw Funds","Request a payout from your available wallet balance. Requests must be checked against the server-side balance and sent to the administration queue for review.",["Enter amount and payout destination","Server checks available balance and withdrawal limits","Admin receives a withdrawal request and can approve or reject","Status and payout reference appear in transaction history"]],
@@ -303,7 +305,83 @@ function renderMySocialPage(){
  $('mwSocialMyPurchases').onclick=()=>{view='purchases';cats.style.display='none';roomHead.innerHTML='<section class="mw-social-room-head"><button class="mw-social-back" id="mwSocialRoomsBack" type="button">← Back to My Social rooms</button><div class="mw-social-room-title"><span class="cat-icon">🧾</span><div><h2>My Purchases</h2><p>Your private account deliveries and transaction references</p></div></div></section>';$('mwSocialRoomsBack').onclick=showCategories;$('mwSocialBrowse').classList.remove('active');$('mwSocialMyPurchases').classList.add('active');loadPurchases();};
  showCategories();loadListings();
 }
+function nextOtpEscape(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function renderNextOtpPage(){
+ const root=$('menuPageContent');if(!root)return;
+ $('menuPageIntro').textContent='A multi-country virtual-number marketplace connecting verified suppliers and customers through authorized SMS delivery.';
+ root.innerHTML=`
+ <style>
+ .nh-wrap{display:grid;gap:16px;max-width:1120px;margin:0 auto}
+ .nh-hero{position:relative;overflow:hidden;padding:clamp(20px,4vw,30px);border:1px solid #6c8cff38;border-radius:24px;background:radial-gradient(circle at 85% 10%,#36c9d533,transparent 34%),linear-gradient(125deg,#101a35,#182e56 58%,#123b4b);color:#fff}
+ .nh-hero:after{content:"";position:absolute;width:210px;height:210px;right:-65px;bottom:-105px;border:1px solid #ffffff22;border-radius:50%;box-shadow:0 0 0 22px #ffffff08,0 0 0 46px #ffffff05}
+ .nh-kicker{font-size:10px;font-weight:850;letter-spacing:1.8px;color:#9ce5e0;text-transform:uppercase}
+ .nh-hero h2{font-size:clamp(24px,5vw,36px);line-height:1.05;letter-spacing:-1.2px;margin:9px 0}
+ .nh-hero p{max-width:650px;color:#d0d9ee;font-size:13px;line-height:1.65;margin:0}
+ .nh-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+ .nh-btn{border:1px solid #ffffff30;border-radius:12px;padding:11px 15px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;background:#ffffff12;color:#fff}
+ .nh-btn.primary{background:linear-gradient(100deg,#9b9cff,#5bd6c7);color:#091626;border:0}
+ .nh-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .nh-stat,.nh-panel{border:1px solid var(--line);border-radius:17px;background:var(--card);padding:15px}
+ .nh-stat strong{display:block;font-size:15px}.nh-stat span{display:block;margin-top:4px;color:var(--muted);font-size:10px}
+ .nh-tabs{display:flex;gap:7px;flex-wrap:wrap}
+ .nh-tab{border:1px solid var(--line);border-radius:999px;padding:9px 13px;background:var(--card);color:var(--muted);font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+ .nh-tab.active{border-color:#7487ef88;background:#6677d51c;color:var(--text)}
+ .nh-panel h3{margin:0 0 7px;font-size:15px}.nh-panel>p{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.55}
+ .nh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .nh-country{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--soft)}
+ .nh-country strong{display:block;font-size:13px}.nh-country span{font-size:10px;color:var(--muted)}
+ .nh-empty{padding:22px 15px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:12px;line-height:1.6}
+ .nh-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .nh-field{display:grid;gap:6px}.nh-field.full{grid-column:1/-1}
+ .nh-field label{font-size:11px;font-weight:750;color:var(--text)}
+ .nh-field input,.nh-field select,.nh-field textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--soft);color:var(--text);font:inherit;font-size:13px}
+ .nh-field textarea{min-height:85px;resize:vertical}
+ .nh-submit{border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(100deg,#9b9cff,#5bd6c7);color:#091626;font-weight:850;font-size:12px;cursor:pointer}
+ .nh-status{font-size:11px;line-height:1.5;color:var(--muted);margin-top:8px}.nh-status.good{color:#36a77a}.nh-status.bad{color:#e07070}
+ .nh-list{display:grid;gap:9px}.nh-number{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:13px;padding:12px}
+ .nh-number strong{display:block;font-size:13px}.nh-number small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+ @media(max-width:600px){.nh-stats{grid-template-columns:1fr 1fr 1fr}.nh-grid,.nh-form{grid-template-columns:1fr}.nh-field.full{grid-column:auto}.nh-stat{padding:11px}.nh-stat strong{font-size:12px}.nh-stat span{font-size:9px}}
+ </style>
+ <div class="nh-wrap">
+  <section class="nh-hero"><div class="nh-kicker">MYWORLD · VIRTUAL NUMBERS</div><h2>One number marketplace.<br>Many countries. One inbox.</h2><p>Find eligible SMS-capable virtual numbers from verified independent suppliers and approved wholesale providers. Suppliers can apply to list authorized inventory and earn from completed rentals.</p><div class="nh-actions"><button class="nh-btn primary" id="nhBrowseBtn" type="button">Explore numbers</button><button class="nh-btn" id="nhSupplierBtn" type="button">Become a supplier</button></div></section>
+  <div class="nh-stats"><div class="nh-stat"><strong>Multiple countries</strong><span>Country-based inventory</span></div><div class="nh-stat"><strong>2 connection methods</strong><span>Provider API and SMS gateway</span></div><div class="nh-stat"><strong>Supplier approval</strong><span>Reviewed before listing</span></div></div>
+  <div class="nh-tabs"><button class="nh-tab active" data-nh-tab="browse" type="button">Browse numbers</button><button class="nh-tab" data-nh-tab="supplier" type="button">Supplier application</button></div>
+  <section class="nh-panel" id="nhBrowsePanel"><h3>Available numbers</h3><p>Only approved, available inventory will appear here. Checkout and SMS delivery will be enabled after provider integrations and transaction services are completed.</p><div class="nh-grid"><div class="nh-country"><strong>🇺🇸 United States</strong><span>SMS-capable inventory · subject to supplier availability</span></div><div class="nh-country"><strong>🇬🇧 United Kingdom</strong><span>SMS-capable inventory · subject to supplier availability</span></div><div class="nh-country"><strong>🇨🇦 Canada</strong><span>SMS-capable inventory · subject to supplier availability</span></div><div class="nh-country"><strong>🇳🇬 Nigeria</strong><span>SMS-capable inventory · subject to supplier availability</span></div></div><div class="nh-list" id="nhAvailableNumbers" style="margin-top:12px"><div class="nh-empty">Loading approved inventory…</div></div></section>
+  <section class="nh-panel" id="nhSupplierPanel" hidden><h3>Become a NextOTP supplier</h3><p>Apply to supply numbers you own or are contractually authorized to resell. Applications are reviewed by MyWorld administrators before any inventory can be listed.</p><div id="nhApplicationState" class="nh-status">Checking your supplier application…</div><form id="nhSupplierForm" class="nh-form" style="margin-top:14px">
+   <div class="nh-field"><label for="nhDisplayName">Supplier display name</label><input id="nhDisplayName" maxlength="100" required placeholder="Your supplier name"></div>
+   <div class="nh-field"><label for="nhBusinessName">Business name (optional)</label><input id="nhBusinessName" maxlength="150" placeholder="Registered business name"></div>
+   <div class="nh-field"><label for="nhCountry">Supplier country</label><input id="nhCountry" maxlength="2" minlength="2" required placeholder="NG" pattern="[A-Za-z]{2}"></div>
+   <div class="nh-field"><label for="nhSupplierType">Supply source</label><select id="nhSupplierType" required><option value="independent">Independent supplier</option><option value="wholesale">Wholesale provider</option></select></div>
+   <div class="nh-field"><label for="nhConnectionPreference">Connection method</label><select id="nhConnectionPreference" required><option value="api">Provider API</option><option value="gateway">Authorized SMS gateway</option><option value="both">Both API and gateway</option></select></div>
+   <div class="nh-field full"><label for="nhApplicationNotes">Tell us about your number supply and authorization</label><textarea id="nhApplicationNotes" maxlength="2000" placeholder="Describe your number source, countries supported and how you are authorized to supply the numbers."></textarea></div>
+   <div class="nh-field full"><button class="nh-submit" id="nhSubmitApplication" type="submit">Submit supplier application</button><div id="nhApplicationMessage" class="nh-status" role="status"></div></div>
+  </form></section>
+  <section class="nh-panel"><h3>How NextOTP works</h3><div class="nh-grid"><div class="nh-country"><strong>01 · Verified supply</strong><span>Suppliers apply and submit authorized number inventory.</span></div><div class="nh-country"><strong>02 · Customer rental</strong><span>Customers choose an available number and rental period.</span></div><div class="nh-country"><strong>03 · Private SMS inbox</strong><span>Incoming messages are routed to the correct active rental.</span></div><div class="nh-country"><strong>04 · Supplier settlement</strong><span>Eligible supplier earnings are settled under MyWorld rules.</span></div></div></section>
+ </div>`;
+ const browse=$('nhBrowsePanel'),supplier=$('nhSupplierPanel');
+ const setTab=(tab)=>{document.querySelectorAll('[data-nh-tab]').forEach(b=>b.classList.toggle('active',b.dataset.nhTab===tab));browse.hidden=tab!=='browse';supplier.hidden=tab!=='supplier'};
+ document.querySelectorAll('[data-nh-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.nhTab)));
+ $('nhBrowseBtn')?.addEventListener('click',()=>{setTab('browse');browse.scrollIntoView({behavior:'smooth',block:'start'})});
+ $('nhSupplierBtn')?.addEventListener('click',()=>{setTab('supplier');supplier.scrollIntoView({behavior:'smooth',block:'start'})});
+ const headers={apikey:KEY,Authorization:'Bearer '+token};
+ const userResponse=await fetch(API+'/auth/v1/user',{headers});
+ if(!userResponse.ok){$('nhApplicationState').textContent='Please sign in to apply as a supplier.';$('nhAvailableNumbers').innerHTML='<div class="nh-empty">Sign in to browse available inventory.</div>';return}
+ const user=await userResponse.json();
+ const inventoryResponse=await fetch(API+'/rest/v1/nh_virtual_numbers?select=id,phone_number,country_iso2,capabilities,rental_options_minutes&inventory_status=eq.available&order=created_at.desc&limit=12',{headers});
+ if(inventoryResponse.ok){const items=await inventoryResponse.json();$('nhAvailableNumbers').innerHTML=items.length?items.map(n=>'<div class="nh-number"><div><strong>'+nextOtpEscape(n.phone_number)+'</strong><small>'+nextOtpEscape(n.country_iso2)+' · '+nextOtpEscape((n.capabilities||[]).join(', ').toUpperCase())+' · Approved listing</small></div><span class="planned">CHECKOUT COMING</span></div>').join(''):'<div class="nh-empty">No approved numbers are listed yet. Verified supplier inventory will appear here when it is approved.</div>'}
+ else $('nhAvailableNumbers').innerHTML='<div class="nh-empty">Inventory is temporarily unavailable. Please try again later.</div>';
+ const appResponse=await fetch(API+'/rest/v1/nh_suppliers?select=id,display_name,application_status,verification_status,review_note&user_id=eq.'+encodeURIComponent(user.id)+'&limit=1',{headers});
+ if(appResponse.ok){const apps=await appResponse.json();if(apps.length){const a=apps[0];$('nhApplicationState').textContent='Application status: '+a.application_status.replace('_',' ')+' · Verification: '+a.verification_status.replace('_',' ')+(a.review_note?' · Admin note: '+a.review_note:'');$('nhSupplierForm').hidden=true}else $('nhApplicationState').textContent='No supplier application submitted yet. Complete the form below to apply.'}
+ $('nhSupplierForm')?.addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('nhSubmitApplication'),msg=$('nhApplicationMessage');btn.disabled=true;btn.textContent='Submitting…';msg.className='nh-status';msg.textContent='';
+  const payload={user_id:user.id,display_name:$('nhDisplayName').value.trim(),business_name:$('nhBusinessName').value.trim()||null,country_iso2:$('nhCountry').value.trim().toUpperCase(),supplier_type:$('nhSupplierType').value,connection_preference:$('nhConnectionPreference').value,application_notes:$('nhApplicationNotes').value.trim(),application_status:'pending',verification_status:'unverified'};
+  try{const r=await fetch(API+'/rest/v1/nh_suppliers',{method:'POST',headers:{...headers,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(payload)});const body=await r.json().catch(()=>({}));if(!r.ok)throw new Error(body.message||body.details||'Application could not be submitted. Check your details and try again.');msg.className='nh-status good';msg.textContent='Application submitted. It is now waiting for MyWorld administrator review.';$('nhSupplierState')?.remove();$('nhApplicationState').textContent='Application status: pending · Verification: unverified';$('nhSupplierForm').hidden=true}
+  catch(err){msg.className='nh-status bad';msg.textContent=err.message||'Unable to submit application.';btn.disabled=false;btn.textContent='Submit supplier application'}
+ });
+}
+
 function renderMenuPage(key){if(key==='admin'&&(!authReady||currentUserEmail!==ADMIN_EMAIL)){location.hash='#home';return}const data=menuPages[key];if(!data)return;$('menuPageTitle').textContent=data[0];
+ if(key==='nextotp'){renderNextOtpPage();return;}
  if(key==='admin'){renderAdminDashboard();return;}
  if(key==='myworld-card'){renderMyWorldCardPage();return;}
  if(key==='wallet'){renderWalletRoom();return;}
