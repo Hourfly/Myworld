@@ -533,6 +533,45 @@ async function renderNextOtpPage(){
    return payload;
   };
   const connectionBox=$('nh5simConnection'),priceBox=$('nh5simPriceList'),summaryBox=$('nh5simPriceSummary');
+  const genericStatus=$('nhGenericConnectionStatus'),genericList=$('nhGenericConnections');
+  const loadGenericConnections=async()=>{
+   if(!genericList)return;
+   try{
+    const result=await providerRequest('list-generic-connections'),rows=result.connections||[];
+    genericList.innerHTML=rows.length?rows.map(x=>'<article class="nh-number"><div style="min-width:0;flex:1"><strong>'+nextOtpEscape(x.name)+'</strong><small>'+nextOtpEscape(x.provider)+' · '+nextOtpEscape(x.status)+'</small><small>'+nextOtpEscape(x.base_url||'No endpoint')+'</small></div><button class="nh-btn" type="button" data-nh-test-generic="'+nextOtpEscape(x.id)+'">Test connection</button></article>').join(''):'<div class="nh-empty">No additional supplier connections yet.</div>';
+   }catch(e){genericList.innerHTML='<div class="nh-empty">'+nextOtpEscape(e.message)+'</div>'}
+  };
+  $('nhSaveGenericConnection')?.addEventListener('click',async()=>{
+   const btn=$('nhSaveGenericConnection');
+   const data={
+    connection_name:$('nhGenericConnectionName').value.trim(),
+    base_url:$('nhGenericBaseUrl').value.trim(),
+    offers_path:$('nhGenericOffersPath').value.trim()||'/offers',
+    secret_reference:$('nhGenericSecretName').value.trim(),
+    auth_header:$('nhGenericAuthHeader').value.trim()||'Authorization',
+    auth_prefix:$('nhGenericAuthPrefix').value
+   };
+   if(!data.connection_name||!data.base_url||!data.secret_reference){genericStatus.className='nh-status bad';genericStatus.textContent='Complete the connection name, HTTPS base URL and secret name.';return}
+   btn.disabled=true;btn.textContent='Saving connection…';genericStatus.className='nh-status';genericStatus.textContent='Saving the private supplier connection…';
+   try{
+    const result=await providerRequest('save-generic-connection',data);
+    genericStatus.className='nh-status good';genericStatus.textContent=result.note||'Supplier connection saved.';
+    $('nhGenericConnectionName').value='';$('nhGenericBaseUrl').value='';$('nhGenericSecretName').value='';
+    await loadGenericConnections();
+   }catch(e){genericStatus.className='nh-status bad';genericStatus.textContent=e.message}
+   finally{btn.disabled=false;btn.textContent='Save supplier connection'}
+  });
+  genericList?.addEventListener('click',async event=>{
+   const btn=event.target.closest('[data-nh-test-generic]');if(!btn)return;
+   btn.disabled=true;btn.textContent='Testing…';
+   try{
+    const result=await providerRequest('test-generic-connection',{connection_id:btn.dataset.nhTestGeneric});
+    genericStatus.className='nh-status good';genericStatus.textContent='Connected successfully. '+result.eligible_offers+' eligible live offers found.';
+   }catch(e){genericStatus.className='nh-status bad';genericStatus.textContent=e.message}
+   finally{await loadGenericConnections()}
+  });
+  loadGenericConnections();
+
   $('nhTest5sim')?.addEventListener('click',async()=>{
    const btn=$('nhTest5sim');btn.disabled=true;btn.textContent='Testing secure connection…';
    connectionBox.className='nh-status';connectionBox.textContent='Contacting 5SIM using the server-side API key…';
