@@ -410,15 +410,12 @@ async function renderNextOtpPage(){
  </div>`;
  
  const browse=$('nhBrowsePanel'),supplier=$('nhSupplierPanel');
- const activationsRoom=document.createElement('section');activationsRoom.className='nh-panel';activationsRoom.id='nhActivationsRoom';activationsRoom.hidden=true;activationsRoom.innerHTML='<h3>My activations</h3><p>Your active and previous number rentals, with a private SMS inbox for each activation.</p><div id="nhActivationRoomContent"></div><div id="nhActivationRoomInbox" class="nh-status" aria-live="polite">Choose an activation to open its private SMS inbox.</div>';
- browse.after(activationsRoom);
- const activationCard=$('nhCustomerOrders')?.closest('.nh-panel');if(activationCard)$('nhActivationRoomContent').appendChild(activationCard);
- const roomTargets={overview:[$('nhOverviewRoom')],browse:[browse],activations:[activationsRoom],supplier:[$('nhSupplierPanel')],providers:[$('nhProviderPanel')],admin:[$('nhAdminInventoryPanel'),$('nhAdminPanel')]};
- const showRoom=room=>{if((room==='admin'||room==='providers')&&currentUserEmail!==ADMIN_EMAIL)room='overview';Object.values(roomTargets).flat().filter(Boolean).forEach(el=>el.hidden=true);(roomTargets[room]||roomTargets.overview).filter(Boolean).forEach(el=>el.hidden=false);document.querySelectorAll('[data-nh-room]').forEach(btn=>btn.classList.toggle('active',btn.dataset.nhRoom===room));if(room==='admin')$('nhAdminRoomLink').hidden=false;history.replaceState(null,'',location.pathname+location.search+'#menu-nextotp-'+room);window.scrollTo({top:0,behavior:'smooth'});};
- document.querySelectorAll('[data-nh-room],[data-nh-launch]').forEach(btn=>btn.addEventListener('click',()=>showRoom(btn.dataset.nhRoom||btn.dataset.nhLaunch)));
+ const roomTargets={overview:[$('nhOverviewRoom')],browse:[browse],activations:[$('nhActivationsRoom')],esim:[$('nhEsimRoom')],supplier:[$('nhSupplierPanel'),$('nhSupplierWorkspace')],providers:[$('nhProviderPanel')],admin:[$('nhAdminInventoryPanel'),$('nhAdminPanel')]};
+ const showRoom=room=>{if((room==='admin'||room==='providers')&&currentUserEmail!==ADMIN_EMAIL)room='overview';Object.values(roomTargets).flat().filter(Boolean).forEach(el=>el.hidden=true);(roomTargets[room]||roomTargets.overview).filter(Boolean).forEach(el=>el.hidden=false);document.querySelectorAll('[data-nh-room]').forEach(btn=>btn.classList.toggle('active',btn.dataset.nhRoom===room));history.replaceState(null,'',location.pathname+location.search+'#menu-nextotp');window.scrollTo({top:0,behavior:'smooth'});};
+ document.querySelectorAll('[data-nh-room]').forEach(btn=>btn.addEventListener('click',()=>showRoom(btn.dataset.nhRoom)));
  if(currentUserEmail===ADMIN_EMAIL){$('nhAdminRoomLink').hidden=false;$('nhProvidersRoomLink').hidden=false;}
- $('nhBrowseBtn')?.addEventListener('click',()=>showRoom('browse'));
- $('nhSupplierBtn')?.addEventListener('click',()=>showRoom('supplier'));
+ const menuView=$('view-menu-page');if(menuView)menuView.classList.add('nextotp-active-view');
+ $('menuPageIntro').textContent='';
  showRoom('overview');
  const headers={apikey:KEY,Authorization:'Bearer '+token};
  const userResponse=await fetch(API+'/auth/v1/user',{headers});
