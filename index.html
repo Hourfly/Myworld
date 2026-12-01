@@ -311,7 +311,7 @@ async function renderNextOtpPage(){
  $('menuPageIntro').textContent='A multi-country virtual-number marketplace connecting verified suppliers and customers through authorized SMS delivery.';
  root.innerHTML=`
  <style>
- .nh-wrap{--nh-ink:#172033;--nh-muted:#78849a;--nh-line:#e7eaf1;--nh-card:#fff;--nh-soft:#f6f8fc;display:grid;gap:20px;max-width:1120px;margin:0 auto;color:var(--text);min-width:0}
+ .nextotp-active-view>.eyebrow,.nextotp-active-view>#menuPageTitle,.nextotp-active-view>#menuPageIntro{display:none!important}.nh-wrap{--nh-ink:#172033;--nh-muted:#78849a;--nh-line:#e7eaf1;--nh-card:#fff;--nh-soft:#f6f8fc;display:grid;gap:20px;max-width:1120px;margin:0 auto;color:var(--text);min-width:0}
  .nh-wrap *{box-sizing:border-box}.nh-app-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0}.nh-brand{display:flex;align-items:center;gap:11px}.nh-brand-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#151d36,#2a4971);color:#fff;box-shadow:0 8px 24px #243b6625}.nh-brand-mark svg{width:25px;height:25px}.nh-brand strong{display:block;font-size:19px;letter-spacing:-.7px}.nh-brand small{display:block;margin-top:3px;color:var(--muted);font-size:10px;letter-spacing:1.1px;text-transform:uppercase;font-weight:800}.nh-head-actions{display:flex;gap:8px}.nh-icon-button{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);cursor:pointer}.nh-icon-button svg{width:19px;height:19px}
  .nh-room-nav{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.nh-room-nav::-webkit-scrollbar{display:none}.nh-room-link{display:flex;align-items:center;gap:7px;flex:none;padding:10px 13px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--muted);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}.nh-room-link svg{width:16px;height:16px}.nh-room-link.active{background:#eef0ff;border-color:#c9cdf8;color:#3f4db1}
  .nh-esim-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(180px,.85fr);gap:12px;align-items:center;overflow:hidden;min-height:220px;padding:clamp(20px,4vw,30px);border-radius:25px;background:linear-gradient(112deg,#10192e 0%,#162b4a 58%,#0e5b68 100%);color:#fff;isolation:isolate}.nh-esim-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 85% 15%,#56d5cf44,transparent 34%),radial-gradient(circle at 5% 100%,#7586f433,transparent 38%)}.nh-esim-copy small{font-size:9px;font-weight:900;letter-spacing:2px;color:#9fe6df}.nh-esim-copy h2{max-width:480px;margin:10px 0 8px;font-size:clamp(24px,5vw,38px);line-height:1.04;letter-spacing:-1.3px}.nh-esim-copy p{max-width:420px;margin:0;color:#d1d9e7;font-size:12px;line-height:1.65}.nh-esim-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:17px}.nh-esim-cta{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(100deg,#a6a5ff,#62ddc9);color:#0e1b30;font-size:11px;font-weight:900;cursor:pointer}.nh-coming{color:#c6d4e3;font-size:9px;font-weight:800;letter-spacing:.8px}.nh-esim-art{width:100%;max-width:290px;justify-self:end;filter:drop-shadow(0 18px 30px #020a1b66)}
@@ -428,10 +428,31 @@ async function renderNextOtpPage(){
   if(!response.ok)throw new Error(payload.error||'NextOTP request failed (HTTP '+response.status+').');
   return payload;
  };
+ let nhCatalogItems=[],nhSelectedService='facebook',nhSelectedNumber=null;
+ const nhServices={facebook:'Facebook',whatsapp:'WhatsApp',telegram:'Telegram',instagram:'Instagram',google:'Google',tiktok:'TikTok'};
+ const nhCountries={US:['🇺🇸','United States'],GB:['🇬🇧','United Kingdom'],CA:['🇨🇦','Canada'],NG:['🇳🇬','Nigeria'],DE:['🇩🇪','Germany'],FR:['🇫🇷','France'],IN:['🇮🇳','India'],AU:['🇦🇺','Australia'],NL:['🇳🇱','Netherlands'],ES:['🇪🇸','Spain']};
+ const nhMoney=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:n.currency||'NGN'}).format((Number(n.price_minor)||0)/100);
+ const nhRenderServiceState=()=>root.querySelectorAll('[data-nh-service]').forEach(b=>b.classList.toggle('active',b.dataset.nhService===nhSelectedService));
+ const nhRenderCatalog=()=>{
+  const query=($('nhNumberSearch')?.value||'').trim().toLowerCase(),country=$('nhCountryFilter')?.value||'';
+  const rows=nhCatalogItems.filter(n=>(!country||n.country_iso2===country)&&(!query||String(n.phone_number||'').toLowerCase().includes(query)||String(n.country_iso2||'').toLowerCase().includes(query)||(nhCountries[n.country_iso2]?.[1]||'').toLowerCase().includes(query)));
+  const list=$('nhAvailableNumbers');if(!list)return;
+  if(!rows.length){list.innerHTML='<div class="nh-empty">No approved, priced numbers match this country and search. Try another destination or check back when verified inventory is added.</div>';return}
+  list.innerHTML=rows.map(n=>{const c=nhCountries[n.country_iso2]||['🌐',n.country_iso2];return '<article class="nh-number-card"><span class="nh-number-country">'+c[0]+'</span><div class="nh-number-copy"><strong>'+nextOtpEscape(n.phone_number)+'</strong><small>'+nextOtpEscape(c[1])+' · '+nextOtpEscape((n.capabilities||[]).join(' / ').toUpperCase())+' · Verified listing</small></div><div class="nh-number-price"><strong>'+nextOtpEscape(nhMoney(n))+'</strong><small>Listed price</small></div><button class="nh-select-number" type="button" data-nh-select-number="'+nextOtpEscape(n.id)+'">Select number</button></article>'}).join('');
+ };
+ const nhSetService=service=>{if(!nhServices[service])return;nhSelectedService=service;nhRenderServiceState();if($('nhCheckoutService'))$('nhCheckoutService').textContent=nhServices[service];if($('nhAvailableSubheading'))$('nhAvailableSubheading').textContent='Choose a number for '+nhServices[service]+'. Service compatibility depends on provider restrictions.';};
+ root.querySelectorAll('[data-nh-service]').forEach(b=>b.addEventListener('click',()=>{nhSetService(b.dataset.nhService);showRoom('browse');nhRenderCatalog()}));
+ root.querySelectorAll('[data-nh-country]').forEach(b=>b.addEventListener('click',()=>{if($('nhCountryFilter'))$('nhCountryFilter').value=b.dataset.nhCountry;showRoom('browse');nhRenderCatalog()}));
+ $('nhNumberSearch')?.addEventListener('input',nhRenderCatalog);
+ $('nhCountryFilter')?.addEventListener('change',nhRenderCatalog);
+ $('nhAvailableNumbers')?.addEventListener('click',ev=>{const btn=ev.target.closest('[data-nh-select-number]');if(!btn)return;nhSelectedNumber=nhCatalogItems.find(n=>n.id===btn.dataset.nhSelectNumber)||null;if(!nhSelectedNumber)return;const c=nhCountries[nhSelectedNumber.country_iso2]||['🌐',nhSelectedNumber.country_iso2];$('nhCheckoutCard').hidden=false;$('nhCheckoutNumber').textContent=nhSelectedNumber.phone_number;$('nhCheckoutCountry').textContent=c[1];$('nhCheckoutService').textContent=nhServices[nhSelectedService];$('nhCheckoutPrice').textContent=nhMoney(nhSelectedNumber);$('nhCheckoutStatus').textContent='Your selection is ready. Checkout remains paused until supplier resale authorization and secure activation/payment checks are completed.';$('nhCheckoutCard').scrollIntoView({behavior:'smooth',block:'nearest'});});
+ $('nhRefreshOrders')?.addEventListener('click',()=>loadCustomerOrders());
+ $('nhCheckoutButton')?.addEventListener('click',async()=>{if(!nhSelectedNumber)return;const status=$('nhCheckoutStatus');status.textContent='Checking whether secure checkout is enabled…';try{await customerRequest('create-order',{number_id:nhSelectedNumber.id,service_code:nhSelectedService});status.textContent='The provider has not enabled live purchasing yet.'}catch(e){status.textContent=e.message||'Checkout is not available yet.'}});
  try{
-  const result=await customerRequest('catalog');
-  const items=result.catalog||[];
-  $('nhAvailableNumbers').innerHTML=items.length?items.map(n=>'<div class="nh-number"><div style="min-width:0;flex:1"><strong>'+nextOtpEscape(n.phone_number)+'</strong><small>'+nextOtpEscape(n.country_iso2)+' · '+nextOtpEscape((n.capabilities||[]).join(', ').toUpperCase())+' · Approved listing</small><small>'+nextOtpEscape(new Intl.NumberFormat('en-NG',{style:'currency',currency:n.currency||'NGN'}).format(n.price_minor/100))+'</small></div><button class="nh-tab" type="button" disabled aria-disabled="true">Purchases paused</button></div>').join(''):'<div class="nh-empty">No approved, priced numbers are currently available. New verified inventory will appear here when suppliers list it.</div>';
+  const result=await customerRequest('catalog');nhCatalogItems=result.catalog||[];
+  const countries=[...new Set(nhCatalogItems.map(n=>n.country_iso2))].sort();
+  $('nhCountryFilter').innerHTML='<option value="">All countries</option>'+countries.map(code=>'<option value="'+nextOtpEscape(code)+'">'+nextOtpEscape((nhCountries[code]||['',code])[1])+'</option>').join('');
+  nhRenderCatalog();nhRenderServiceState();
  }catch(e){$('nhAvailableNumbers').innerHTML='<div class="nh-empty">'+nextOtpEscape(e.message||'Inventory is temporarily unavailable.')+'</div>'}
  const loadCustomerOrders=async()=>{
   const box=$('nhCustomerOrders');
@@ -567,7 +588,7 @@ async function renderNextOtpPage(){
  });
 }
 
-function renderMenuPage(key){if(key==='admin'&&(!authReady||currentUserEmail!==ADMIN_EMAIL)){location.hash='#home';return}const data=menuPages[key];if(!data)return;$('menuPageTitle').textContent=data[0];
+function renderMenuPage(key){const menuView=$('view-menu-page');if(menuView)menuView.classList.toggle('nextotp-active-view',key==='nextotp');if(key==='admin'&&(!authReady||currentUserEmail!==ADMIN_EMAIL)){location.hash='#home';return}const data=menuPages[key];if(!data)return;$('menuPageTitle').textContent=data[0];
  if(key==='nextotp'){renderNextOtpPage();return;}
  if(key==='admin'){renderAdminDashboard();return;}
  if(key==='myworld-card'){renderMyWorldCardPage();return;}
