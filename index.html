@@ -473,6 +473,7 @@ async function renderNextOtpPage(){
   finally{btn.disabled=false}
  });
  await loadCustomerOrders();
+ const pendingOtpOrder=sessionStorage.getItem('nextotp-open-order');if(pendingOtpOrder){sessionStorage.removeItem('nextotp-open-order');showRoom('activations');const pendingButton=$('nhCustomerOrders')?.querySelector('[data-nh-inbox="'+pendingOtpOrder+'"]');if(pendingButton)pendingButton.click();}
  if(currentUserEmail===ADMIN_EMAIL){
   $('nhAdminPanel').hidden=false;
   $('nhProviderPanel').hidden=false;
@@ -657,9 +658,10 @@ async function loadShipmentInbox(){
     const waiting=otpOrders.filter(o=>['active','waiting_sms'].includes(o.status)).slice(0,8);
     if(Date.now()-nextOtpInboxSyncAt>45000){nextOtpInboxSyncAt=Date.now();await Promise.all(waiting.map(o=>otpCall('refresh-inbox',{order_id:o.id}).catch(()=>null)));}
     otpOrders=(await otpCall('orders')).orders||[];
+    if(!otpBox.dataset.bound){otpBox.addEventListener('click',ev=>{const link=ev.target.closest('[data-nextotp-order]');if(link)sessionStorage.setItem('nextotp-open-order',link.dataset.nextotpOrder)});otpBox.dataset.bound='1'}
     otpBox.innerHTML=otpOrders.length?otpOrders.map(o=>{
      const msg=o.latest_message,preview=msg?.message_text||'Waiting for the first SMS message';
-     return '<article class="inbox-conversation"><span class="inbox-avatar" style="background:#e9f6f3;color:#137b70">OTP</span><span class="inbox-copy"><strong>'+escapeInbox(o.service_code||'Virtual number')+' · '+escapeInbox(o.phone_number_snapshot||'')+'</strong><small>NextOTP activation · '+escapeInbox(String(o.status||'').replaceAll('_',' '))+'</small><span class="inbox-preview">'+escapeInbox(preview)+'</span><span class="inbox-reference">'+escapeInbox(o.country_iso2||'')+' · '+(msg?.received_at?escapeInbox(inboxTime(msg.received_at)):'No SMS yet')+'</span></span><span class="inbox-side"><span class="inbox-time">NEXTOTP</span></span></article>';
+     return '<a class="inbox-conversation" href="index.html#menu-nextotp" data-nextotp-order="'+escapeInbox(o.id)+'"><span class="inbox-avatar" style="background:#e9f6f3;color:#137b70">OTP</span><span class="inbox-copy"><strong>'+escapeInbox(o.service_code||'Virtual number')+' · '+escapeInbox(o.phone_number_snapshot||'')+'</strong><small>NextOTP activation · '+escapeInbox(String(o.status||'').replaceAll('_',' '))+'</small><span class="inbox-preview">'+escapeInbox(preview)+'</span><span class="inbox-reference">'+escapeInbox(o.country_iso2||'')+' · '+(msg?.received_at?escapeInbox(inboxTime(msg.received_at)):'No SMS yet')+'</span></span><span class="inbox-side"><span class="inbox-time">OPEN ↗</span></span></a>';
     }).join(''):'<div class="panel">No NextOTP activations yet. When you rent a number, its verification messages will appear here.</div>';
    }catch(otpError){otpBox.innerHTML='<div class="muted">'+escapeInbox(otpError.message||'NextOTP messages are temporarily unavailable.')+'</div>'}
   }
