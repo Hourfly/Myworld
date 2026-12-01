@@ -359,6 +359,21 @@ async function renderNextOtpPage(){
   <section class="nh-panel" id="nhSupplierWorkspace" hidden><h3>Supplier workspace</h3><p>Your supplier account is approved. Submit numbers you own or are authorized to resell. Every number remains pending until MyWorld reviews it.</p><div id="nhSupplierSummary" class="nh-status"></div><form id="nhNumberForm" class="nh-form" style="margin-top:14px"><div class="nh-field"><label for="nhPhoneNumber">Virtual number (international format)</label><input id="nhPhoneNumber" required inputmode="tel" placeholder="+14155550123" pattern="\+[1-9][0-9]{6,14}"></div><div class="nh-field"><label for="nhNumberCountry">Number country (ISO2)</label><input id="nhNumberCountry" required minlength="2" maxlength="2" pattern="[A-Za-z]{2}" placeholder="US"></div><div class="nh-field"><label for="nhNumberCapabilities">Capabilities</label><select id="nhNumberCapabilities"><option value="sms">SMS</option><option value="voice">Voice</option><option value="sms,voice">SMS + voice</option><option value="mms">MMS</option></select></div><div class="nh-field"><label for="nhSupplierPrice">Your supply price (NGN)</label><input id="nhSupplierPrice" type="number" required min="0" step="0.01" placeholder="500"></div><div class="nh-field full"><label for="nhProviderReference">Provider number reference (optional)</label><input id="nhProviderReference" maxlength="180" placeholder="Your provider's inventory ID"></div><div class="nh-field full"><button class="nh-submit" id="nhSubmitNumber" type="submit">Submit number for review</button><div id="nhNumberMessage" class="nh-status" role="status"></div></div></form><h3 style="margin-top:20px">My submitted inventory</h3><div class="nh-list" id="nhSupplierNumbers"><div class="nh-empty">Loading your inventory…</div></div></section>
   <section class="nh-panel" id="nhAdminInventoryPanel" hidden><h3>Number inventory review</h3><p>Review each supplier number and set the customer rental price in NGN before making it available. Rejected inventory is suspended.</p><div class="nh-list" id="nhPendingNumbers"><div class="nh-empty">Loading pending number inventory…</div></div></section>
   <section class="nh-panel" id="nhAdminPanel" hidden><h3>Supplier application review</h3><p>Only the MyWorld administrator can approve or reject supplier applications. Approval does not automatically approve submitted numbers or provider connections.</p><div class="nh-list" id="nhPendingSuppliers"><div class="nh-empty">Loading pending applications…</div></div></section>
+  <section class="nh-panel" id="nhProviderPanel" hidden>
+   <h3>5SIM provider connection</h3>
+   <p>Secure server-side connection for account verification and supplier pricing. Testing the connection and reading prices will not buy a number.</p>
+   <div class="nh-actions" style="margin-top:10px">
+    <button class="nh-submit" id="nhTest5sim" type="button">Test 5SIM connection</button>
+    <button class="nh-btn" id="nhLoad5simPrices" type="button" style="background:var(--soft);color:var(--text);border-color:var(--line)">Refresh live supplier prices</button>
+   </div>
+   <div id="nh5simConnection" class="nh-status" role="status" style="margin-top:12px">Connection has not been tested in this session.</div>
+   <div class="nh-grid" style="margin-top:12px">
+    <div class="nh-field"><label for="nh5simSearch">Filter country, operator or service</label><input id="nh5simSearch" placeholder="e.g. usa, google, any"></div>
+    <div class="nh-field"><label>Price source</label><input value="5SIM supplier feed · USD source values" readonly></div>
+   </div>
+   <div id="nh5simPriceSummary" class="nh-status">No supplier price snapshot loaded yet.</div>
+   <div class="nh-list" id="nh5simPriceList" style="margin-top:10px"><div class="nh-empty">Use Refresh live supplier prices to retrieve current provider prices.</div></div>
+  </section>
   <section class="nh-panel"><h3>How NextOTP works</h3><div class="nh-grid"><div class="nh-country"><strong>01 · Verified supply</strong><span>Suppliers apply and submit authorized number inventory.</span></div><div class="nh-country"><strong>02 · Customer rental</strong><span>Customers choose an available number and rental period.</span></div><div class="nh-country"><strong>03 · Private SMS inbox</strong><span>Incoming messages are routed to the correct active rental.</span></div><div class="nh-country"><strong>04 · Supplier settlement</strong><span>Eligible supplier earnings are settled under MyWorld rules.</span></div></div></section>
  </div>`;
  const browse=$('nhBrowsePanel'),supplier=$('nhSupplierPanel');
@@ -375,6 +390,45 @@ async function renderNextOtpPage(){
  else $('nhAvailableNumbers').innerHTML='<div class="nh-empty">Inventory is temporarily unavailable. Please try again later.</div>';
  if(currentUserEmail===ADMIN_EMAIL){
   $('nhAdminPanel').hidden=false;
+  $('nhProviderPanel').hidden=false;
+  const providerEndpoint=API+'/functions/v1/nextotp-provider';
+  const providerRequest=async(action,extra={})=>{
+   const response=await fetch(providerEndpoint,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});
+   const payload=await response.json().catch(()=>({}));
+   if(!response.ok||payload.error)throw new Error(payload.error||'5SIM request failed (HTTP '+response.status+').');
+   return payload;
+  };
+  const connectionBox=$('nh5simConnection'),priceBox=$('nh5simPriceList'),summaryBox=$('nh5simPriceSummary');
+  $('nhTest5sim')?.addEventListener('click',async()=>{
+   const btn=$('nhTest5sim');btn.disabled=true;btn.textContent='Testing secure connection…';
+   connectionBox.className='nh-status';connectionBox.textContent='Contacting 5SIM using the server-side API key…';
+   try{
+    const result=await providerRequest('connection-test');
+    const account=result.account||{};
+    connectionBox.className='nh-status good';
+    connectionBox.textContent='Connected to 5SIM · '+(account.email||'Account verified')+' · Balance: '+(account.balance==null?'not supplied':String(account.balance))+' · Tested '+new Date(result.tested_at||Date.now()).toLocaleString()+'. No number purchased.';
+   }catch(err){connectionBox.className='nh-status bad';connectionBox.textContent=err.message||'Connection test failed.'}
+   finally{btn.disabled=false;btn.textContent='Test 5SIM connection'}
+  });
+  let supplierPriceRows=[];
+  const render5simPrices=()=>{
+   const query=($('nh5simSearch')?.value||'').trim().toLowerCase();
+   const rows=supplierPriceRows.filter(row=>[row.country,row.operator,row.product].some(v=>String(v||'').toLowerCase().includes(query)));
+   priceBox.innerHTML=rows.length?rows.slice(0,120).map(row=>'<article class="nh-number"><div style="min-width:0;flex:1"><strong>'+nextOtpEscape(row.country)+' · '+nextOtpEscape(row.product)+'</strong><small>Operator: '+nextOtpEscape(row.operator)+' · Available: '+(row.available==null?'Not reported':Number(row.available).toLocaleString())+'</small></div><strong style="white-space:nowrap">'+nextOtpEscape(row.source_currency||'USD')+' '+Number(row.source_price).toFixed(4)+'</strong></article>').join(''):'<div class="nh-empty">No supplier prices match this filter.</div>';
+   summaryBox.textContent='Showing '+Math.min(rows.length,120)+' of '+rows.length+' matching entries · supplier cost only; MyWorld retail markup is not applied.';
+  };
+  $('nh5simSearch')?.addEventListener('input',render5simPrices);
+  $('nhLoad5simPrices')?.addEventListener('click',async()=>{
+   const btn=$('nhLoad5simPrices');btn.disabled=true;btn.textContent='Loading live supplier prices…';
+   priceBox.innerHTML='<div class="nh-empty">Fetching the latest 5SIM price feed…</div>';
+   try{
+    const result=await providerRequest('prices');
+    supplierPriceRows=Array.isArray(result.prices)?result.prices:[];
+    render5simPrices();
+    summaryBox.textContent='Feed refreshed '+new Date(result.fetched_at||Date.now()).toLocaleString()+' · '+Number(result.total||supplierPriceRows.length).toLocaleString()+' supplier price entries · '+(result.source_currency||'USD')+'. Retail prices are not enabled.';
+   }catch(err){priceBox.innerHTML='<div class="nh-empty">'+nextOtpEscape(err.message||'Unable to retrieve supplier prices.')+'</div>';summaryBox.className='nh-status bad';summaryBox.textContent='Price feed failed. Check the 5SIM connection and API key.'}
+   finally{btn.disabled=false;btn.textContent='Refresh live supplier prices'}
+  });
   const loadPending=async()=>{
    const list=$('nhPendingSuppliers');if(!list)return;list.innerHTML='<div class="nh-empty">Loading pending applications…</div>';
    try{const rr=await fetch(API+'/rest/v1/nh_suppliers?select=id,display_name,business_name,country_iso2,supplier_type,connection_preference,application_notes,created_at&application_status=eq.pending&order=created_at.asc&limit=50',{headers});if(!rr.ok)throw new Error('Unable to load supplier applications.');const rows=await rr.json();list.innerHTML=rows.length?rows.map(a=>'<article class="nh-number" style="align-items:flex-start"><div style="min-width:0;flex:1"><strong>'+nextOtpEscape(a.display_name)+'</strong><small>'+nextOtpEscape(a.business_name||'Independent supplier')+' · '+nextOtpEscape(a.country_iso2)+' · '+nextOtpEscape(a.supplier_type)+' · '+nextOtpEscape(a.connection_preference)+'</small><small style="white-space:normal">'+nextOtpEscape(a.application_notes||'No supply details provided')+'</small><small>Applied '+nextOtpEscape(new Date(a.created_at).toLocaleString())+'</small><div class="nh-actions"><button class="nh-submit" type="button" data-nh-supplier-action="approve" data-id="'+nextOtpEscape(a.id)+'">Approve supplier</button><button class="nh-btn" type="button" data-nh-supplier-action="reject" data-id="'+nextOtpEscape(a.id)+'" style="color:var(--text);border-color:var(--line);background:var(--soft)">Reject</button></div></div></article>').join(''):'<div class="nh-empty">There are no pending supplier applications.</div>'}
