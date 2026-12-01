@@ -623,6 +623,7 @@ function renderMenuPage(key){const menuView=$('view-menu-page');if(menuView)menu
  }
  $('menuPageContent').innerHTML=data[2].map(line=>'<div class="menu-page-card"><p>'+line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</p><span class="planned">SERVICE INTEGRATION REQUIRED</span></div>').join('')}
 let inboxLoading=false,inboxRefreshTimer=null;
+let nextOtpInboxSyncAt=0;
 async function loadHomeWalletBalance(){const el=$('homeWalletBalance');if(!el)return;try{const session=getStoredSession(),access=session?.access_token||token;if(!access){el.textContent='Sign in to view';return}const r=await fetch(API+'/rest/v1/wallets?select=balance_kobo,currency&limit=1',{headers:{apikey:KEY,Authorization:'Bearer '+access}});const d=await r.json().catch(()=>[]);if(!r.ok)throw Error('Balance unavailable');const w=Array.isArray(d)?d[0]:d;el.textContent=naira(w?.balance_kobo||0)}catch{el.textContent='Tap to view wallet'}}
 function inboxTime(value){if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
 async function loadShipmentInbox(){
@@ -654,7 +655,7 @@ async function loadShipmentInbox(){
     const otpCall=async(action,extra={})=>{const rr=await fetch(API+'/functions/v1/nextotp-customer',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});const payload=await rr.json().catch(()=>({}));if(!rr.ok)throw Error(payload.error||'NextOTP messages could not be loaded.');return payload};
     let otpOrders=(await otpCall('orders')).orders||[];
     const waiting=otpOrders.filter(o=>['active','waiting_sms'].includes(o.status)).slice(0,8);
-    await Promise.all(waiting.map(o=>otpCall('refresh-inbox',{order_id:o.id}).catch(()=>null)));
+    if(Date.now()-nextOtpInboxSyncAt>45000){nextOtpInboxSyncAt=Date.now();await Promise.all(waiting.map(o=>otpCall('refresh-inbox',{order_id:o.id}).catch(()=>null)));}
     otpOrders=(await otpCall('orders')).orders||[];
     otpBox.innerHTML=otpOrders.length?otpOrders.map(o=>{
      const msg=o.latest_message,preview=msg?.message_text||'Waiting for the first SMS message';
