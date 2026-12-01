@@ -384,6 +384,17 @@ async function renderNextOtpPage(){
    </div>
    <h3 style="margin-top:16px">Connected suppliers</h3>
    <div id="nhGenericConnections" class="nh-list"><div class="nh-empty">Loading supplier connections…</div></div>
+   <div class="nh-country" style="margin-top:14px">
+    <strong>Smart supplier routing</strong>
+    <span>Automatic mode selects the cheapest eligible offer. Manual mode prefers the supplier you choose, with automatic fallback when that supplier has no stock. Per-service and per-country overrides can be set below.</span>
+    <div class="nh-grid" style="margin-top:10px">
+     <div class="nh-field"><label for="nhRoutingMode">Routing mode</label><select id="nhRoutingMode"><option value="auto">Automatic · best eligible price</option><option value="manual">Manual · preferred supplier</option></select></div>
+     <div class="nh-field"><label for="nhPreferredSupplier">Preferred supplier</label><select id="nhPreferredSupplier"><option value="">Automatic price selection</option><option value="5sim">5SIM</option></select></div>
+    </div>
+    <div class="nh-field" style="margin-top:10px"><label for="nhRoutingOverrides">Country / service overrides (JSON)</label><textarea id="nhRoutingOverrides" rows="3" placeholder='{"whatsapp|usa":"5sim","telegram|england":"SUPPLIER_CONNECTION_ID"}'></textarea><small>Use service|country as the key and 5sim or a connected supplier ID as the value. Supplier IDs are shown in the connection list.</small></div>
+    <button class="nh-submit" id="nhSaveRoutingSettings" type="button" style="margin-top:10px">Save routing rules</button>
+    <div id="nhRoutingStatus" class="nh-status" role="status" style="margin-top:10px">Loading supplier routing settings…</div>
+   </div>
    <div class="nh-divider" style="margin:18px 0"></div>
    <h3>5SIM provider connection</h3>
    <p>Secure server-side connection for account verification and supplier pricing. Testing the connection and reading prices will not buy a number.</p>
@@ -521,7 +532,10 @@ async function renderNextOtpPage(){
    if(!genericList)return;
    try{
     const result=await providerRequest('list-generic-connections'),rows=result.connections||[];
-    genericList.innerHTML=rows.length?rows.map(x=>'<article class="nh-number"><div style="min-width:0;flex:1"><strong>'+nextOtpEscape(x.name)+'</strong><small>'+nextOtpEscape(x.provider)+' · '+nextOtpEscape(x.status)+'</small><small>'+nextOtpEscape(x.base_url||'No endpoint')+'</small></div><button class="nh-btn" type="button" data-nh-test-generic="'+nextOtpEscape(x.id)+'">Test connection</button></article>').join(''):'<div class="nh-empty">No additional supplier connections yet.</div>';
+    const preferred=$('nhPreferredSupplier'),prior=preferred?.value||'';
+    if(preferred)preferred.innerHTML='<option value="">Automatic price selection</option><option value="5sim">5SIM</option>'+rows.map(x=>'<option value="'+nextOtpEscape(x.id)+'">'+nextOtpEscape(x.name)+'</option>').join('');
+    if(preferred&&[...preferred.options].some(o=>o.value===prior))preferred.value=prior;
+    genericList.innerHTML=rows.length?rows.map(x=>'<article class="nh-number"><div style="min-width:0;flex:1"><strong>'+nextOtpEscape(x.name)+'</strong><small>'+nextOtpEscape(x.provider)+' · '+nextOtpEscape(x.status)+'</small><small>'+nextOtpEscape(x.base_url||'No endpoint')+'</small><small>Supplier ID: '+nextOtpEscape(x.id)+'</small></div><button class="nh-btn" type="button" data-nh-test-generic="'+nextOtpEscape(x.id)+'">Test connection</button></article>').join(''):'<div class="nh-empty">No additional supplier connections yet.</div>';
    }catch(e){genericList.innerHTML='<div class="nh-empty">'+nextOtpEscape(e.message)+'</div>'}
   };
   $('nhSaveGenericConnection')?.addEventListener('click',async()=>{
@@ -558,7 +572,26 @@ async function renderNextOtpPage(){
    }catch(e){genericStatus.className='nh-status bad';genericStatus.textContent=e.message}
    finally{await loadGenericConnections()}
   });
-  loadGenericConnections();
+  const routingStatus=$('nhRoutingStatus');
+  const loadRoutingSettings=async()=>{
+   try{
+    const result=await providerRequest('routing-settings'),v=result.routing||{};
+    $('nhRoutingMode').value=v.mode==='manual'?'manual':'auto';
+    $('nhPreferredSupplier').value=v.preferred_supplier_id||'';
+    $('nhRoutingOverrides').value=JSON.stringify(v.overrides||{},null,2);
+    routingStatus.className='nh-status good';routingStatus.textContent='Routing settings loaded.';
+   }catch(e){routingStatus.className='nh-status bad';routingStatus.textContent=e.message}
+  };
+  $('nhSaveRoutingSettings')?.addEventListener('click',async()=>{
+   const btn=$('nhSaveRoutingSettings');let overrides={};
+   try{overrides=JSON.parse($('nhRoutingOverrides').value||'{}');if(!overrides||Array.isArray(overrides)||typeof overrides!=='object')throw new Error('Overrides must be a JSON object.');}
+   catch(e){routingStatus.className='nh-status bad';routingStatus.textContent='Invalid routing JSON: '+e.message;return}
+   btn.disabled=true;routingStatus.className='nh-status';routingStatus.textContent='Saving supplier routing rules…';
+   try{await providerRequest('save-routing-settings',{mode:$('nhRoutingMode').value,preferred_supplier_id:$('nhPreferredSupplier').value,overrides});routingStatus.className='nh-status good';routingStatus.textContent='Supplier routing rules saved. Manual preferences fall back to available offers when needed.';}
+   catch(e){routingStatus.className='nh-status bad';routingStatus.textContent=e.message}
+   finally{btn.disabled=false}
+  });
+  loadGenericConnections().then(loadRoutingSettings);
 
   $('nhTest5sim')?.addEventListener('click',async()=>{
    const btn=$('nhTest5sim');btn.disabled=true;btn.textContent='Testing secure connection…';
