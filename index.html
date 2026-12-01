@@ -418,14 +418,14 @@ async function renderNextOtpPage(){
   const box=$('nhCustomerOrders');
   try{
    const result=await customerRequest('orders'),orders=result.orders||[];
-   box.innerHTML=orders.length?orders.map(o=>'<article class="nh-number"><div style="min-width:0;flex:1"><strong>'+nextOtpEscape(o.phone_number_snapshot)+'</strong><small>'+nextOtpEscape(o.country_iso2)+' · '+nextOtpEscape(o.service_code)+' · '+nextOtpEscape(o.status.replaceAll('_',' '))+'</small><small>'+nextOtpEscape(new Date(o.created_at).toLocaleString())+'</small></div><button class="nh-tab" type="button" data-nh-inbox="'+nextOtpEscape(o.id)+'">Open SMS inbox</button></article>').join(''):'<div class="nh-empty">You have no activation orders yet. When purchasing is enabled, your orders and SMS messages will appear here.</div>';
+   box.innerHTML=orders.length?orders.map(o=>'<article class="nh-number"><div style="min-width:0;flex:1"><strong>'+nextOtpEscape(o.phone_number_snapshot)+'</strong><small>'+nextOtpEscape(o.country_iso2)+' · '+nextOtpEscape(o.service_code)+' · '+nextOtpEscape(o.status.replaceAll('_',' '))+'</small><small>'+nextOtpEscape(new Date(o.created_at).toLocaleString())+'</small></div><button class="nh-tab" type="button" data-nh-inbox="'+nextOtpEscape(o.id)+'">Refresh SMS inbox</button></article>').join(''):'<div class="nh-empty">You have no activation orders yet. When purchasing is enabled, your orders and SMS messages will appear here.</div>';
   }catch(e){box.innerHTML='<div class="nh-empty">'+nextOtpEscape(e.message||'Could not load activation history.')+'</div>'}
  };
  $('nhCustomerOrders')?.addEventListener('click',async ev=>{
   const btn=ev.target.closest('[data-nh-inbox]');if(!btn)return;
-  const box=$('nhCustomerInbox');btn.disabled=true;box.textContent='Loading private messages…';
+  const box=$('nhCustomerInbox');btn.disabled=true;box.textContent='Checking live supplier messages…';
   try{
-   const result=await customerRequest('inbox',{order_id:btn.dataset.nhInbox}),messages=result.messages||[];
+   const result=await customerRequest('refresh-inbox',{order_id:btn.dataset.nhInbox}),messages=result.messages||[];
    box.innerHTML=messages.length?'<strong>Private SMS messages</strong>'+messages.map(m=>'<article class="nh-number" style="margin-top:8px"><div><small>'+nextOtpEscape(m.sender||'SMS')+' · '+nextOtpEscape(new Date(m.received_at).toLocaleString())+'</small><div style="font-size:13px;margin-top:5px;white-space:pre-wrap">'+nextOtpEscape(m.message_text)+'</div></div></article>').join(''):'No SMS messages have arrived for this activation yet.';
   }catch(e){box.textContent=e.message||'Could not load this inbox.'}
   finally{btn.disabled=false}
