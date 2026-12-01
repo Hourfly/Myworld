@@ -335,8 +335,6 @@ async function renderNextOtpPage(){
   <button class="nh-room-link" data-nh-room="activations" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>My numbers</button>
   <button class="nh-room-link" data-nh-room="esim" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6v4H9zM9 15h2m2 0h2"/></svg>eSIM</button>
   <button class="nh-room-link" data-nh-room="supplier" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V8l8-5 8 5v11"/><path d="M8 19v-6h8v6M3 19h18"/></svg>Supplier</button>
-  <button class="nh-room-link" data-nh-room="admin" id="nhAdminRoomLink" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 20 7v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg>Admin</button>
-  <button class="nh-room-link" data-nh-room="providers" id="nhProvidersRoomLink" type="button" hidden>Provider API</button>
  </nav>
  <section class="nh-room" id="nhOverviewRoom">
   <article class="nh-esim-hero"><div class="nh-esim-copy"><small>TRAVEL CONNECTIVITY / eSIM</small><h2>One trip. One eSIM. Stay connected.</h2><p>Discover a simpler way to get mobile data abroad. Explore the upcoming NextOTP eSIM experience.</p><div class="nh-esim-actions"><button class="nh-esim-cta" data-nh-room="esim" type="button">Explore eSIM plans</button><span class="nh-coming">TRAVEL STORE PREVIEW</span></div></div>
@@ -415,7 +413,7 @@ async function renderNextOtpPage(){
  let nhCurrentRoom='overview';
  const showRoom=room=>{if((room==='admin'||room==='providers')&&currentUserEmail!==ADMIN_EMAIL)room='overview';nhCurrentRoom=room;[...Object.values(roomTargets).flat(),$('nhSupplierWorkspace')].filter(Boolean).forEach(el=>el.hidden=true);(roomTargets[room]||roomTargets.overview).filter(Boolean).forEach(el=>el.hidden=false);if(room==='supplier'&&$('nhSupplierWorkspace').dataset.approved==='true')$('nhSupplierWorkspace').hidden=false;document.querySelectorAll('[data-nh-room]').forEach(btn=>btn.classList.toggle('active',btn.dataset.nhRoom===room));history.replaceState(null,'',location.pathname+location.search+'#menu-nextotp');window.scrollTo({top:0,behavior:'smooth'});};
  document.querySelectorAll('[data-nh-room]').forEach(btn=>btn.addEventListener('click',()=>showRoom(btn.dataset.nhRoom)));
- if(currentUserEmail===ADMIN_EMAIL){$('nhAdminRoomLink').hidden=false;$('nhProvidersRoomLink').hidden=false;}
+ // Admin and provider workspaces are intentionally excluded from customer-facing room navigation.
  const menuView=$('view-menu-page');if(menuView)menuView.classList.add('nextotp-active-view');
  $('menuPageIntro').textContent='';
  showRoom('overview');
