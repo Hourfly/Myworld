@@ -430,31 +430,35 @@ async function renderNextOtpPage(){
  };
  let nhCatalogItems=[],nhSelectedService='facebook',nhSelectedNumber=null;
  const nhServices={facebook:'Facebook',whatsapp:'WhatsApp',telegram:'Telegram',instagram:'Instagram',google:'Google',tiktok:'TikTok'};
- const nhCountries={US:['🇺🇸','United States'],GB:['🇬🇧','United Kingdom'],CA:['🇨🇦','Canada'],NG:['🇳🇬','Nigeria'],DE:['🇩🇪','Germany'],FR:['🇫🇷','France'],IN:['🇮🇳','India'],AU:['🇦🇺','Australia'],NL:['🇳🇱','Netherlands'],ES:['🇪🇸','Spain']};
- const nhMoney=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:n.currency||'NGN'}).format((Number(n.price_minor)||0)/100);
+ const nhMoneyMinor=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format((Number(n)||0)/100);
  const nhRenderServiceState=()=>root.querySelectorAll('[data-nh-service]').forEach(b=>b.classList.toggle('active',b.dataset.nhService===nhSelectedService));
  if($('nhMarketServices')&&$('nhHomeServices'))$('nhMarketServices').innerHTML=$('nhHomeServices').innerHTML;
  const nhRenderCatalog=()=>{
   const query=($('nhNumberSearch')?.value||'').trim().toLowerCase(),country=$('nhCountryFilter')?.value||'';
-  const rows=nhCatalogItems.filter(n=>(!country||n.country_iso2===country)&&(!query||String(n.phone_number||'').toLowerCase().includes(query)||String(n.country_iso2||'').toLowerCase().includes(query)||(nhCountries[n.country_iso2]?.[1]||'').toLowerCase().includes(query)));
+  const rows=nhCatalogItems.filter(n=>(!country||n.country===country)&&(!query||[n.country,n.operator,n.service].some(v=>String(v||'').toLowerCase().includes(query))));
   const list=$('nhAvailableNumbers');if(!list)return;
-  if(!rows.length){list.innerHTML='<div class="nh-empty">No approved, priced numbers match this country and search. Try another destination or check back when verified inventory is added.</div>';return}
-  list.innerHTML=rows.map(n=>{const c=nhCountries[n.country_iso2]||['🌐',n.country_iso2];return '<article class="nh-number-card"><span class="nh-number-country">'+c[0]+'</span><div class="nh-number-copy"><strong>'+nextOtpEscape(n.phone_number)+'</strong><small>'+nextOtpEscape(c[1])+' · '+nextOtpEscape((n.capabilities||[]).join(' / ').toUpperCase())+' · Verified listing</small></div><div class="nh-number-price"><strong>'+nextOtpEscape(nhMoney(n))+'</strong><small>Listed price</small></div><button class="nh-select-number" type="button" data-nh-select-number="'+nextOtpEscape(n.id)+'">Select number</button></article>'}).join('');
+  if(!rows.length){list.innerHTML='<div class="nh-empty">No live 5SIM stock matches this filter right now. Try another country or service.</div>';return}
+  list.innerHTML=rows.map(n=>'<article class="nh-number-card"><span class="nh-number-country">🌐</span><div class="nh-number-copy"><strong>'+nextOtpEscape(String(n.service||'').replaceAll('_',' '))+'</strong><small>'+nextOtpEscape(n.country)+' · '+nextOtpEscape(n.operator)+' · Live 5SIM stock</small></div><div class="nh-number-price"><strong>'+nextOtpEscape(n.customer_price_minor==null?'Pricing unavailable':nhMoneyMinor(n.customer_price_minor))+'</strong><small>'+Number(n.available_count).toLocaleString()+' available</small></div></article>').join('');
  };
- const nhSetService=service=>{if(!nhServices[service])return;nhSelectedService=service;nhRenderServiceState();if($('nhCheckoutService'))$('nhCheckoutService').textContent=nhServices[service];if($('nhAvailableSubheading'))$('nhAvailableSubheading').textContent='Choose a number for '+nhServices[service]+'. Service compatibility depends on provider restrictions.';};
+ const nhSetService=service=>{if(!nhServices[service])return;nhSelectedService=service;nhRenderServiceState();if($('nhCheckoutService'))$('nhCheckoutService').textContent=nhServices[service];if($('nhAvailableSubheading'))$('nhAvailableSubheading').textContent='Live supplier availability for '+nhServices[service]+'. Numbers are assigned by 5SIM during a confirmed purchase.';};
+ const nhLoadLiveOffers=async()=>{
+  const list=$('nhAvailableNumbers');if(list)list.innerHTML='<div class="nh-empty">Checking live 5SIM availability…</div>';
+  try{
+   const result=await customerRequest('live-offers');nhCatalogItems=result.offers||[];
+   const countries=[...new Set(nhCatalogItems.map(n=>n.country).filter(Boolean))].sort();
+   $('nhCountryFilter').innerHTML='<option value="">All countries</option>'+countries.map(code=>'<option value="'+nextOtpEscape(code)+'">'+nextOtpEscape(code.replaceAll('_',' '))+'</option>').join('');
+   nhRenderCatalog();nhRenderServiceState();
+   if(!result.pricing_ready&&list)list.insertAdjacentHTML('afterbegin','<div class="nh-empty">Retail pricing is not configured. Showing live stock counts; customer prices are hidden until pricing is set.</div>');
+  }catch(e){if(list)list.innerHTML='<div class="nh-empty">'+nextOtpEscape(e.message||'Live supplier availability is temporarily unavailable.')+'</div>'}
+ };
  root.querySelectorAll('[data-nh-service]').forEach(b=>b.addEventListener('click',()=>{nhSetService(b.dataset.nhService);showRoom('browse');nhRenderCatalog()}));
  root.querySelectorAll('[data-nh-country]').forEach(b=>b.addEventListener('click',()=>{if($('nhCountryFilter'))$('nhCountryFilter').value=b.dataset.nhCountry;showRoom('browse');nhRenderCatalog()}));
  $('nhNumberSearch')?.addEventListener('input',nhRenderCatalog);
  $('nhCountryFilter')?.addEventListener('change',nhRenderCatalog);
- $('nhAvailableNumbers')?.addEventListener('click',ev=>{const btn=ev.target.closest('[data-nh-select-number]');if(!btn)return;nhSelectedNumber=nhCatalogItems.find(n=>n.id===btn.dataset.nhSelectNumber)||null;if(!nhSelectedNumber)return;const c=nhCountries[nhSelectedNumber.country_iso2]||['🌐',nhSelectedNumber.country_iso2];$('nhCheckoutCard').hidden=false;$('nhCheckoutButton').disabled=false;$('nhCheckoutButton').textContent='Continue to checkout';$('nhCheckoutNumber').textContent=nhSelectedNumber.phone_number;$('nhCheckoutCountry').textContent=c[1];$('nhCheckoutService').textContent=nhServices[nhSelectedService];$('nhCheckoutPrice').textContent=nhMoney(nhSelectedNumber);$('nhCheckoutStatus').textContent='Your selection is ready. Checkout remains paused until supplier resale authorization and secure activation/payment checks are completed.';$('nhCheckoutCard').scrollIntoView({behavior:'smooth',block:'nearest'});});
  $('nhRefreshOrders')?.addEventListener('click',()=>loadCustomerOrders());
- $('nhCheckoutButton')?.addEventListener('click',async()=>{if(!nhSelectedNumber)return;const status=$('nhCheckoutStatus');status.textContent='Checking whether secure checkout is enabled…';try{await customerRequest('create-order',{number_id:nhSelectedNumber.id,service_code:nhSelectedService});status.textContent='The provider has not enabled live purchasing yet.'}catch(e){status.textContent=e.message||'Checkout is not available yet.'}});
- try{
-  const result=await customerRequest('catalog');nhCatalogItems=result.catalog||[];
-  const countries=[...new Set(nhCatalogItems.map(n=>n.country_iso2))].sort();
-  $('nhCountryFilter').innerHTML='<option value="">All countries</option>'+countries.map(code=>'<option value="'+nextOtpEscape(code)+'">'+nextOtpEscape((nhCountries[code]||['',code])[1])+'</option>').join('');
-  nhRenderCatalog();nhRenderServiceState();
- }catch(e){$('nhAvailableNumbers').innerHTML='<div class="nh-empty">'+nextOtpEscape(e.message||'Inventory is temporarily unavailable.')+'</div>'}
+ $('nhCheckoutButton')?.addEventListener('click',()=>{const status=$('nhCheckoutStatus');if(status)status.textContent='Live number purchasing is being connected. No payment has been taken.';});
+ await nhLoadLiveOffers();
+ setInterval(()=>{if(document.visibilityState==='visible')nhLoadLiveOffers()},60000);
  const loadCustomerOrders=async()=>{
   const box=$('nhCustomerOrders');
   try{
