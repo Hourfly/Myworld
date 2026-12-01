@@ -312,8 +312,8 @@ async function renderNextOtpPage(){
  root.innerHTML=`
 <style>
 .nextotp-active-view>.eyebrow,.nextotp-active-view>#menuPageTitle,.nextotp-active-view>#menuPageIntro{display:none!important}
-.nx{--nx-ink:#171a20;--nx-muted:#737985;--nx-line:#e8e9ec;--nx-paper:#fff;--nx-soft:#f6f7f8;max-width:1180px;margin:0 auto;padding:4px 0 42px;display:grid;gap:34px;color:var(--nx-ink);font-family:Inter,ui-sans-serif,system-ui,sans-serif}
-.nx *{box-sizing:border-box}.nx-customer{gap:36px}.nx-head{display:flex;align-items:center;justify-content:space-between;padding:8px 0 20px;border-bottom:1px solid var(--nx-line)}
+.nx{--nx-ink:#171a20;--nx-muted:#737985;--nx-line:#e8e9ec;--nx-paper:#fff;--nx-soft:#f6f7f8;width:100%;max-width:1180px;min-width:0;margin:0 auto;padding:4px 0 42px;display:grid;gap:34px;color:var(--nx-ink);font-family:Inter,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+.nx *{box-sizing:border-box;min-width:0}.nx-customer{gap:36px}.nh-service-expand{display:block;width:100%;margin-top:12px;padding:12px 15px;border:1px solid var(--nx-line);border-radius:12px;background:#fff;color:#252a31;font-size:12px;font-weight:700}.nh-service-expand[hidden]{display:none!important}.nx .nh-app-logo{display:grid;place-items:center;overflow:hidden}.nx .nh-app-initials{display:grid;place-items:center;width:100%;height:100%;border-radius:inherit;background:color-mix(in srgb,var(--app-color) 12%,#f2f3f4);color:var(--app-color);font-size:13px;font-weight:800}.nx-customer{gap:36px}.nx-head{display:flex;align-items:center;justify-content:space-between;padding:8px 0 20px;border-bottom:1px solid var(--nx-line)}
 .nx-brand{display:flex;align-items:center;gap:11px}.nx-mark{width:34px;height:34px;border-radius:11px;background:#171a20;color:#fff;display:grid;place-items:center;font-size:18px;font-weight:800;letter-spacing:-1px}.nx-brand b{font-size:19px;letter-spacing:-.8px}.nx-brand small{display:block;color:var(--nx-muted);font-size:10px;letter-spacing:.2px;margin-top:2px}
 .nx-head-actions{display:flex;align-items:center;gap:9px}.nx-head-actions button{border:1px solid var(--nx-line);background:#fff;color:var(--nx-ink);border-radius:999px;padding:9px 14px;font-size:11px;font-weight:700}
 .nx-nav{display:flex;align-items:center;gap:25px;margin-top:-24px;border-bottom:1px solid var(--nx-line);padding:0 0 13px;overflow-x:auto}.nx-nav button{white-space:nowrap;border:0;border-bottom:2px solid transparent;padding:0 0 10px;background:transparent;color:#777d87;font-size:12px;font-weight:650}.nx-nav button.active{color:#171a20;border-color:#171a20}
@@ -327,7 +327,7 @@ async function renderNextOtpPage(){
 .nx .nh-panel,.nx .nh-checkout-card{padding:clamp(17px,3vw,25px);border:1px solid var(--nx-line);border-radius:19px;background:#fff;box-shadow:none}.nx .nh-panel h3,.nx .nh-checkout-card h3{font-size:16px;font-weight:650;color:#20242a}.nx .nh-panel>p{color:#858a92;font-size:12px;line-height:1.6}.nx .nh-market-input,.nx .nh-market-select{min-height:48px;border:1px solid #e4e5e8;border-radius:12px;background:#fff;color:#242830;padding:0 14px}.nx .nh-room-title h2{font-size:29px;letter-spacing:-1px;color:#171a20}.nx .nh-room-title p{color:#777d87;font-size:13px}.nx .nh-number,.nx .nh-number-card{border-radius:14px}.nx .nh-checkout-button,.nx .nh-submit{border-radius:999px}.nx .nh-app-head,.nx .nh-room-nav{display:none!important}.nx .nh-room[hidden],.nx .nh-panel[hidden]{display:none!important}
 .nx-esim{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 28px;border:1px solid #e6e7e9;border-radius:19px;background:#fafafa;color:#20242a}.nx-esim h3{margin:8px 0 5px;font-size:21px;letter-spacing:-.7px;font-weight:650}.nx-esim p{margin:0;color:#777d87;font-size:12px;line-height:1.6}.nx-esim .nx-cta{margin-top:14px}.nx-esim-art{width:94px;height:94px;flex:none;border-radius:22px;background:#eef0ec;display:grid;place-items:center;color:#454d46}
 .nx-admin-surfaces{margin-top:24px;padding-top:24px;border-top:1px solid var(--nx-line)}.nx-admin-surfaces .nh-panel{background:#fff}
-@media(max-width:700px){.nx{gap:27px;padding-top:0}.nx-head{padding:7px 0 15px}.nx-nav{gap:19px;margin-top:-18px}.nx-hero{grid-template-columns:1fr 110px;gap:6px;min-height:245px;padding:24px 19px}.nx-hero h1{font-size:36px;letter-spacing:-1.8px}.nx-hero p{font-size:12px}.nx-art{width:150px;margin-right:-32px}.nx-hero-note{display:none}.nx .nh-service-grid,.nx .nh-app-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}.nx .nh-app-tile{min-height:90px;padding:10px 4px}.nx .nh-app-logo{width:36px;height:36px}.nx .nh-app-tile strong{font-size:10px}.nx-section-top h2{font-size:20px}.nx-esim{padding:20px}.nx-esim-art{width:72px;height:72px}}
+@media(max-width:700px){.nx{width:100%;max-width:100%;min-width:0;gap:27px;padding:0 12px 32px;overflow-x:clip}.nx section,.nx article,.nx .nh-panel,.nx .nx-step-panel{min-width:0;max-width:100%}.nx .nh-market-input,.nx .nh-market-select{width:100%;max-width:100%}.nx .nx-country-controls{min-width:0;grid-template-columns:minmax(0,1fr)}.nx-head{padding:7px 0 15px}.nx-nav{gap:19px;margin-top:-18px}.nx-hero{grid-template-columns:1fr 110px;gap:6px;min-height:245px;padding:24px 19px}.nx-hero h1{font-size:36px;letter-spacing:-1.8px}.nx-hero p{font-size:12px}.nx-art{width:150px;margin-right:-32px}.nx-hero-note{display:none}.nx .nh-service-grid,.nx .nh-app-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}.nx .nh-app-tile{min-height:90px;padding:10px 4px}.nx .nh-app-logo{width:36px;height:36px}.nx .nh-app-tile strong{font-size:10px}.nx-section-top h2{font-size:20px}.nx-esim{padding:20px}.nx-esim-art{width:72px;height:72px}}
 @media(max-width:380px){.nx-hero{grid-template-columns:1fr 75px;padding:19px 15px}.nx-hero h1{font-size:31px}.nx-art{width:115px;margin-right:-35px}.nx .nh-service-grid,.nx .nh-app-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(prefers-reduced-motion:reduce){.nx *{scroll-behavior:auto!important;transition:none!important}}
 
@@ -456,24 +456,35 @@ async function renderNextOtpPage(){
  nhPlatformCatalog.forEach(x=>{nhServices[x[0]]=x[1]});
  const nhNormalizeService=raw=>{const key=String(raw||'').toLowerCase().replace(/[^a-z0-9]/g,'');const aliases={wa:'whatsapp',whatsapp:'whatsapp',whatsappbusiness:'whatsapp',fb:'facebook',facebook:'facebook',meta:'facebook',tg:'telegram',telegram:'telegram',ig:'instagram',instagram:'instagram',google:'google',gmail:'google',go:'google',tt:'tiktok',tiktok:'tiktok',x:'twitter',twitter:'twitter',snap:'snapchat',snapchat:'snapchat'};return aliases[key]||key};
  const nhPrettyService=raw=>{const key=nhNormalizeService(raw),known={facebook:'Facebook',whatsapp:'WhatsApp',telegram:'Telegram',instagram:'Instagram',google:'Google',tiktok:'TikTok',twitter:'X (Twitter)',snapchat:'Snapchat',discord:'Discord',microsoft:'Microsoft',amazon:'Amazon',apple:'Apple',uber:'Uber',tinder:'Tinder',linkedin:'LinkedIn',reddit:'Reddit',yahoo:'Yahoo',steam:'Steam',airbnb:'Airbnb',binance:'Binance',paypal:'PayPal'};return known[key]||String(raw||key).replace(/[_-]+/g,' ').replace(/\\s+/g,' ').trim().replace(/\\b\\w/g,c=>c.toUpperCase())};
+ let nhServicesExpanded={home:false,market:false};
  const nhRenderServiceButtons=()=>{
-  const query=(($('nhServiceSearch')?.value||$('nhHomeServiceSearch')?.value||'').trim().toLowerCase());
+  const homeQuery=($('nhHomeServiceSearch')?.value||'').trim().toLowerCase();
+  const marketQuery=($('nhServiceSearch')?.value||'').trim().toLowerCase();
   const merged=new Map(nhPlatformCatalog.map(x=>[x[0],{code:x[0],label:x[1],category:x[2],slug:x[3],color:x[4]}]));
   nhServiceCatalog.forEach(x=>{if(!merged.has(x.code))merged.set(x.code,{code:x.code,label:x.label,category:'Other',slug:'',color:'64748b'})});
-  const matched=[...merged.values()].filter(x=>(nhSelectedCategory==='All'||x.category===nhSelectedCategory)&&(!query||x.label.toLowerCase().includes(query)||x.code.toLowerCase().includes(query)));
   const categories=()=>nhCategoryNames.map(c=>'<button type="button" class="nh-category-chip '+(c===nhSelectedCategory?'active':'')+'" data-nh-category="'+nextOtpEscape(c)+'">'+nextOtpEscape(c)+'</button>').join('');
-  const markup=items=>items.map(x=>{
-   const fallback=JSON.stringify((x.label||x.code).slice(0,2).toUpperCase());
-   const mark=x.slug?'<img loading="lazy" alt="" src="https://cdn.simpleicons.org/'+encodeURIComponent(x.slug)+'/'+encodeURIComponent(x.color)+'" onerror="this.remove();this.parentElement.textContent='+fallback+'">':'<span>'+nextOtpEscape((x.label||x.code).slice(0,2).toUpperCase())+'</span>';
-   return '<button class="nh-app-tile '+(x.code===nhSelectedService?'active':'')+'" data-nh-service="'+nextOtpEscape(x.code)+'" type="button" aria-pressed="'+(x.code===nhSelectedService)+'"><span class="nh-app-logo" style="--app-color:#'+nextOtpEscape(x.color||'64748b')+'">'+mark+'</span><strong>'+nextOtpEscape(x.label)+'</strong></button>';
-  }).join('')||'<div class="nh-empty">No matching platforms. Try another search.</div>';
-  [['nhHomeServices',matched],['nhMarketServices',matched]].forEach(([id,items])=>{
-   const box=$(id);if(!box)return;box.innerHTML=markup(items);
+  const renderBox=(id,query,kind)=>{
+   const box=$(id);if(!box)return;
+   const matched=[...merged.values()].filter(x=>(nhSelectedCategory==='All'||x.category===nhSelectedCategory)&&(!query||x.label.toLowerCase().includes(query)||x.code.toLowerCase().includes(query)));
+   const expanded=nhServicesExpanded[kind]||!!query;
+   const visible=expanded?matched:matched.slice(0,kind==='home'?4:8);
+   box.innerHTML=visible.map(x=>{
+    const initials=nextOtpEscape((x.label||x.code).slice(0,2).toUpperCase());
+    const mark='<span class="nh-app-initials">'+initials+'</span>';
+    return '<button class="nh-app-tile '+(x.code===nhSelectedService?'active':'')+'" data-nh-service="'+nextOtpEscape(x.code)+'" type="button" aria-pressed="'+(x.code===nhSelectedService)+'"><span class="nh-app-logo" style="--app-color:#'+nextOtpEscape(x.color||'64748b')+'">'+mark+'</span><strong>'+nextOtpEscape(x.label)+'</strong></button>';
+   }).join('')||'<div class="nh-empty">No matching platforms. Try another search.</div>';
+   let toggle=box.parentElement.querySelector('[data-nh-expand="'+kind+'"]');
+   if(!toggle){toggle=document.createElement('button');toggle.type='button';toggle.className='nh-service-expand';toggle.dataset.nhExpand=kind;box.insertAdjacentElement('afterend',toggle);}
+   toggle.hidden=matched.length<=(kind==='home'?4:8)||!!query;
+   toggle.textContent=expanded?'Show fewer services ↑':'View all '+matched.length+' services ↓';
+   toggle.onclick=()=>{nhServicesExpanded[kind]=!nhServicesExpanded[kind];nhRenderServiceButtons();};
    box.querySelectorAll('[data-nh-service]').forEach(btn=>btn.addEventListener('click',()=>{nhSetService(btn.dataset.nhService);nhRenderCatalog();if(id==='nhHomeServices')showRoom('browse')}));
-  });
+  };
+  renderBox('nhHomeServices',homeQuery,'home');
+  renderBox('nhMarketServices',marketQuery,'market');
   [['nhHomeServiceCategories'],['nhMarketServiceCategories']].forEach(([id])=>{
    const box=$(id);if(!box)return;box.innerHTML=categories();
-   box.querySelectorAll('[data-nh-category]').forEach(btn=>btn.addEventListener('click',()=>{nhSelectedCategory=btn.dataset.nhCategory;nhRenderServiceButtons()}));
+   box.querySelectorAll('[data-nh-category]').forEach(btn=>btn.addEventListener('click',()=>{nhSelectedCategory=btn.dataset.nhCategory;nhServicesExpanded={home:false,market:false};nhRenderServiceButtons()}));
   });
  };
  let nhFeedDiagnostics={parsed_entries:0,in_stock_entries:0,fetched_at:null};
