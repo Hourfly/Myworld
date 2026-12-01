@@ -461,7 +461,7 @@ async function renderNextOtpPage(){
   const domain=nhBrandDomains[code];
   const initials=nextOtpEscape((label||code||'?').slice(0,2).toUpperCase());
   const fallback='<span class="nh-app-initials">'+initials+'</span>';
-  return domain?'<img class="nh-brand-logo-img" loading="lazy" alt="'+nextOtpEscape(label)+' logo" src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=128" onerror="this.outerHTML='+JSON.stringify(fallback)+'">'+fallback:fallback;
+  return domain?'<img class="nh-brand-logo-img" loading="lazy" alt="'+nextOtpEscape(label)+' logo" src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=128" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="nh-app-initials" hidden>'+initials+'</span>':fallback;
  };
  let nhServicesExpanded={home:false,market:false};
  const nhRenderServiceButtons=()=>{
