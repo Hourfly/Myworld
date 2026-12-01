@@ -336,6 +336,7 @@ async function renderNextOtpPage(){
   <button class="nh-room-link" data-nh-room="activations" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>My numbers</button>
   <button class="nh-room-link" data-nh-room="esim" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6v4H9zM9 15h2m2 0h2"/></svg>eSIM</button>
   <button class="nh-room-link" data-nh-room="supplier" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V8l8-5 8 5v11"/><path d="M8 19v-6h8v6M3 19h18"/></svg>Supplier</button>
+  <button class="nh-room-link" id="nhProvidersNav" data-nh-room="providers" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>Providers</button>
  </nav>
  <section class="nh-room" id="nhOverviewRoom">
   <article class="nh-esim-hero"><div class="nh-esim-copy"><small>TRAVEL CONNECTIVITY / eSIM</small><h2>One trip. One eSIM. Stay connected.</h2><p>Discover a simpler way to get mobile data abroad. Explore the upcoming NextOTP eSIM experience.</p><div class="nh-esim-actions"><button class="nh-esim-cta" data-nh-room="esim" type="button">Explore eSIM plans</button><span class="nh-coming">TRAVEL STORE PREVIEW</span></div></div>
@@ -382,6 +383,25 @@ async function renderNextOtpPage(){
   </form></section>
  <section class="nh-panel" id="nhSupplierWorkspace" hidden><h3>Supplier workspace</h3><p>Your supplier account is approved. Submit numbers you own or are authorized to resell. Every number remains pending until MyWorld reviews it.</p><div id="nhSupplierSummary" class="nh-status"></div><form id="nhNumberForm" class="nh-form" style="margin-top:14px"><div class="nh-field"><label for="nhPhoneNumber">Virtual number (international format)</label><input id="nhPhoneNumber" required inputmode="tel" placeholder="+14155550123" pattern="\+[1-9][0-9]{6,14}"></div><div class="nh-field"><label for="nhNumberCountry">Number country (ISO2)</label><input id="nhNumberCountry" required minlength="2" maxlength="2" pattern="[A-Za-z]{2}" placeholder="US"></div><div class="nh-field"><label for="nhNumberCapabilities">Capabilities</label><select id="nhNumberCapabilities"><option value="sms">SMS</option><option value="voice">Voice</option><option value="sms,voice">SMS + voice</option><option value="mms">MMS</option></select></div><div class="nh-field"><label for="nhSupplierPrice">Your supply price (NGN)</label><input id="nhSupplierPrice" type="number" required min="0" step="0.01" placeholder="500"></div><div class="nh-field full"><label for="nhProviderReference">Provider number reference (optional)</label><input id="nhProviderReference" maxlength="180" placeholder="Your provider's inventory ID"></div><div class="nh-field full"><button class="nh-submit" id="nhSubmitNumber" type="submit">Submit number for review</button><div id="nhNumberMessage" class="nh-status" role="status"></div></div></form><h3 style="margin-top:20px">My submitted inventory</h3><div class="nh-list" id="nhSupplierNumbers"><div class="nh-empty">Loading your inventory…</div></div></section>
  <section class="nh-panel" id="nhProviderPanel" hidden>
+   <h3>Supplier connections</h3>
+   <p>Connect more wholesale number suppliers through a normalized HTTPS offers API. Supplier credentials stay in Supabase Edge Function secrets, never in the browser or customer catalogue.</p>
+   <div class="nh-country" style="margin:12px 0">
+    <strong>Add a compatible supplier</strong>
+    <span>Offers endpoint must return JSON with an offers array. Each offer needs service, country, price_usd, available_count and currency=USD. Optional fields: country_iso2, operator, number_type and product.</span>
+    <div class="nh-grid" style="margin-top:10px">
+     <div class="nh-field"><label for="nhGenericConnectionName">Supplier connection name</label><input id="nhGenericConnectionName" maxlength="100" placeholder="Provider two"></div>
+     <div class="nh-field"><label for="nhGenericBaseUrl">HTTPS API base URL</label><input id="nhGenericBaseUrl" type="url" placeholder="https://api.example.com"></div>
+     <div class="nh-field"><label for="nhGenericOffersPath">Offers endpoint path</label><input id="nhGenericOffersPath" value="/offers" placeholder="/offers"></div>
+     <div class="nh-field"><label for="nhGenericSecretName">Supabase secret name</label><input id="nhGenericSecretName" maxlength="100" placeholder="PROVIDER_TWO_API_KEY"></div>
+     <div class="nh-field"><label for="nhGenericAuthHeader">Authentication header</label><input id="nhGenericAuthHeader" value="Authorization"></div>
+     <div class="nh-field"><label for="nhGenericAuthPrefix">Authentication prefix</label><input id="nhGenericAuthPrefix" value="Bearer "></div>
+    </div>
+    <button class="nh-submit" id="nhSaveGenericConnection" type="button" style="margin-top:12px">Save supplier connection</button>
+    <div id="nhGenericConnectionStatus" class="nh-status" role="status" style="margin-top:10px">Add the API key as a Supabase Edge Function secret using the exact secret name above, then test the connection.</div>
+   </div>
+   <h3 style="margin-top:16px">Connected suppliers</h3>
+   <div id="nhGenericConnections" class="nh-list"><div class="nh-empty">Loading supplier connections…</div></div>
+   <div class="nh-divider" style="margin:18px 0"></div>
    <h3>5SIM provider connection</h3>
    <p>Secure server-side connection for account verification and supplier pricing. Testing the connection and reading prices will not buy a number.</p>
    <div class="nh-actions" style="margin-top:10px">
@@ -422,6 +442,7 @@ async function renderNextOtpPage(){
  const userResponse=await fetch(API+'/auth/v1/user',{headers});
  if(!userResponse.ok){$('nhApplicationState').textContent='Please sign in to apply as a supplier.';$('nhAvailableNumbers').innerHTML='<div class="nh-empty">Sign in to browse available inventory.</div>';return}
  const user=await userResponse.json();
+ if(currentUserEmail===ADMIN_EMAIL&&$('nhProvidersNav'))$('nhProvidersNav').hidden=false;
  const customerEndpoint=API+'/functions/v1/nextotp-customer';
  const customerRequest=async(action,extra={})=>{
   const response=await fetch(customerEndpoint,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});
