@@ -200,7 +200,7 @@ var originalFetch=window.fetch;window.fetch=function(){var args=arguments;return
 </div>
 </section>
 <section class="view" id="view-projects"><p class="eyebrow">YOUR WORKSPACE</p><h1>Projects</h1><p class="muted">Your MyWorld projects will live here, within the same app shell.</p><div class="panel"><h2>Projects workspace</h2><p class="muted">The Projects page is now part of the unified navigation. Project creation and saved project data still need their own feature implementation.</p></div></section>
-<section class="view" id="view-inbox"><p class="eyebrow">MESSAGES</p><h1>Inbox</h1><p class="muted">Each shipment has its own private conversation with its assigned shipping company.</p><div id="shipmentInbox" class="inbox-list"><div class="panel">Loading conversations…</div></div></section>
+<section class="view" id="view-inbox"><p class="eyebrow">MESSAGES</p><h1>Inbox</h1><p class="muted">Your MyWorld conversations and private NextOTP verification messages.</p><section class="panel" style="margin:14px 0"><div class="section-heading"><div><h2>NextOTP verification messages</h2><p class="muted">SMS received by your active virtual numbers.</p></div><a class="action secondary" href="index.html#menu-nextotp">Open NextOTP</a></div><div id="nextOtpInboxList" class="inbox-list"><div class="muted">Loading your NextOTP messages…</div></div></section><section><h2 style="font-size:16px;margin:18px 0 10px">Shipment conversations</h2><div id="shipmentInbox" class="inbox-list"><div class="panel">Loading conversations…</div></div></section></section>
 <section class="view" id="view-notifications"><p class="eyebrow">MYWORLD UPDATES</p><div class="section-heading"><div><h1>Notifications</h1><p class="muted">Wallet top-ups and shipment journey updates.</p></div><button class="action secondary" id="markNotificationsRead" type="button">Mark all read</button></div><div id="notificationList" class="notification-list"><div class="panel">Loading notifications…</div></div></section>
 <section class="view" id="view-marketplace"><p class="eyebrow">DISCOVER & SHOP</p><h1>Marketplace</h1><p class="muted">Explore digital products, services and useful resources from MyWorld.</p><div class="panel"><h2>Marketplace is coming soon</h2><p class="muted">The marketplace experience is now inside the shared website shell. Products and services will appear here when they are configured.</p></div></section>
 <section class="view" id="view-settings"><p class="eyebrow">PREFERENCES & SECURITY</p><h1>Settings</h1><p class="muted">Control how MyWorld looks and keep your account secure.</p>
@@ -646,6 +646,20 @@ async function loadShipmentInbox(){
     '<span class="inbox-side">'+(x.last_message?.created_at?'<time class="inbox-time">'+escapeInbox(inboxTime(x.last_message.created_at))+'</time>':'')+
     (x.unread_count?'<b class="inbox-unread">'+x.unread_count+'</b>':'')+'</span></a>';
   }).join(''):'<div class="panel">No shipment conversations yet. Messages sent from shipment tracking pages will appear here.</div>';
+  const otpBox=$('nextOtpInboxList');
+  if(otpBox){
+   try{
+    const otpCall=async(action,extra={})=>{const rr=await fetch(API+'/functions/v1/nextotp-customer',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});const payload=await rr.json().catch(()=>({}));if(!rr.ok)throw Error(payload.error||'NextOTP messages could not be loaded.');return payload};
+    let otpOrders=(await otpCall('orders')).orders||[];
+    const waiting=otpOrders.filter(o=>['active','waiting_sms'].includes(o.status)).slice(0,8);
+    await Promise.all(waiting.map(o=>otpCall('refresh-inbox',{order_id:o.id}).catch(()=>null)));
+    otpOrders=(await otpCall('orders')).orders||[];
+    otpBox.innerHTML=otpOrders.length?otpOrders.map(o=>{
+     const msg=o.latest_message,preview=msg?.message_text||'Waiting for the first SMS message';
+     return '<article class="inbox-conversation"><span class="inbox-avatar" style="background:#e9f6f3;color:#137b70">OTP</span><span class="inbox-copy"><strong>'+escapeInbox(o.service_code||'Virtual number')+' · '+escapeInbox(o.phone_number_snapshot||'')+'</strong><small>NextOTP activation · '+escapeInbox(String(o.status||'').replaceAll('_',' '))+'</small><span class="inbox-preview">'+escapeInbox(preview)+'</span><span class="inbox-reference">'+escapeInbox(o.country_iso2||'')+' · '+(msg?.received_at?escapeInbox(inboxTime(msg.received_at)):'No SMS yet')+'</span></span><span class="inbox-side"><span class="inbox-time">NEXTOTP</span></span></article>';
+    }).join(''):'<div class="panel">No NextOTP activations yet. When you rent a number, its verification messages will appear here.</div>';
+   }catch(otpError){otpBox.innerHTML='<div class="muted">'+escapeInbox(otpError.message||'NextOTP messages are temporarily unavailable.')+'</div>'}
+  }
   try{localStorage.setItem('myworld-shipment-inbox-cache',box.innerHTML)}catch{}
  }catch(e){if(e.name==='AbortError')box.innerHTML='<div class="panel">The inbox is taking too long to respond. Please try again.</div>';else box.innerHTML='<div class="panel">'+escapeInbox(e.message)+'</div>'}
  finally{inboxLoading=false}
