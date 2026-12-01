@@ -435,7 +435,7 @@ async function renderNextOtpPage(){
  if($('nhMarketServices')&&$('nhHomeServices'))$('nhMarketServices').innerHTML=$('nhHomeServices').innerHTML;
  const nhRenderCatalog=()=>{
   const query=($('nhNumberSearch')?.value||'').trim().toLowerCase(),country=$('nhCountryFilter')?.value||'';
-  const rows=nhCatalogItems.filter(n=>(!country||n.country===country)&&(!query||[n.country,n.operator,n.service].some(v=>String(v||'').toLowerCase().includes(query))));
+  const rows=nhCatalogItems.filter(n=>(!country||n.country===country)&&String(n.service||'').toLowerCase()===nhSelectedService&&(!query||[n.country,n.operator,n.service].some(v=>String(v||'').toLowerCase().includes(query))));
   const list=$('nhAvailableNumbers');if(!list)return;
   if(!rows.length){list.innerHTML='<div class="nh-empty">No live 5SIM stock matches this filter right now. Try another country or service.</div>';return}
   list.innerHTML=rows.map(n=>'<article class="nh-number-card"><span class="nh-number-country">🌐</span><div class="nh-number-copy"><strong>'+nextOtpEscape(String(n.service||'').replaceAll('_',' '))+'</strong><small>'+nextOtpEscape(n.country)+' · '+nextOtpEscape(n.operator)+' · Live 5SIM stock</small></div><div class="nh-number-price"><strong>'+nextOtpEscape(n.customer_price_minor==null?'Pricing unavailable':nhMoneyMinor(n.customer_price_minor))+'</strong><small>'+Number(n.available_count).toLocaleString()+' available</small></div></article>').join('');
