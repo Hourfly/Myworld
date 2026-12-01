@@ -452,7 +452,8 @@ async function renderNextOtpPage(){
   }catch(e){if(list)list.innerHTML='<div class="nh-empty">'+nextOtpEscape(e.message||'Live supplier availability is temporarily unavailable.')+'</div>'}
  };
  root.querySelectorAll('[data-nh-service]').forEach(b=>b.addEventListener('click',()=>{nhSetService(b.dataset.nhService);showRoom('browse');nhRenderCatalog()}));
- root.querySelectorAll('[data-nh-country]').forEach(b=>b.addEventListener('click',()=>{if($('nhCountryFilter'))$('nhCountryFilter').value=b.dataset.nhCountry;showRoom('browse');nhRenderCatalog()}));
+ const nhCountryAliases={US:'usa',GB:'england',CA:'canada',NG:'nigeria'};
+ root.querySelectorAll('[data-nh-country]').forEach(b=>b.addEventListener('click',()=>{if($('nhCountryFilter'))$('nhCountryFilter').value=nhCountryAliases[b.dataset.nhCountry]||b.dataset.nhCountry;showRoom('browse');nhRenderCatalog()}));
  $('nhNumberSearch')?.addEventListener('input',nhRenderCatalog);
  $('nhCountryFilter')?.addEventListener('change',nhRenderCatalog);
  $('nhRefreshOrders')?.addEventListener('click',()=>loadCustomerOrders());
