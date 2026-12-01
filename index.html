@@ -430,24 +430,27 @@ async function renderNextOtpPage(){
  };
  let nhCatalogItems=[],nhSelectedService='facebook',nhSelectedNumber=null;
  const nhServices={facebook:'Facebook',whatsapp:'WhatsApp',telegram:'Telegram',instagram:'Instagram',google:'Google',tiktok:'TikTok'};
+ const nhNormalizeService=raw=>{const key=String(raw||'').toLowerCase().replace(/[^a-z0-9]/g,'');const aliases={wa:'whatsapp',whatsapp:'whatsapp',whatsappbusiness:'whatsapp',fb:'facebook',facebook:'facebook',meta:'facebook',tg:'telegram',telegram:'telegram',ig:'instagram',instagram:'instagram',google:'google',gmail:'google',go:'google',tt:'tiktok',tiktok:'tiktok'};return aliases[key]||key};
+ let nhFeedDiagnostics={parsed_entries:0,in_stock_entries:0,fetched_at:null};
  const nhMoneyMinor=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format((Number(n)||0)/100);
  const nhRenderServiceState=()=>root.querySelectorAll('[data-nh-service]').forEach(b=>b.classList.toggle('active',b.dataset.nhService===nhSelectedService));
  if($('nhMarketServices')&&$('nhHomeServices'))$('nhMarketServices').innerHTML=$('nhHomeServices').innerHTML;
  const nhRenderCatalog=()=>{
   const query=($('nhNumberSearch')?.value||'').trim().toLowerCase(),country=$('nhCountryFilter')?.value||'';
-  const rows=nhCatalogItems.filter(n=>(!country||n.country===country)&&String(n.service||'').toLowerCase()===nhSelectedService&&(!query||[n.country,n.operator,n.service].some(v=>String(v||'').toLowerCase().includes(query))));
+  const rows=nhCatalogItems.filter(n=>(!country||n.country===country)&&nhNormalizeService(n.service)===nhSelectedService&&(!query||[n.country,n.operator,n.service].some(v=>String(v||'').toLowerCase().includes(query))));
   const list=$('nhAvailableNumbers');if(!list)return;
-  if(!rows.length){list.innerHTML='<div class="nh-empty">No live 5SIM stock matches this filter right now. Try another country or service.</div>';return}
+  if(!rows.length){const diag=nhFeedDiagnostics.parsed_entries?'<small style="display:block;margin-top:8px">5SIM catalog checked: '+Number(nhFeedDiagnostics.parsed_entries).toLocaleString()+' entries · '+Number(nhFeedDiagnostics.in_stock_entries).toLocaleString()+' in stock · '+(nhFeedDiagnostics.fetched_at?new Date(nhFeedDiagnostics.fetched_at).toLocaleTimeString():'just now')+'</small>':'';list.innerHTML='<div class="nh-empty">No live 5SIM stock matches '+nextOtpEscape(nhServices[nhSelectedService]||nhSelectedService)+' for this filter. Try another country or service.'+diag+'</div>';return}
   list.innerHTML=rows.map(n=>'<article class="nh-number-card"><span class="nh-number-country">🌐</span><div class="nh-number-copy"><strong>'+nextOtpEscape(String(n.service||'').replaceAll('_',' '))+'</strong><small>'+nextOtpEscape(n.country)+' · '+nextOtpEscape(n.operator)+' · Live 5SIM stock</small></div><div class="nh-number-price"><strong>'+nextOtpEscape(n.customer_price_minor==null?'Pricing unavailable':nhMoneyMinor(n.customer_price_minor))+'</strong><small>'+Number(n.available_count).toLocaleString()+' available</small></div></article>').join('');
  };
  const nhSetService=service=>{if(!nhServices[service])return;nhSelectedService=service;nhRenderServiceState();if($('nhCheckoutService'))$('nhCheckoutService').textContent=nhServices[service];if($('nhAvailableSubheading'))$('nhAvailableSubheading').textContent='Live supplier availability for '+nhServices[service]+'. Numbers are assigned by 5SIM during a confirmed purchase.';};
  const nhLoadLiveOffers=async()=>{
   const list=$('nhAvailableNumbers');if(list)list.innerHTML='<div class="nh-empty">Checking live 5SIM availability…</div>';
   try{
-   const result=await customerRequest('live-offers');nhCatalogItems=result.offers||[];
+   const result=await customerRequest('live-offers');nhCatalogItems=result.offers||[];nhFeedDiagnostics={parsed_entries:Number(result.parsed_entries)||0,in_stock_entries:Number(result.in_stock_entries)||0,fetched_at:result.fetched_at||null};
    const countries=[...new Set(nhCatalogItems.map(n=>n.country).filter(Boolean))].sort();
    $('nhCountryFilter').innerHTML='<option value="">All countries</option>'+countries.map(code=>'<option value="'+nextOtpEscape(code)+'">'+nextOtpEscape(code.replaceAll('_',' '))+'</option>').join('');
    nhRenderCatalog();nhRenderServiceState();
+   if($('nhAvailableSubheading'))$('nhAvailableSubheading').textContent='Live 5SIM feed · '+Number(result.total||0).toLocaleString()+' in-stock offers · Updated '+new Date(result.fetched_at||Date.now()).toLocaleTimeString()+'. Numbers are assigned only after a confirmed purchase.';
    if(!result.pricing_ready&&list)list.insertAdjacentHTML('afterbegin','<div class="nh-empty">Retail pricing is not configured. Showing live stock counts; customer prices are hidden until pricing is set.</div>');
   }catch(e){if(list)list.innerHTML='<div class="nh-empty">'+nextOtpEscape(e.message||'Live supplier availability is temporarily unavailable.')+'</div>'}
  };
