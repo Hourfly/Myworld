@@ -1101,7 +1101,7 @@ async function fundsFlashRequest(action,extra={}){
 function ffEsc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function ffStatus(status){const map={pending:'Pending review',approved:'Approved · manual transfer next',declined:'Declined',fulfilled:'Fulfilled'};return map[status]||status}
 function ffMoney(amount,currency){const code=String(currency||'USD').toUpperCase(),n=Number(amount)||0;return code.length===3?new Intl.NumberFormat(undefined,{style:'currency',currency:code,maximumFractionDigits:8}).format(n):n.toLocaleString(undefined,{maximumFractionDigits:8})+' '+code}
-function renderFundsFlashPage(){
+async function renderFundsFlashPage(){
  if(fundsFlashPoll){clearInterval(fundsFlashPoll);fundsFlashPoll=null;}
  $('menuPageIntro').textContent='Request an external bank transfer or crypto-wallet transfer. MyWorld reviews every request and handles approved transfers manually.';
  const host=$('menuPageContent');
