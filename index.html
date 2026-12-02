@@ -1203,15 +1203,17 @@ async function loadAdminNotificationFeed(){
   box.querySelectorAll('[data-admin-event-open]').forEach(b=>b.onclick=()=>{const room=b.dataset.adminEventRoom||'overview';if(location.hash!=='#menu-admin'){location.hash='#menu-admin';setTimeout(()=>openAdminRoom(room),180)}else openAdminRoom(room)});
  }catch(e){box.innerHTML='<div class="panel">'+walletEsc(e.message)+'</div>'}
 }
+let adminNotificationBadgeTimer=null;
 async function loadAdminNotificationBadge(){
  try{const rows=await adminNotificationRpc('admin_get_my_notifications',{p_limit:75}),unread=(Array.isArray(rows)?rows:[]).filter(n=>!n.read_at).length,badge=$('notificationBadge');if(badge){badge.hidden=!unread;badge.textContent=unread>9?'9+':String(unread)}}catch(e){/* The admin feed remains available inside the protected dashboard. */}
+ if(!adminNotificationBadgeTimer)adminNotificationBadgeTimer=setInterval(()=>{if(document.visibilityState==='visible'&&currentUserEmail===ADMIN_EMAIL)loadAdminNotificationBadge()},30000);
 }
 function renderAdminNotifications(target,head){
  target.innerHTML=head+
  '<div class="panel"><div class="section-heading"><div><h2>Platform activity & approvals</h2><p class="admin-hint" id="mwAdminEventCount">Loading activity…</p></div><div class="admin-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));width:auto"><button class="action secondary" id="mwAdminEventRefresh" type="button">Refresh</button><button class="action" id="mwAdminEventReadAll" type="button">Mark all read</button></div></div><div id="mwAdminEventList" class="notification-list" style="margin-top:12px"><p class="muted">Loading…</p></div></div>'+
  '<div class="panel"><h2>Send a private user notification</h2><p class="admin-hint">This sends an in-app message to one selected account. It does not expose another user’s inbox.</p><div class="admin-form"><div><label for="mwNotifyEmail">Recipient account email</label><input id="mwNotifyEmail" type="email" placeholder="user@example.com"></div><div><label for="mwNotifyTitle">Title</label><input id="mwNotifyTitle" maxlength="120"></div><div><label for="mwNotifyBody">Message</label><textarea id="mwNotifyBody" maxlength="2000" rows="4"></textarea></div><button class="action" id="mwNotifySend" type="button">Send notification</button></div><p class="status" id="mwNotifyStatus"></p></div>';
  $('mwAdminEventRefresh').onclick=loadAdminNotificationFeed;
- $('mwAdminEventReadAll').onclick=async()=>{const b=$('mwAdminEventReadAll');b.disabled=true;try{const rows=await adminNotificationRpc('admin_get_my_notifications',{p_limit:75});for(const n of (Array.isArray(rows)?rows:[]).filter(x=>!x.read_at))await adminNotificationRpc('admin_mark_my_notification_read',{p_id:n.id});await loadAdminNotificationFeed()}catch(e){alert(e.message)}finally{b.disabled=false}};
+ $('mwAdminEventReadAll').onclick=async()=>{const b=$('mwAdminEventReadAll');b.disabled=true;try{await adminNotificationRpc('admin_mark_all_my_notifications_read');await loadAdminNotificationFeed()}catch(e){alert(e.message)}finally{b.disabled=false}};
  $('mwNotifySend').onclick=async()=>{const b=$('mwNotifySend');b.disabled=true;try{const d=await adminServiceRequest('admin-send-notification',{email:$('mwNotifyEmail').value,title:$('mwNotifyTitle').value,message:$('mwNotifyBody').value});renderServiceStatus('mwNotifyStatus','Notification delivered to '+d.target_email);$('mwNotifyBody').value=''}catch(e){renderServiceStatus('mwNotifyStatus',e.message,true)}finally{b.disabled=false}};
  loadAdminNotificationFeed();
  mwAdminLiveTimer=setInterval(()=>{if(adminActiveRoom==='notifications')loadAdminNotificationFeed()},20000);
