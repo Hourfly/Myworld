@@ -821,7 +821,7 @@ async function loadMyNotifications(){
   const r=await fetch(API+'/rest/v1/rpc/get_my_notifications',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json'},body:'{}'});
   const d=await r.json().catch(()=>[]);if(!r.ok)throw Error(d.message||d.error||'Notifications could not be loaded.');
   const rows=Array.isArray(d)?d:[],unread=rows.filter(x=>!x.read_at).length,badge=$('notificationBadge');
-  if(badge){badge.hidden=!unread;badge.textContent=unread>9?'9+':String(unread)}
+  if(badge&&currentUserEmail!==ADMIN_EMAIL){badge.hidden=!unread;badge.textContent=unread>9?'9+':String(unread)}
   if(list)list.innerHTML=rows.length?rows.map(n=>{
    const icon=n.type==='wallet_topup'?'💰':n.type==='shipment_started'?'🚚':n.type==='admin_message'?'💬':'📦';
    let body=n.body||'';if(n.type==='wallet_topup'&&n.data?.amount_kobo)body+=' Amount: '+notificationMoney(n.data.amount_kobo)+'.';
@@ -1164,10 +1164,56 @@ function renderAdminApplications(target,head){
  const load=async()=>{const box=$('mwAdminAppsList');box.textContent='Loading…';try{const d=await adminServiceRequest('admin-applications');box.innerHTML=(d.applications||[]).length?d.applications.map(a=>'<article class="menu-page-card"><strong>'+walletEsc(a.full_name)+' · '+walletEsc(a.requested_role)+'</strong><p>'+walletEsc(a.user_email||a.contact)+' · '+walletEsc(a.status.toUpperCase())+'</p><p>'+walletEsc(a.experience)+'</p><p>'+walletEsc(a.reason)+'</p><textarea id="mwAppNote_'+a.id+'" rows="2" placeholder="Review note"></textarea><div class="admin-grid"><button class="action" type="button" data-app-status="approved" data-app-id="'+a.id+'">Approve</button><button class="action secondary" type="button" data-app-status="rejected" data-app-id="'+a.id+'">Reject</button></div></article>').join(''):'<p class="muted">No applications yet.</p>';box.querySelectorAll('[data-app-status]').forEach(b=>b.onclick=async()=>{const id=b.dataset.appId,status=b.dataset.appStatus;if(!confirm(status+' this application?'))return;b.disabled=true;try{await adminServiceRequest('admin-application-review',{id,status,admin_note:$('mwAppNote_'+id).value});await load()}catch(e){alert(e.message);b.disabled=false}})}catch(e){box.textContent=e.message}};
  $('mwAdminAppsRefresh').onclick=load;load();
 }
+async function adminNotificationRpc(name,payload={}){
+ const session=getStoredSession(),access=session?.access_token||token;
+ if(!access)throw Error('Please sign in again.');
+ const r=await fetch(API+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(d.message||d.error||'Administrator notifications could not be loaded.');
+ return d;
+}
+function adminNotificationIcon(category){return ({account:'👤',approval:'⏳',payment:'💳',order:'🛍️',job:'📦',support:'🎧',message:'💬',membership:'💎',activity:'📊'})[category]||'🔔'}
+function adminNotificationRoom(n){
+ const c=String(n.category||'').toLowerCase(),t=String(n.title||'').toLowerCase();
+ if(t.includes('fundsflash'))return 'fundsflash';
+ if(t.includes('withdrawal'))return 'withdrawals';
+ if(t.includes('affiliate'))return 'affiliates';
+ if(t.includes('application'))return 'admin-applications';
+ if(c==='support')return 'support-queue';
+ if(t.includes('shipment'))return 'tracking';
+ if(t.includes('gift card'))return 'gift-submissions';
+ if(t.includes('spiderweb'))return 'spiderweb';
+ return 'overview';
+}
+async function loadAdminNotificationFeed(){
+ const box=$('mwAdminEventList');if(!box)return;
+ box.innerHTML='<p class="muted">Loading administrator activity…</p>';
+ try{
+  const rows=await adminNotificationRpc('admin_get_my_notifications',{p_limit:75});
+  const items=Array.isArray(rows)?rows:[];
+  const unread=items.filter(n=>!n.read_at).length,badge=$('notificationBadge');
+  if(badge&&currentUserEmail===ADMIN_EMAIL){badge.hidden=!unread;badge.textContent=unread>9?'9+':String(unread)}
+  const count=$('mwAdminEventCount');if(count)count.textContent=unread+' unread · '+items.length+' recent';
+  box.innerHTML=items.length?items.map(n=>{
+   const email=n.data?.user_email||n.data?.recipient_email||'MyWorld activity';
+   const details=[n.category,n.data?.status,n.data?.amount_kobo?adminNaira(n.data.amount_kobo):null,n.data?.amount&&n.data?.currency?String(n.data.amount)+' '+n.data.currency:null].filter(Boolean).join(' · ');
+   return '<article class="menu-page-card" style="display:flex;gap:11px;align-items:flex-start;opacity:'+(n.read_at?'.78':'1')+'"><span style="font-size:22px">'+adminNotificationIcon(n.category)+'</span><div style="min-width:0;flex:1"><div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap"><strong>'+walletEsc(n.title)+'</strong>'+(!n.read_at?'<span class="planned">NEW</span>':'')+'</div><p>'+walletEsc(n.body)+'</p><p>'+walletEsc(email)+' · '+walletEsc(n.target_user_id||'')+'</p><p class="admin-hint">'+walletEsc(details)+' · '+new Date(n.created_at).toLocaleString()+'</p><div class="admin-grid"><button class="action secondary" type="button" data-admin-event-open="'+walletEsc(n.id)+'" data-admin-event-room="'+adminNotificationRoom(n)+'">Open related workspace</button>'+(!n.read_at?'<button class="action" type="button" data-admin-event-read="'+walletEsc(n.id)+'">Mark read</button>':'')+'</div></div></article>';
+  }).join(''):'<div class="notification-empty">No platform activity yet. New registrations, requests, orders and account jobs will appear here automatically.</div>';
+  box.querySelectorAll('[data-admin-event-read]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await adminNotificationRpc('admin_mark_my_notification_read',{p_id:b.dataset.adminEventRead});await loadAdminNotificationFeed()}catch(e){alert(e.message);b.disabled=false}});
+  box.querySelectorAll('[data-admin-event-open]').forEach(b=>b.onclick=()=>{const room=b.dataset.adminEventRoom||'overview';if(location.hash!=='#menu-admin'){location.hash='#menu-admin';setTimeout(()=>openAdminRoom(room),180)}else openAdminRoom(room)});
+ }catch(e){box.innerHTML='<div class="panel">'+walletEsc(e.message)+'</div>'}
+}
+async function loadAdminNotificationBadge(){
+ try{const rows=await adminNotificationRpc('admin_get_my_notifications',{p_limit:75}),unread=(Array.isArray(rows)?rows:[]).filter(n=>!n.read_at).length,badge=$('notificationBadge');if(badge){badge.hidden=!unread;badge.textContent=unread>9?'9+':String(unread)}}catch(e){/* The admin feed remains available inside the protected dashboard. */}
+}
 function renderAdminNotifications(target,head){
- target.innerHTML=head+'<div class="panel"><h2>Send a notification</h2><div class="admin-form"><div><label for="mwNotifyEmail">Recipient account email</label><input id="mwNotifyEmail" type="email" placeholder="user@example.com"></div><div><label for="mwNotifyTitle">Title</label><input id="mwNotifyTitle" maxlength="120"></div><div><label for="mwNotifyBody">Message</label><textarea id="mwNotifyBody" maxlength="2000" rows="4"></textarea></div><button class="action" id="mwNotifySend" type="button">Send notification</button></div><p class="status" id="mwNotifyStatus"></p></div><div class="panel"><div class="section-heading"><h2>Recent notifications</h2><button class="action secondary" id="mwNotifyRefresh" type="button" style="width:auto">Refresh</button></div><div id="mwNotifyList" class="muted">Loading…</div></div>';
- const load=async()=>{const box=$('mwNotifyList');box.textContent='Loading…';try{const d=await adminServiceRequest('admin-notifications');box.innerHTML=(d.notifications||[]).map(n=>'<div class="menu-page-card"><strong>'+walletEsc(n.title)+'</strong><p>'+walletEsc(n.user_email)+' · '+new Date(n.created_at).toLocaleString()+'</p><p>'+walletEsc(n.body)+'</p></div>').join('')||'<p class="muted">No notifications sent.</p>'}catch(e){box.textContent=e.message}};
- $('mwNotifyRefresh').onclick=load;$('mwNotifySend').onclick=async()=>{const b=$('mwNotifySend');b.disabled=true;try{const d=await adminServiceRequest('admin-send-notification',{email:$('mwNotifyEmail').value,title:$('mwNotifyTitle').value,message:$('mwNotifyBody').value});renderServiceStatus('mwNotifyStatus','Notification delivered to '+d.target_email);$('mwNotifyBody').value='';await load()}catch(e){renderServiceStatus('mwNotifyStatus',e.message,true)}finally{b.disabled=false}};load();
+ target.innerHTML=head+
+ '<div class="panel"><div class="section-heading"><div><h2>Platform activity & approvals</h2><p class="admin-hint" id="mwAdminEventCount">Loading activity…</p></div><div class="admin-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));width:auto"><button class="action secondary" id="mwAdminEventRefresh" type="button">Refresh</button><button class="action" id="mwAdminEventReadAll" type="button">Mark all read</button></div></div><div id="mwAdminEventList" class="notification-list" style="margin-top:12px"><p class="muted">Loading…</p></div></div>'+
+ '<div class="panel"><h2>Send a private user notification</h2><p class="admin-hint">This sends an in-app message to one selected account. It does not expose another user’s inbox.</p><div class="admin-form"><div><label for="mwNotifyEmail">Recipient account email</label><input id="mwNotifyEmail" type="email" placeholder="user@example.com"></div><div><label for="mwNotifyTitle">Title</label><input id="mwNotifyTitle" maxlength="120"></div><div><label for="mwNotifyBody">Message</label><textarea id="mwNotifyBody" maxlength="2000" rows="4"></textarea></div><button class="action" id="mwNotifySend" type="button">Send notification</button></div><p class="status" id="mwNotifyStatus"></p></div>';
+ $('mwAdminEventRefresh').onclick=loadAdminNotificationFeed;
+ $('mwAdminEventReadAll').onclick=async()=>{const b=$('mwAdminEventReadAll');b.disabled=true;try{const rows=await adminNotificationRpc('admin_get_my_notifications',{p_limit:75});for(const n of (Array.isArray(rows)?rows:[]).filter(x=>!x.read_at))await adminNotificationRpc('admin_mark_my_notification_read',{p_id:n.id});await loadAdminNotificationFeed()}catch(e){alert(e.message)}finally{b.disabled=false}};
+ $('mwNotifySend').onclick=async()=>{const b=$('mwNotifySend');b.disabled=true;try{const d=await adminServiceRequest('admin-send-notification',{email:$('mwNotifyEmail').value,title:$('mwNotifyTitle').value,message:$('mwNotifyBody').value});renderServiceStatus('mwNotifyStatus','Notification delivered to '+d.target_email);$('mwNotifyBody').value=''}catch(e){renderServiceStatus('mwNotifyStatus',e.message,true)}finally{b.disabled=false}};
+ loadAdminNotificationFeed();
 }
 function renderAdminFeatureControls(target,head){
  const labels={wallet:'Wallet', 'myworld-card':'MyWorld Card',redeem:'Redeem Gift Cards',withdraw:'Withdraw',subscriptions:'Memberships',transactions:'Transaction History',trading:'Learn Trading',affiliate:'Affiliate Program',api:'API & Developers',community:'Community', 'admin-request':'Become an Admin',support:'Help & Support',security:'Security & Verification'};
@@ -1583,14 +1629,14 @@ let myWorldInstallPrompt=null;const installButton=$('installApp');window.addEven
 $('theme').addEventListener('change',()=>{localStorage.setItem('myworld-theme',$('theme').value);applyPrefs()});
 $('textSize').addEventListener('change',()=>{localStorage.setItem('myworld-text-size',$('textSize').value);applyPrefs()});
 $('roomSearch').addEventListener('input',()=>{const q=$('roomSearch').value.trim().toLowerCase();let n=0;document.querySelectorAll('.searchable').forEach(card=>{const match=(card.dataset.search||'').includes(q);card.hidden=!match;if(match)n++});$('roomCount').textContent=q?n+' matching':'7 experiences';$('noResults').style.display=n?'none':'block'});
-$('notifications').addEventListener('click',()=>{location.hash='#notifications'});
+$('notifications').addEventListener('click',()=>{if(authReady&&currentUserEmail===ADMIN_EMAIL){if(location.hash!=='#menu-admin'){location.hash='#menu-admin';setTimeout(()=>openAdminRoom('notifications'),180)}else openAdminRoom('notifications')}else location.hash='#notifications'});
 document.addEventListener('click',e=>{
  const item=e.target?.closest?.('[data-notification-id]');
  if(item){const session=getStoredSession(),access=session?.access_token||token;if(access)fetch(API+'/rest/v1/user_notifications?id=eq.'+encodeURIComponent(item.dataset.notificationId),{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({read_at:new Date().toISOString()})}).then(()=>loadMyNotifications())}
  if(e.target?.id==='markNotificationsRead'){const session=getStoredSession(),access=session?.access_token||token;if(access)fetch(API+'/rest/v1/user_notifications?read_at=is.null',{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({read_at:new Date().toISOString()})}).then(()=>loadMyNotifications())}
 });
 
-async function boot(){let s;try{s=JSON.parse(localStorage.getItem(STORE)||'null')}catch{}if(!s?.access_token){location.replace('auth.html');return}if(s.expires_at&&s.expires_at<Date.now()/1000+30&&s.refresh_token){const r=await fetch(API+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});const d=await r.json();if(!r.ok)throw Error('Your session expired. Please sign in again.');s={...d,expires_at:d.expires_at||Math.floor(Date.now()/1000)+(d.expires_in||3600)};localStorage.setItem(STORE,JSON.stringify(s))}token=s.access_token;const r=await fetch(API+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+token}});const u=await r.json();if(!r.ok)throw Error('Please sign in again.');currentUserEmail=String(u.email||'').trim().toLowerCase();authReady=true;loadHomeWalletBalance();updateComingSoonRoomAccess();const adminLink=$('adminDashboardLink');if(adminLink)adminLink.hidden=currentUserEmail!==ADMIN_EMAIL;navigate();await handlePaystackReturn();loadMyNotifications();const first=(u.user_metadata?.full_name||u.user_metadata?.name||u.email?.split('@')[0]||'there').trim().split(/\s+/)[0];$('welcome').textContent='Welcome back, '+first;$('accountEmail').textContent='Signed in as '+(u.email||'MyWorld member')}
+async function boot(){let s;try{s=JSON.parse(localStorage.getItem(STORE)||'null')}catch{}if(!s?.access_token){location.replace('auth.html');return}if(s.expires_at&&s.expires_at<Date.now()/1000+30&&s.refresh_token){const r=await fetch(API+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});const d=await r.json();if(!r.ok)throw Error('Your session expired. Please sign in again.');s={...d,expires_at:d.expires_at||Math.floor(Date.now()/1000)+(d.expires_in||3600)};localStorage.setItem(STORE,JSON.stringify(s))}token=s.access_token;const r=await fetch(API+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+token}});const u=await r.json();if(!r.ok)throw Error('Please sign in again.');currentUserEmail=String(u.email||'').trim().toLowerCase();authReady=true;loadHomeWalletBalance();updateComingSoonRoomAccess();const adminLink=$('adminDashboardLink');if(adminLink)adminLink.hidden=currentUserEmail!==ADMIN_EMAIL;navigate();await handlePaystackReturn();loadMyNotifications();if(currentUserEmail===ADMIN_EMAIL)loadAdminNotificationBadge();const first=(u.user_metadata?.full_name||u.user_metadata?.name||u.email?.split('@')[0]||'there').trim().split(/\s+/)[0];$('welcome').textContent='Welcome back, '+first;$('accountEmail').textContent='Signed in as '+(u.email||'MyWorld member')}
 $('changePassword').addEventListener('click',async()=>{const a=$('newPassword').value,b=$('confirmPassword').value;if(a.length<8){$('securityStatus').textContent='Use at least 8 characters.';return}if(a!==b){$('securityStatus').textContent='The passwords do not match.';return}const btn=$('changePassword');btn.disabled=true;btn.textContent='Updating…';try{const r=await fetch(API+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({password:a})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.msg||d.message||'Password could not be updated.');$('newPassword').value='';$('confirmPassword').value='';$('securityStatus').textContent='Password updated successfully.'}catch(e){$('securityStatus').textContent=e.message}finally{btn.disabled=false;btn.textContent='Update password'}});
 $('signOut').addEventListener('click',async()=>{const b=$('signOut');b.disabled=true;b.textContent='Signing out…';try{if(token)await fetch(API+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token}})}finally{localStorage.removeItem(STORE);location.replace('auth.html')}});
 boot().catch(e=>{localStorage.removeItem(STORE);$('accountStatus').textContent=e.message;setTimeout(()=>location.replace('auth.html'),1200)});
