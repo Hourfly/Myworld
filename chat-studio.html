@@ -60,11 +60,18 @@ const $=id=>document.getElementById(id),DRAFT='mw-chat-studio-draft-v1';let send
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setStatus(id,msg){$(id).textContent=msg}
 async function authorize(){
- let s;try{s=JSON.parse(localStorage.getItem(STORE)||'null')}catch{}
+ let s;try{s=JSON.parse(localStorage.getItem(STORE)||'null')}catch{s=null}
  if(!s?.access_token){location.replace('auth.html');return false}
- if(s.expires_at&&s.expires_at<Date.now()/1000+15){location.replace('auth.html');return false}
- try{const r=await fetch(API+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+s.access_token}});if(!r.ok)throw Error('Session expired');const u=await r.json();if(String(u.email||'').toLowerCase()!==ADMIN){location.replace('index.html#home');return false}return true}
- catch(e){location.replace('auth.html');return false}
+ try{
+  if(s.expires_at&&s.expires_at<Date.now()/1000+30&&s.refresh_token){
+   const rr=await fetch(API+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});
+   const refreshed=await rr.json();if(!rr.ok)throw Error(refreshed.msg||refreshed.message||'Session expired');
+   s={...refreshed,expires_at:refreshed.expires_at||Math.floor(Date.now()/1000)+(refreshed.expires_in||3600)};localStorage.setItem(STORE,JSON.stringify(s));
+  }
+  const r=await fetch(API+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+s.access_token}});
+  if(!r.ok)throw Error('Session expired');
+  const u=await r.json();if(String(u.email||'').toLowerCase()!==ADMIN){location.replace('index.html#home');return false}return true;
+ }catch(e){location.replace('auth.html');return false}
 }
 function state(){return{platform:$('platform').value,name:$('contactName').value,status:$('contactStatus').value,initials:$('contactInitials').value,date:$('chatDate').value,participants:$('participants').value,wallpaper:$('wallpaper').value,order:$('messageOrder').value,avatarData,messages}}
 function applyState(s){$('platform').value=s.platform||'wa';$('contactName').value=s.name||'Alex Morgan';$('contactStatus').value=s.status||'online';$('contactInitials').value=s.initials||'AM';$('chatDate').value=s.date||new Date().toISOString().slice(0,10);$('participants').value=s.participants||'';$('wallpaper').value=s.wallpaper||'classic';$('messageOrder').value=s.order||'asc';avatarData=typeof s.avatarData==='string'?s.avatarData:'';messages=Array.isArray(s.messages)?s.messages:[];nextId=Math.max(0,...messages.map(m=>Number(m.id)||0))+1;render()}
