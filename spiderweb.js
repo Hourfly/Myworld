@@ -1,11 +1,14 @@
 (() => {
-const SW_API = API + "/functions/v1/spiderweb";
+const SW_CONFIG = window.MYWORLD_CONFIG || {};
+const SW_API = SW_CONFIG.API ? SW_CONFIG.API + "/functions/v1/spiderweb" : "";
+const SW_KEY = SW_CONFIG.KEY || "";
 const swEsc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const swMoney = k => new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format((Number(k)||0)/100);
-const swSession = () => getStoredSession()?.access_token || token || "";
+const swSession = () => (typeof getStoredSession === "function" ? getStoredSession()?.access_token : "") || (typeof token !== "undefined" ? token : "") || "";
 async function swRequest(action, extra = {}) {
+  if(!SW_API || !SW_KEY) throw new Error("MyWorld connection settings are not ready. Please refresh the page.");
   const access = swSession();
-  const r = await fetch(SW_API,{method:"POST",headers:{apikey:KEY,Authorization:access?"Bearer "+access:KEY,"Content-Type":"application/json"},body:JSON.stringify({action,...extra})});
+  const r = await fetch(SW_API,{method:"POST",headers:{apikey:SW_KEY,Authorization:access?"Bearer "+access:SW_KEY,"Content-Type":"application/json"},body:JSON.stringify({action,...extra})});
   const d = await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(d.error || "SpiderWEB could not complete that request.");
   return d;
