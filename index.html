@@ -1078,7 +1078,8 @@ function openAdminRoom(id){
  if(id==='notifications'){renderAdminNotifications(target,head);return}
  if(id==='features'){renderAdminFeatureControls(target,head);return}
  if(id==='audit'){renderAdminAudit(target,head);return}
- if(id==='business-chat'){target.innerHTML=head+'<div class="admin-module-note"><strong>MyWorld Chat Studio is ready for administrator preview.</strong><p>Create fictional WhatsApp-style, Instagram-style and Messenger-style conversations, customize messages, save drafts and export labelled mockups.</p><a class="action" href="chat-studio.html" style="display:block;text-align:center;text-decoration:none">Open Chat Studio ↗</a><p>Customer access remains disabled until the feature is approved for launch.</p></div>';return}\n const message=adminRoomStatus[id]||'This workspace is being prepared.';
+ if(id==='business-chat'){target.innerHTML=head+'<div class="admin-module-note"><strong>MyWorld Chat Studio is ready for administrator preview.</strong><p>Create fictional WhatsApp-style, Instagram-style and Messenger-style conversations, customize messages, save drafts and export labelled mockups.</p><a class="action" href="chat-studio.html" style="display:block;text-align:center;text-decoration:none">Open Chat Studio ↗</a><p>Customer access remains disabled until the feature is approved for launch.</p></div>';return}
+ const message=adminRoomStatus[id]||'This workspace is being prepared.';
  target.innerHTML=head+'<div class="admin-module-note"><strong>Workspace created · integration pending</strong><p>'+walletEsc(message)+'</p><p>Owner-only access is enforced for this admin area. No simulated data or fake operational actions are shown here.</p></div>';
 }
 async function adminServiceRequest(action,extra={}){return myWorldServiceRequest(action,extra)}
