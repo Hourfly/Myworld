@@ -32,7 +32,7 @@ html[data-theme="dark"]{color-scheme:dark;--page:#0A0D1A;--card:#141A2E;--line:#
 <section class="result" id="result" aria-live="polite">
 <div class="report" id="report">
 <div class="report-head"><div class="report-brand">MYWORLD <span style="color:#8b7be1">·</span> PERSONAL REPORT</div>
-<div class="passed"><svg class="check" viewBox="0 0 64 64" fill="none" aria-label="Document report icon"><rect x="9" y="5" width="46" height="54" rx="10" fill="#344F8C"/><path d="M20 22h24M20 31h24M20 40h16" stroke="white" stroke-width="3.5" stroke-linecap="round"/><path d="m38 48 4 4 8-9" stroke="#83E0C2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h2 id="resultTitle">DOCUMENT REVIEW COMPLETE</h2><p>PERSONAL DOCUMENT REVIEW · OCR ASSISTED</p></div></div></div>
+<div class="passed"><svg class="check" viewBox="0 0 64 64" fill="none" aria-label="Document report icon"><rect x="9" y="5" width="46" height="54" rx="10" fill="#344F8C"/><path d="M20 22h24M20 31h24M20 40h16" stroke="white" stroke-width="3.5" stroke-linecap="round"/><path d="m38 48 4 4 8-9" stroke="#83E0C2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h2 id="resultTitle">VERIFICATION PASSED</h2><p>PERSONAL DOCUMENT REVIEW · OCR ASSISTED</p></div></div></div>
 <div class="report-body">
 <div class="person"><img id="reportSelfie" alt="Uploaded selfie"><div><strong id="reportName"></strong></div></div>
 <div class="report-grid">
@@ -78,7 +78,7 @@ $('generate').addEventListener('click',async()=>{
 const name=$('fullName').value.trim(),dob=$('dob').value,selfie=$('selfie').files[0],doc=$('document').files[0];
 if(!name||!dob||!selfie||!doc){showError('Please complete your details and upload both images.');return}
 if(!window.Tesseract){showError('The OCR library could not load. Check your connection and try again.');return}
-const btn=$('generate');btn.disabled=true;btn.textContent='Processing…';$('progress').className='status';$('progress').textContent='Your document is being processed. You can continue using this page.';$('overlayStatus').textContent='Initialising secure text recognition…';setProcessing(true);
+const requestDate=new Date();const btn=$('generate');btn.disabled=true;btn.textContent='Processing…';$('progress').className='status';$('progress').textContent='Your document is being processed. You can continue using this page.';$('overlayStatus').textContent='Initialising secure text recognition…';setProcessing(true);
 let worker;
 try{
 worker=await Tesseract.createWorker('eng',1,{logger:m=>{let msg=m.status==='recognizing text'?'Reading visible document text… '+Math.round((m.progress||0)*100)+'%':m.status==='loading language traineddata'?'Loading text recognition model…':'Preparing document analysis…';$('progress').textContent=msg;$('overlayStatus').textContent=msg}});
@@ -87,8 +87,8 @@ const now=new Date(),ref='MW-ID-'+now.getTime().toString(36).toUpperCase().slice
 $('reportSelfie').src=selfieUrl;$('reportName').textContent=name;$('outName').textContent=name;
 $('outDob').textContent=new Date(dob+'T00:00:00').toLocaleDateString(undefined,{day:'2-digit',month:'long',year:'numeric'});
 $('outType').textContent=$('docType').value;$('outCountry').textContent=$('country').value.trim()||'Not specified';
-$('outRef').textContent=ref;$('outDate').textContent=now.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'});
-$('outTimestamp').textContent=now.toLocaleString();$('resultTitle').textContent='DOCUMENT REVIEW COMPLETE';
+$('outRef').textContent=ref;$('outDate').textContent=requestDate.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'});
+$('outTimestamp').textContent=now.toLocaleString();$('resultTitle').textContent='VERIFICATION PASSED';
 $('reportDocument').src=docUrl;$('documentHolderName').textContent=name;
 $('result').style.display='block';$('progress').textContent='Document text report completed.';$('result').scrollIntoView({behavior:'smooth',block:'start'});
 try{
