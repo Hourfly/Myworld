@@ -218,6 +218,16 @@ var originalFetch=window.fetch;window.fetch=function(){var args=arguments;return
  <div class="lb-product-grid" id="lbProducts"><div class="lb-empty">Loading thoughtful gifts…</div></div>
  <section class="lb-orders-section"><div class="lb-section-head"><div><span class="lb-kicker">YOUR LOVEBOX</span><h2>Gift orders</h2></div><button type="button" class="lb-text-button" id="lbRefreshOrders">Refresh</button></div><div id="lbMyOrders" class="lb-order-list"><div class="lb-empty">Your gift orders will appear here.</div></div></section>
  <section class="lb-admin" id="lbAdmin" hidden><div class="lb-admin-head"><div><span class="lb-kicker">MYWORLD CONTROL</span><h2>LoveBox administration</h2><p>Add gifts from MyWorld suppliers or approved Etsy listings, then manage customer orders.</p></div><span class="lb-admin-pill">ADMIN</span></div>
+  <section class="lb-admin-form" id="lbEtsyImporter" style="margin:18px 0;padding:18px;border:1px solid var(--border,#dce3ec);border-radius:16px">
+   <h3>Import gifts from Etsy</h3>
+   <p style="margin:0 0 12px;color:var(--muted,#64748b)">Search active Etsy listings, review the item, then set the final LoveBox selling price in Naira before importing. Etsy's displayed supplier price is shown for reference only.</p>
+   <form id="lbEtsySearchForm" style="display:flex;gap:10px;flex-wrap:wrap">
+    <input id="lbEtsyKeywords" type="search" required minlength="2" maxlength="120" placeholder="Search handmade jewellery, flowers, keepsakes…" style="flex:1;min-width:220px">
+    <button class="lb-primary" id="lbEtsySearchButton" type="submit">Search Etsy</button>
+   </form>
+   <p class="lb-status" id="lbEtsyStatus" role="status" aria-live="polite"></p>
+   <div id="lbEtsyResults" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px"></div>
+  </section>
   <form id="lbProductForm" class="lb-admin-form"><h3>Add a gift to the catalogue</h3><div class="lb-form-grid"><label>Gift name<input name="title" required maxlength="140" placeholder="e.g. Rose gold heart necklace"></label><label>Category<select name="category"><option>Jewellery</option><option>Flowers</option><option>Perfume</option><option>Personalised</option><option>Birthday</option><option>Accessories</option><option>Teddy bears</option><option>Love notes</option><option>Other gifts</option></select></label><label>Price (₦)<input name="price" type="number" required min="1" step="0.01" placeholder="25000"></label><label>Product source<select name="source"><option value="myworld">MyWorld supplier</option><option value="etsy">Etsy listing</option></select></label><label class="lb-span">Product photo URL<input name="image_url" type="url" placeholder="https://…"></label><label class="lb-span">Short description<textarea name="description" rows="3" maxlength="3000" placeholder="Describe the gift…"></textarea></label><label>Etsy listing ID (optional)<input name="source_listing_id" placeholder="Listing ID"></label><label>Supplier/listing URL (optional)<input name="product_url" type="url" placeholder="https://…"></label></div><button class="lb-primary" type="submit" id="lbAddProduct">Add gift to LoveBox</button><p class="lb-status" id="lbAdminProductStatus" role="status"></p></form>
   <div class="lb-admin-orders"><div class="lb-section-head"><h3>Incoming orders</h3><button class="lb-text-button" id="lbAdminRefresh" type="button">Refresh orders</button></div><div id="lbAdminOrders" class="lb-order-list"><div class="lb-empty">Loading orders…</div></div></div>
  </section>
@@ -1706,6 +1716,43 @@ function lbInit(){if(!$('lbProducts'))return;$('lbAdmin').hidden=!lbIsAdmin();$(
 $('lbProducts').addEventListener('click',e=>{const b=e.target.closest('[data-lb-add]');if(!b)return;const p=lbState.products.find(x=>x.id===b.dataset.lbAdd);if(!p)return;const x=lbState.cart[p.id]||{id:p.id,title:p.title,price_kobo:p.price_kobo,image_url:p.image_url,quantity:0};x.quantity=Math.min(20,x.quantity+1);lbState.cart[p.id]=x;lbRenderCart();b.textContent='Added ✓';setTimeout(()=>{if(b.isConnected)b.textContent='+ Add gift'},900)});
 $('lbCartItems').addEventListener('click',e=>{const q=e.target.closest('[data-lb-qty]'),r=e.target.closest('[data-lb-remove]');if(q){const x=lbState.cart[q.dataset.id];if(x){x.quantity+=Number(q.dataset.lbQty);if(x.quantity<=0)delete lbState.cart[q.dataset.id]}}if(r)delete lbState.cart[r.dataset.lbRemove];lbRenderCart()});
 $('lbCheckoutForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('lbPlaceOrder'),s=$('lbCheckoutStatus');if(!lbAccess()){s.textContent='Please sign in again before sending your gift request.';return}if(!Object.keys(lbState.cart).length){s.textContent='Your cart is empty.';return}const data=Object.fromEntries(new FormData(e.currentTarget).entries());b.disabled=true;b.textContent='Sending your gift request…';s.textContent='Checking gift availability and securely recording the request…';try{const result=await lbRequest('/rest/v1/rpc/lovebox_create_order',{method:'POST',body:JSON.stringify({p_items:Object.values(lbState.cart).map(x=>({product_id:x.id,quantity:x.quantity})),p_sender_name:data.sender_name,p_recipient_name:data.recipient_name,p_recipient_email:data.recipient_email,p_recipient_country:data.recipient_country,p_recipient_address:data.recipient_address,p_recipient_phone:data.recipient_phone,p_gift_note:data.gift_note})});s.textContent='Your gift request '+result.order_number+' has been received. We’ll confirm delivery and payment details next.';lbState.cart={};lbRenderCart();e.currentTarget.reset();await lbLoadOrders();await lbLoadAdminOrders()}catch(err){s.textContent=err.message}finally{b.disabled=false;b.textContent='Send gift request'}});
+async function lbEtsyRequest(body){
+ const r=await fetch(API+'/functions/v1/etsy-catalogue',{method:'POST',headers:lbHeaders(),body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(d.error||d.message||'Etsy catalogue request failed.');
+ return d;
+}
+function lbRenderEtsyResults(rows){
+ const host=$('lbEtsyResults');
+ if(!rows.length){host.innerHTML='<div class="lb-empty">No active Etsy listings matched that search. Try another phrase.</div>';return}
+ host.innerHTML=rows.map(x=>{
+  const p=x.price||{},amount=Number(p.amount||0)/Math.max(1,Number(p.divisor||1)),currency=String(p.currency_code||'');
+  let supplierPrice=amount?amount.toLocaleString(undefined,{style:'currency',currency:currency||'USD'}):'Supplier price unavailable';
+  return '<article style="border:1px solid var(--border,#dce3ec);border-radius:13px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--card,#fff)">'+
+   (x.image_url?'<img src="'+lbEsc(x.image_url)+'" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:9px">':'<div class="lb-photo-fallback" style="height:150px">🎁</div>')+
+   '<strong>'+lbEsc(x.title)+'</strong><small style="color:var(--muted,#64748b)">Etsy supplier price: '+lbEsc(supplierPrice)+'</small>'+
+   '<a href="'+lbEsc(x.url)+'" target="_blank" rel="noopener noreferrer">View original Etsy listing ↗</a>'+
+   '<label>LoveBox selling price (₦)<input type="number" min="1" step="0.01" placeholder="Enter your Naira price" data-lb-etsy-price="'+lbEsc(x.listing_id)+'" style="width:100%"></label>'+
+   '<label>LoveBox category<select data-lb-etsy-category="'+lbEsc(x.listing_id)+'" style="width:100%"><option>Jewellery</option><option>Flowers</option><option>Perfume</option><option>Personalised</option><option>Birthday</option><option>Accessories</option><option>Teddy bears</option><option>Love notes</option><option>Other gifts</option></select></label>'+
+   '<button type="button" class="lb-primary" data-lb-etsy-import="'+lbEsc(x.listing_id)+'">Import into LoveBox</button></article>';
+ }).join('');
+}
+$('lbEtsySearchForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!lbIsAdmin())return;
+ const button=$('lbEtsySearchButton'),status=$('lbEtsyStatus'),host=$('lbEtsyResults');
+ button.disabled=true;status.textContent='Searching Etsy for active listings…';host.innerHTML='';
+ try{const result=await lbEtsyRequest({action:'search',keywords:$('lbEtsyKeywords').value.trim()});lbRenderEtsyResults(result.results||[]);status.textContent=(result.count||0)+' active Etsy listing(s) found. Set a Naira selling price on any item you want to import.'}
+ catch(err){status.textContent=err.message}
+ finally{button.disabled=false}
+});
+$('lbEtsyResults').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-lb-etsy-import]');if(!button||!lbIsAdmin())return;
+ const id=button.dataset.lbEtsyImport,price=Number($('lbEtsyResults').querySelector('[data-lb-etsy-price="'+id+'"]')?.value),category=$('lbEtsyResults').querySelector('[data-lb-etsy-category="'+id+'"]')?.value||'Other gifts';
+ if(!Number.isFinite(price)||price<1){$('lbEtsyStatus').textContent='Enter the final LoveBox selling price in Naira first.';return}
+ button.disabled=true;button.textContent='Importing…';$('lbEtsyStatus').textContent='Verifying the live Etsy listing and adding it to LoveBox…';
+ try{const result=await lbEtsyRequest({action:'import',listing_id:id,price_naira:price,category});$('lbEtsyStatus').textContent=result.message||'Gift imported successfully.';button.textContent='Imported ✓';await lbLoadProducts()}
+ catch(err){$('lbEtsyStatus').textContent=err.message;button.disabled=false;button.textContent='Import into LoveBox'}
+});
 $('lbProductForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('lbAddProduct'),s=$('lbAdminProductStatus'),d=Object.fromEntries(new FormData(e.currentTarget).entries());if(!lbIsAdmin())return;s.textContent='Saving gift…';b.disabled=true;try{const row={title:d.title.trim(),category:d.category,description:d.description.trim(),price_kobo:Math.round(Number(d.price)*100),image_url:d.image_url.trim()||null,source:d.source,source_listing_id:d.source_listing_id.trim()||null,product_url:d.product_url.trim()||null,created_by:getStoredSession()?.user?.id||null};await lbRequest('/rest/v1/lovebox_products',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(row)});s.textContent='Gift added to the LoveBox catalogue.';e.currentTarget.reset();await lbLoadProducts()}catch(err){s.textContent=err.message}finally{b.disabled=false}});
 $('lbMyOrders').addEventListener('click',async e=>{
  const wallet=e.target.closest('[data-lb-pay-wallet]'),paystack=e.target.closest('[data-lb-paystack]'),b=wallet||paystack;
