@@ -106,6 +106,7 @@ async function startPayment(){
    b.textContent="PAYING FROM WALLET…";$("status").textContent="Confirming your ₦2,800 MyWorld Wallet payment…";
    const d=await paymentRequest({action:"2nd-identity-wallet-purchase"});
    if(!d.success||!d.paid||!d.reference)throw Error("Wallet payment was not confirmed.");
+   localStorage.setItem("myworld-pending-payment-kind","2nd-identity");localStorage.setItem("myworld-pending-2nd-identity-reference",d.reference);
    $("status").textContent="Payment successful. Generating your profile…";
    await generateProfile(d.reference);
    return;
