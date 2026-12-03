@@ -95,7 +95,21 @@ const badgeMarkup='<span class="verify-mark" aria-label="Fictional profile marke
 async function startPayment(){const b=$("generate");if(!$("country").value||!$("gender").value){$("status").textContent="Please select a country and gender first.";return}if(!accessToken()){$("status").textContent="Please sign in to MyWorld before generating a profile.";return}b.disabled=true;b.textContent="CONNECTING TO PAYSTACK…";$("status").textContent="Preparing your secure ₦2,800 checkout…";try{const d=await paymentRequest({action:"2nd-identity-initialize",callback_url:location.origin+location.pathname});if(!d.authorization_url||!/^https:\/\/checkout\.paystack\.com\//.test(d.authorization_url))throw Error("Paystack returned an invalid checkout address.");localStorage.setItem("myworld-pending-payment-kind","2nd-identity");localStorage.setItem("myworld-pending-2nd-identity-reference",d.reference);location.assign(d.authorization_url)}catch(e){$("status").textContent=e.message;b.disabled=false;b.textContent="✦ PAY ₦2,800 & GENERATE ME"}}
 async function checkPaymentReturn(){const params=new URLSearchParams(location.search),reference=params.get("reference")||params.get("trxref");if(!reference||localStorage.getItem("myworld-pending-payment-kind")!=="2nd-identity")return;if(reference!==localStorage.getItem("myworld-pending-2nd-identity-reference")){$("status").textContent="Payment reference does not match this checkout.";return}const b=$("generate");b.disabled=true;b.textContent="VERIFYING PAYMENT…";$("status").textContent="Checking your ₦2,800 payment with Paystack…";try{const d=await paymentRequest({action:"verify",reference});if(!d.verified||!d.second_identity_unlocked)throw Error(d.message||"Paystack has not confirmed this payment yet.");history.replaceState({},document.title,location.pathname);$("status").textContent="Payment confirmed. Generating your fictional profile…";await generateProfile(reference)}catch(e){$("status").textContent=e.message+" Refresh this page to retry verification.";b.disabled=false;b.textContent="✦ PAY ₦2,800 & GENERATE ME"}}
 
-function syncMyWorldAppearance(){let theme='light',size='normal';try{theme=localStorage.getItem('myworld-theme')||'light';size=localStorage.getItem('myworld-text-size')||'normal'}catch(e){}theme=String(theme).toLowerCase()==='dark'?'dark':'light';document.documentElement.setAttribute('data-theme',theme);document.documentElement.style.colorScheme=theme;document.documentElement.style.fontSize=size==='large'?'17px':size==='xlarge'?'19px':'16px';const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==='dark'?'#0A0D1A':'#F3F5FB'}syncMyWorldAppearance();window.addEventListener('storage',e=>{if(e.key==='myworld-theme'||e.key==='myworld-text-size')syncMyWorldAppearance()});window.addEventListener('pageshow',syncMyWorldAppearance);window.addEventListener('focus',syncMyWorldAppearance);document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncMyWorldAppearance()});
+function syncMyWorldAppearance(){
+ let theme="light",size="normal";
+ try{theme=localStorage.getItem("myworld-theme")||"light";size=localStorage.getItem("myworld-text-size")||"normal"}catch(e){}
+ theme=String(theme).trim().toLowerCase()==="dark"?"dark":"light";
+ document.documentElement.dataset.theme=theme;
+ document.documentElement.style.colorScheme=theme;
+ document.documentElement.style.fontSize=size==="large"?"17px":size==="xlarge"?"19px":"16px";
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=theme==="dark"?"#0A0D1A":"#F3F5FB";
+}
+syncMyWorldAppearance();
+window.addEventListener("storage",e=>{if(e.key==="myworld-theme"||e.key==="myworld-text-size")syncMyWorldAppearance()});
+window.addEventListener("pageshow",syncMyWorldAppearance);
+window.addEventListener("focus",syncMyWorldAppearance);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncMyWorldAppearance()});
+
 const pools={
 "Nigeria":{cities:["Lagos, Lagos State","Abuja, Federal Capital Territory","Ibadan, Oyo State","Enugu, Enugu State","Port Harcourt, Rivers State","Kano, Kano State"],firstF:["Amara","Zainab","Tomiwa","Ifeoma","Nneka","Damilola"],firstM:["Chinedu","Tunde","Ibrahim","Emeka","Seyi","Musa"],last:["Okafor","Adebayo","Bello","Nwosu","Eze","Abubakar"],currency:"NGN"},
 "United States":{cities:["Austin, Texas","Seattle, Washington","Denver, Colorado","Atlanta, Georgia","Portland, Oregon","Boston, Massachusetts"],firstF:["Olivia","Avery","Chloe","Maya","Nora","Zoe"],firstM:["Ethan","Noah","Miles","Caleb","Jordan","Lucas"],last:["Bennett","Hayes","Morgan","Reed","Parker","Brooks"],currency:"USD"},
@@ -130,13 +144,43 @@ Object.assign(pools,{
 "Philippines":{cities:["Cebu City, Cebu","Davao City, Davao","Iloilo City, Iloilo","Quezon City, Metro Manila"],firstF:["Maria","Andrea","Sofia","Angel"],firstM:["Miguel","Gabriel","Nathan","Luis"],last:["Reyes","Santos","Cruz","Garcia"],currency:"PHP"},
 "Jamaica":{cities:["Montego Bay, St. James","Ocho Rios, St. Ann","Mandeville, Manchester","Kingston"],firstF:["Aaliyah","Jade","Tiana","Simone"],firstM:["Andre","Jamal","Dwayne","Malik"],last:["Brown","Campbell","Williams","Clarke"],currency:"JMD"}
 });
-"China":{cities:["Beijing","Shanghai","Guangzhou, Guangdong","Shenzhen, Guangdong","Chengdu, Sichuan","Hangzhou, Zhejiang","Wuhan, Hubei","Xi’an, Shaanxi"],firstF:["Yuxin","Yutong","Xinyi","Zihan","Jing"],firstM:["Wei","Jun","Haoran","Yichen","Ming"],last:["Wang","Li","Zhang","Liu","Chen"],currency:"CNY"},
+Object.assign(pools,{"China":{cities:["Beijing","Shanghai","Guangzhou, Guangdong","Shenzhen, Guangdong","Chengdu, Sichuan","Hangzhou, Zhejiang","Wuhan, Hubei","Xi’an, Shaanxi"],firstF:["Yuxin","Yutong","Xinyi","Zihan","Jing"],firstM:["Wei","Jun","Haoran","Yichen","Ming"],last:["Wang","Li","Zhang","Liu","Chen"],currency:"CNY"}});
 const generic={cities:["Central District","Riverside Quarter","Old Town","West End","Harbour District"],firstF:["Maya","Amira","Elena","Sofia","Nadia"],firstM:["Adam","Daniel","Leo","Noah","Rafael"],last:["Morgan","Bennett","Hayes","Reed","Santos"],currency:"LOCAL"};
 
 // Country-specific city directory: every country has at least its capital city.
 const countryCityDirectory={"Afghanistan":"Kabul","Albania":"Tirana","Algeria":"Algiers","Andorra":"Andorra la Vella","Angola":"Luanda","Antigua and Barbuda":"St. John's","Argentina":"Buenos Aires","Armenia":"Yerevan","Australia":"Sydney","Austria":"Vienna","Azerbaijan":"Baku","Bahamas":"Nassau","Bahrain":"Manama","Bangladesh":"Dhaka","Barbados":"Bridgetown","Belarus":"Minsk","Belgium":"Brussels","Belize":"Belmopan","Benin":"Porto-Novo","Bhutan":"Thimphu","Bolivia":"La Paz","Bosnia and Herzegovina":"Sarajevo","Botswana":"Gaborone","Brazil":"Brasília","Brunei":"Bandar Seri Begawan","Bulgaria":"Sofia","Burkina Faso":"Ouagadougou","Burundi":"Gitega","Cabo Verde":"Praia","Cambodia":"Phnom Penh","Cameroon":"Yaoundé","Canada":"Toronto","Central African Republic":"Bangui","Chad":"N'Djamena","Chile":"Santiago","China":"Beijing","Colombia":"Bogotá","Comoros":"Moroni","Congo (Congo-Brazzaville)":"Brazzaville","Costa Rica":"San José","Côte d’Ivoire":"Abidjan","Croatia":"Zagreb","Cuba":"Havana","Cyprus":"Nicosia","Czechia":"Prague","Democratic Republic of the Congo":"Kinshasa","Denmark":"Copenhagen","Djibouti":"Djibouti City","Dominica":"Roseau","Dominican Republic":"Santo Domingo","Ecuador":"Quito","Egypt":"Cairo","El Salvador":"San Salvador","Equatorial Guinea":"Malabo","Eritrea":"Asmara","Estonia":"Tallinn","Eswatini":"Mbabane","Ethiopia":"Addis Ababa","Fiji":"Suva","Finland":"Helsinki","France":"Paris","Gabon":"Libreville","Gambia":"Banjul","Georgia":"Tbilisi","Germany":"Berlin","Ghana":"Accra","Greece":"Athens","Grenada":"St. George's","Guatemala":"Guatemala City","Guinea":"Conakry","Guinea-Bissau":"Bissau","Guyana":"Georgetown","Haiti":"Port-au-Prince","Holy See":"Vatican City","Honduras":"Tegucigalpa","Hungary":"Budapest","Iceland":"Reykjavík","India":"New Delhi","Indonesia":"Jakarta","Iran":"Tehran","Iraq":"Baghdad","Ireland":"Dublin","Israel":"Jerusalem","Italy":"Rome","Jamaica":"Kingston","Japan":"Tokyo","Jordan":"Amman","Kazakhstan":"Astana","Kenya":"Nairobi","Kiribati":"South Tarawa","Kuwait":"Kuwait City","Kyrgyzstan":"Bishkek","Laos":"Vientiane","Latvia":"Riga","Lebanon":"Beirut","Lesotho":"Maseru","Liberia":"Monrovia","Libya":"Tripoli","Liechtenstein":"Vaduz","Lithuania":"Vilnius","Luxembourg":"Luxembourg City","Madagascar":"Antananarivo","Malawi":"Lilongwe","Malaysia":"Kuala Lumpur","Maldives":"Malé","Mali":"Bamako","Malta":"Valletta","Marshall Islands":"Majuro","Mauritania":"Nouakchott","Mauritius":"Port Louis","Mexico":"Mexico City","Micronesia":"Palikir","Moldova":"Chișinău","Monaco":"Monaco","Mongolia":"Ulaanbaatar","Montenegro":"Podgorica","Morocco":"Rabat","Mozambique":"Maputo","Myanmar":"Naypyidaw","Namibia":"Windhoek","Nauru":"Yaren","Nepal":"Kathmandu","Netherlands":"Amsterdam","New Zealand":"Wellington","Nicaragua":"Managua","Niger":"Niamey","Nigeria":"Lagos","North Korea":"Pyongyang","North Macedonia":"Skopje","Norway":"Oslo","Oman":"Muscat","Pakistan":"Islamabad","Palau":"Ngerulmud","Palestine":"Ramallah","Panama":"Panama City","Papua New Guinea":"Port Moresby","Paraguay":"Asunción","Peru":"Lima","Philippines":"Manila","Poland":"Warsaw","Portugal":"Lisbon","Qatar":"Doha","Romania":"Bucharest","Russia":"Moscow","Rwanda":"Kigali","Saint Kitts and Nevis":"Basseterre","Saint Lucia":"Castries","Saint Vincent and the Grenadines":"Kingstown","Samoa":"Apia","San Marino":"San Marino","Sao Tome and Principe":"São Tomé","Saudi Arabia":"Riyadh","Senegal":"Dakar","Serbia":"Belgrade","Seychelles":"Victoria","Sierra Leone":"Freetown","Singapore":"Singapore","Slovakia":"Bratislava","Slovenia":"Ljubljana","Solomon Islands":"Honiara","Somalia":"Mogadishu","South Africa":"Pretoria","South Korea":"Seoul","South Sudan":"Juba","Spain":"Madrid","Sri Lanka":"Colombo","Sudan":"Khartoum","Suriname":"Paramaribo","Sweden":"Stockholm","Switzerland":"Bern","Syria":"Damascus","Tajikistan":"Dushanbe","Tanzania":"Dodoma","Thailand":"Bangkok","Timor-Leste":"Dili","Togo":"Lomé","Tonga":"Nukuʻalofa","Trinidad and Tobago":"Port of Spain","Tunisia":"Tunis","Turkey":"Ankara","Turkmenistan":"Ashgabat","Tuvalu":"Funafuti","Uganda":"Kampala","Ukraine":"Kyiv","United Arab Emirates":"Abu Dhabi","United Kingdom":"London","United States":"Washington, D.C.","Uruguay":"Montevideo","Uzbekistan":"Tashkent","Vanuatu":"Port Vila","Venezuela":"Caracas","Vietnam":"Hanoi","Yemen":"Sana'a","Zambia":"Lusaka","Zimbabwe":"Harare"};
 // Keep the current-city selector in sync with the selected country.
-function refreshCityChoices(){const country=$("country").value,select=$("cityChoice"),pool=pools[country],previous=select.value;select.innerHTML='<option value="">Choose a city / area</option>';const cities=[...(pool?.cities||[]),...(countryCityDirectory[country]?[countryCityDirectory[country]]:[])];[...new Set(cities)].forEach(city=>{const option=document.createElement("option");option.value=city;option.textContent=city;select.append(option)});select.disabled=!country;if(!country)select.innerHTML='<option value="">Choose a city after selecting a country</option>';if([...select.options].some(o=>o.value===previous))select.value=previous;else if(country&&!pool?.cities?.length&&countryCityDirectory[country])select.value=countryCityDirectory[country]}
+const countryCityCache={};
+let cityLoadToken=0;
+function renderCityOptions(country,cities,preferred=""){
+ const select=$("cityChoice");
+ const clean=[...new Set((cities||[]).map(v=>String(v||"").trim()).filter(Boolean))];
+ select.innerHTML="";
+ const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=clean.length?"Choose a city / area":"No city list available — type it below";select.append(placeholder);
+ clean.sort((a,b)=>a.localeCompare(b)).forEach(city=>{const option=document.createElement("option");option.value=city;option.textContent=city;select.append(option)});
+ select.disabled=!country||!clean.length;
+ if(preferred&&clean.includes(preferred))select.value=preferred;
+}
+async function refreshCityChoices(){
+ const country=$("country").value,select=$("cityChoice"),token=++cityLoadToken,previous=select.value;
+ if(!country){select.innerHTML='<option value="">Choose a city after selecting a country</option>';select.disabled=true;return}
+ select.disabled=true;select.innerHTML='<option value="">Loading cities for '+country+'…</option>';
+ const pool=pools[country],fallback=[...(pool?.cities||[]),...(countryCityDirectory[country]?[countryCityDirectory[country]]:[])];
+ if(countryCityCache[country]){renderCityOptions(country,countryCityCache[country],previous);return}
+ try{
+  const response=await fetch("https://countriesnow.space/api/v0.1/countries/cities",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({country}),signal:AbortSignal.timeout(9000)});
+  if(!response.ok)throw new Error("City directory unavailable");
+  const payload=await response.json();
+  const remote=Array.isArray(payload?.data)?payload.data.filter(v=>typeof v==="string"&&v.trim()):[];
+  const cities=[...new Set([...fallback,...remote])];
+  if(!cities.length)throw new Error("No cities returned");
+  countryCityCache[country]=cities;
+  if(token===cityLoadToken)renderCityOptions(country,cities,previous);
+ }catch(error){
+  countryCityCache[country]=fallback;
+  if(token===cityLoadToken)renderCityOptions(country,fallback,previous);
+ }
+}
 $("country").addEventListener("change",refreshCityChoices);
 refreshCityChoices();
 const pick=a=>a[Math.floor(Math.random()*a.length)],num=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
