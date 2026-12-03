@@ -82,7 +82,7 @@ const p=pools[country]||generic,female=gender==="Female",neutral=gender==="Non-b
 const first=pick(neutral?[...p.firstF,...p.firstM]:female?p.firstF:p.firstM),last=pick(p.last),full=first+" "+last;
 const age=num(24,54),birthYear=new Date().getFullYear()-age,month=num(1,12),day=num(1,27),dob=new Date(birthYear,month-1,day);
 const occupation=$('occupation').value.trim()||pick(occupations),company=$('company').value.trim()||pick(companies);
-const email=$('email').value.trim()||((first+"."+last).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9.]/g,'' )+"@example.invalid");
+const enteredEmail=$('email').value.trim();if(enteredEmail&&!/^[^\s@]+@[^\s@]+\.invalid$/i.test(enteredEmail)){$('status').textContent="Use a fictional email ending in .invalid, such as name@example.invalid.";return}const email=enteredEmail||((first+"."+last).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9.]/g,'' )+"@example.invalid");
 const city=pick(p.cities),bank=pick(bankAdjs)+" "+pick(bankNouns);
 const height=neutral?num(158,188):female?num(155,178):num(165,195);
 const pronoun=neutral?"they":female?"she":"he";
