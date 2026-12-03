@@ -1720,7 +1720,7 @@ $('lbMyOrders').addEventListener('click',async e=>{
    alert('Payment successful. Your LoveBox order is now being processed.');
    await lbLoadOrders();await lbLoadAdminOrders();
   }else{
-   const result=await walletRequest('lovebox-initialize',{order_id:id,callback_url:location.origin+location.pathname+'#marketplace'});
+   const result=await walletRequest('lovebox-initialize',{order_id:id,callback_url:location.origin+location.pathname});
    if(!result.authorization_url||!/^https:\/\/checkout\.paystack\.com\//.test(result.authorization_url))throw Error('Paystack returned an invalid checkout address.');
    localStorage.setItem('myworld-pending-payment-kind','lovebox');
    localStorage.setItem('myworld-pending-lovebox-order',id);
