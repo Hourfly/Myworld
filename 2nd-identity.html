@@ -47,6 +47,26 @@ const pools={
 "India":{cities:["Pune, Maharashtra","Jaipur, Rajasthan","Bengaluru, Karnataka","Kochi, Kerala","Hyderabad, Telangana"],firstF:["Aanya","Diya","Anika","Ishita","Meera"],firstM:["Arjun","Rohan","Kabir","Aarav","Ishaan"],last:["Sharma","Mehta","Nair","Kapoor","Iyer"],currency:"INR"},
 "United Arab Emirates":{cities:["Abu Dhabi","Dubai","Sharjah","Ajman"],firstF:["Mariam","Layla","Noor","Aisha","Salma"],firstM:["Omar","Zayd","Rayan","Khalid","Adam"],last:["Hassan","Rahman","Nasser","Kareem","Farouk"],currency:"AED"}
 };
+Object.assign(pools,{
+"Italy":{cities:["Florence, Tuscany","Turin, Piedmont","Bologna, Emilia-Romagna","Naples, Campania"],firstF:["Giulia","Sofia","Aurora","Giorgia"],firstM:["Lorenzo","Leonardo","Matteo","Andrea"],last:["Rossi","Romano","Conti","Ricci"],currency:"EUR"},
+"Spain":{cities:["Valencia","Seville, Andalusia","Bilbao, Basque Country","Zaragoza"],firstF:["Lucía","Sofía","Martina","Valeria"],firstM:["Hugo","Mateo","Leo","Daniel"],last:["García","Martínez","López","Sánchez"],currency:"EUR"},
+"Netherlands":{cities:["Rotterdam","Utrecht","The Hague","Eindhoven"],firstF:["Sanne","Emma","Tess","Lotte"],firstM:["Daan","Milan","Sem","Lucas"],last:["de Vries","Jansen","Bakker","Visser"],currency:"EUR"},
+"Sweden":{cities:["Gothenburg","Malmö","Uppsala","Stockholm"],firstF:["Elsa","Astrid","Maja","Freja"],firstM:["Oscar","William","Elias","Hugo"],last:["Andersson","Johansson","Karlsson","Nilsson"],currency:"SEK"},
+"Switzerland":{cities:["Basel","Lausanne","Bern","Geneva"],firstF:["Lina","Mia","Leonie","Nina"],firstM:["Luca","Noah","Leon","Elias"],last:["Müller","Meier","Keller","Weber"],currency:"CHF"},
+"Pakistan":{cities:["Lahore, Punjab","Islamabad, ICT","Karachi, Sindh","Peshawar, Khyber Pakhtunkhwa"],firstF:["Ayesha","Hira","Zara","Maham"],firstM:["Hamza","Ali","Zain","Hassan"],last:["Khan","Ahmed","Malik","Sheikh"],currency:"PKR"},
+"Japan":{cities:["Osaka","Kyoto","Yokohama","Sapporo"],firstF:["Yui","Aoi","Hina","Sakura"],firstM:["Haruto","Ren","Yuto","Sota"],last:["Sato","Suzuki","Takahashi","Tanaka"],currency:"JPY"},
+"South Korea":{cities:["Busan","Incheon","Daegu","Daejeon"],firstF:["Seo-yeon","Ji-woo","Ha-eun","Min-seo"],firstM:["Min-jun","Seo-jun","Do-yun","Ji-ho"],last:["Kim","Lee","Park","Choi"],currency:"KRW"},
+"Singapore":{cities:["Queenstown","Tampines","Bukit Timah","Jurong East"],firstF:["Alyssa","Jia","Mei","Nadia"],firstM:["Ethan","Wei","Ryan","Daniel"],last:["Tan","Lim","Lee","Wong"],currency:"SGD"},
+"Brazil":{cities:["Curitiba, Paraná","Recife, Pernambuco","Campinas, São Paulo","Florianópolis, Santa Catarina"],firstF:["Beatriz","Isabela","Larissa","Camila"],firstM:["Lucas","Gabriel","Mateus","Rafael"],last:["Silva","Santos","Oliveira","Costa"],currency:"BRL"},
+"Mexico":{cities:["Guadalajara, Jalisco","Mérida, Yucatán","Puebla, Puebla","Monterrey, Nuevo León"],firstF:["Valentina","Sofía","Camila","Mariana"],firstM:["Santiago","Mateo","Sebastián","Diego"],last:["Hernández","García","Martínez","López"],currency:"MXN"},
+"New Zealand":{cities:["Wellington","Christchurch","Hamilton","Dunedin"],firstF:["Isla","Charlotte","Mila","Ruby"],firstM:["Oliver","Jack","Theo","Leo"],last:["Wilson","Thompson","Walker","Brown"],currency:"NZD"},
+"Ireland":{cities:["Cork","Galway","Limerick","Waterford"],firstF:["Aoife","Saoirse","Grace","Emily"],firstM:["Cian","Oisín","Finn","Jack"],last:["Murphy","Kelly","Byrne","Ryan"],currency:"EUR"},
+"Norway":{cities:["Bergen","Trondheim","Stavanger","Tromsø"],firstF:["Nora","Emma","Ingrid","Ella"],firstM:["Jakob","Emil","Noah","Oliver"],last:["Hansen","Johansen","Olsen","Larsen"],currency:"NOK"},
+"Turkey":{cities:["Izmir","Antalya","Bursa","Ankara"],firstF:["Zeynep","Elif","Defne","Ece"],firstM:["Yusuf","Kerem","Emir","Arda"],last:["Yılmaz","Kaya","Demir","Şahin"],currency:"TRY"},
+"Egypt":{cities:["Alexandria","Giza","Mansoura","Luxor"],firstF:["Mariam","Nour","Salma","Farida"],firstM:["Omar","Youssef","Adam","Karim"],last:["Hassan","Mahmoud","Ibrahim","Mostafa"],currency:"EGP"},
+"Philippines":{cities:["Cebu City, Cebu","Davao City, Davao","Iloilo City, Iloilo","Quezon City, Metro Manila"],firstF:["Maria","Andrea","Sofia","Angel"],firstM:["Miguel","Gabriel","Nathan","Luis"],last:["Reyes","Santos","Cruz","Garcia"],currency:"PHP"},
+"Jamaica":{cities:["Montego Bay, St. James","Ocho Rios, St. Ann","Mandeville, Manchester","Kingston"],firstF:["Aaliyah","Jade","Tiana","Simone"],firstM:["Andre","Jamal","Dwayne","Malik"],last:["Brown","Campbell","Williams","Clarke"],currency:"JMD"}
+});
 const generic={cities:["Central District","Riverside Quarter","Old Town","West End","Harbour District"],firstF:["Maya","Amira","Elena","Sofia","Nadia"],firstM:["Adam","Daniel","Leo","Noah","Rafael"],last:["Morgan","Bennett","Hayes","Reed","Santos"],currency:"LOCAL"};
 const pick=a=>a[Math.floor(Math.random()*a.length)],num=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const occupations=["Product Designer","Architect","Marketing Consultant","Teacher","Software Developer","Photographer","Research Analyst","Chef","Civil Engineer","Small Business Owner","Nurse","Graphic Designer"];
