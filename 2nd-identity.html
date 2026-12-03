@@ -120,7 +120,7 @@ $('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('generate').addEventListener('click',startPayment);$('again').addEventListener('click',startPayment);
 $('copy').addEventListener('click',async()=>{const lines=[ $('name').textContent,$('meta').textContent,...[...$('details').querySelectorAll('.datum')].map(d=>d.querySelector('small').textContent+': '+d.querySelector('strong').textContent),'FICTIONAL IDENTITY — NOT VALID FOR IDENTIFICATION'];try{await navigator.clipboard.writeText(lines.join('\n'));$('status').textContent='Fictional profile copied.'}catch(e){$('status').textContent='Copy is unavailable in this browser. Please select the profile text manually.'}});
-$('pdf').addEventListener('click',()=>{if(activeProfile)downloadProfilePdf(activeProfile)});/*
+$('pdf').addEventListener('click',()=>{if(activeProfile)downloadProfilePdf(activeProfile)});
 $('history-save').addEventListener('click',async()=>{const reference=localStorage.getItem('myworld-pending-2nd-identity-reference');if(!reference||!activeProfile){$('status').textContent='The original payment reference is unavailable. Please contact support.';return}try{await saveProfile(reference,activeProfile);localStorage.removeItem('myworld-pending-payment-kind');localStorage.removeItem('myworld-pending-2nd-identity-reference');$('history-save').style.display='none';$('status').textContent='Profile saved to My Generated Identities.';await loadHistory()}catch(e){$('status').textContent=e.message}});$('history-refresh').addEventListener('click',loadHistory);loadHistory();checkPaymentReturn();
 })();
 </script></body></html>
