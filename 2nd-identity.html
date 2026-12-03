@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A0D1A"><title>2ND Identity | MyWorld</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0d1a;--card:#141a2e;--line:#252d47;--txt:#f2f4fa;--muted:#a3abc2;--violet:#a99bff;--mint:#4fd1c5}
+html[data-theme=light]{color-scheme:light;--bg:#f3f5fb;--card:#fff;--line:#dce2ef;--txt:#172033;--muted:#65718a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif}.wrap{max-width:760px;margin:auto;padding:18px 16px 50px}.top{display:flex;align-items:center;gap:14px;margin-bottom:22px}.back{color:var(--muted);text-decoration:none;font-size:13px}.brand{margin-left:auto;font-size:12px;font-weight:850;letter-spacing:1.5px;color:var(--mint)}.hero{padding:23px 20px;border:1px solid #7168b355;border-radius:20px;background:linear-gradient(120deg,#17213d,#243b59 60%,#14534e);margin-bottom:16px}.eyebrow{font-size:10px;letter-spacing:1.6px;font-weight:850;color:#c6bdff}.hero h1{font-size:29px;letter-spacing:-1px;margin:9px 0}.hero p{font-size:13px;line-height:1.6;color:#d5dced;margin:0}.notice{padding:13px 14px;border:1px solid #c49b4a66;border-radius:13px;background:#8e682018;color:var(--txt);font-size:11px;line-height:1.55;margin:14px 0}.panel{padding:18px;border:1px solid var(--line);border-radius:17px;background:var(--card);margin-top:14px}.panel h2{font-size:16px;margin:0 0 5px}.sub{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:11px;font-weight:700;margin:0 0 7px}.field input,.field select{width:100%;height:44px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--txt);font:inherit;font-size:14px;min-width:0}.field input::placeholder{color:var(--muted)}.full{grid-column:1/-1}.btn{width:100%;height:48px;border:0;border-radius:12px;margin-top:16px;background:linear-gradient(100deg,var(--violet),var(--mint));color:#09131c;font-weight:850;font-size:13px;letter-spacing:.5px}.status{min-height:16px;margin-top:9px;font-size:12px;color:var(--mint)}.result{display:none}.result-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.fictional{padding:6px 9px;border-radius:20px;background:#6b4c1d33;border:1px solid #d5a94c77;color:#f1c66e;font-size:9px;font-weight:900;letter-spacing:1px}.profile-name{font-size:25px;font-weight:850;letter-spacing:-.8px;margin:10px 0 3px;overflow-wrap:anywhere}.profile-meta{font-size:12px;color:var(--muted)}.data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.datum{padding:13px 0;border-bottom:1px solid var(--line);min-width:0}.datum small{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}.datum strong{display:block;margin-top:5px;font-size:12px;line-height:1.45;overflow-wrap:anywhere}.wide{grid-column:1/-1}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.secondary{height:43px;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--txt);font-weight:750;margin-top:12px}.watermark{text-align:center;font-size:10px;letter-spacing:1.2px;font-weight:900;color:#d1a64e;margin:15px 0 4px}.foot{font-size:10px;line-height:1.55;color:var(--muted);text-align:center;margin-top:10px}@media(max-width:430px){.grid{grid-template-columns:1fr}.data-grid{gap:0 10px}.panel{padding:15px}.hero{padding:20px 16px}}@media print{body{background:#fff;color:#172033}.top,.hero,.form-panel,.actions{display:none!important}.wrap{padding:0}.panel{border:0;background:#fff}.datum{border-color:#ddd}.datum small,.profile-meta,.foot{color:#555}.fictional,.watermark{color:#9a6411}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><a class="back" href="index.html">← Home</a><span class="brand">MYWORLD · 2ND IDENTITY</span></header>
+<section class="hero"><div class="eyebrow">CREATE A FICTIONAL PERSONA</div><h1>2ND Identity</h1><p>Generate a detailed fictional character profile. Choose a country and gender, add optional background details, and create a new persona in seconds.</p></section>
+<div class="notice">⚠ FICTIONAL PROFILES ONLY. Every result is invented for storytelling, role-play, writing and creative testing. It is not a real person's identity and must never be used for account opening, financial activity, verification, impersonation or official applications. No valid identity-document or bank-account numbers are generated.</div>
+<section class="panel form-panel"><h2>Build your fictional profile</h2><p class="sub">Country and gender are required. Other details are optional.</p>
+<div class="grid">
+<div class="field"><label for="country">Country *</label><select id="country"><option value="">Select country</option><option>Nigeria</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Ghana</option><option>South Africa</option><option>Kenya</option><option>Germany</option><option>France</option><option>Italy</option><option>Spain</option><option>Netherlands</option><option>Sweden</option><option>Switzerland</option><option>United Arab Emirates</option><option>India</option><option>Pakistan</option><option>Japan</option><option>South Korea</option><option>Singapore</option><option>Brazil</option><option>Mexico</option><option>New Zealand</option><option>Ireland</option><option>Norway</option><option>Turkey</option><option>Egypt</option><option>Philippines</option><option>Jamaica</option></select></div>
+<div class="field"><label for="gender">Gender *</label><select id="gender"><option value="">Select gender</option><option>Female</option><option>Male</option><option>Non-binary</option></select></div>
+<div class="field"><label for="occupation">Occupation (optional)</label><input id="occupation" placeholder="e.g. Architect"></div>
+<div class="field"><label for="company">Fictional company (optional)</label><input id="company" placeholder="e.g. enter a company name"></div>
+<div class="field full"><label for="email">Email (optional)</label><input id="email" type="text" placeholder="Enter a fictional email or leave blank"></div>
+</div><button class="btn" id="generate">✦ GENERATE ME</button><div class="status" id="status" role="status"></div></section>
+<section class="panel result" id="result" aria-live="polite">
+<div class="result-head"><span class="eyebrow">YOUR GENERATED PERSONA</span><span class="fictional">FICTIONAL PROFILE</span></div>
+<div class="profile-name" id="name"></div><div class="profile-meta" id="meta"></div>
+<div class="data-grid" id="details"></div>
+<div class="watermark">✦ FICTIONAL IDENTITY · NOT VALID FOR IDENTIFICATION ✦</div>
+<p class="foot">This profile is entirely invented. Any similarity to real people, companies, locations or financial institutions is coincidental. The bank name is fictional and does not represent a real bank or account.</p>
+<div class="actions"><button class="secondary" id="copy">Copy profile</button><button class="secondary" id="again">Generate another</button></div>
+</section></main>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+try{document.documentElement.dataset.theme=localStorage.getItem('myworld-theme')||'dark'}catch(e){}
+const pools={
+"Nigeria":{cities:["Lagos, Lagos State","Abuja, Federal Capital Territory","Ibadan, Oyo State","Enugu, Enugu State","Port Harcourt, Rivers State","Kano, Kano State"],firstF:["Amara","Zainab","Tomiwa","Ifeoma","Nneka","Damilola"],firstM:["Chinedu","Tunde","Ibrahim","Emeka","Seyi","Musa"],last:["Okafor","Adebayo","Bello","Nwosu","Eze","Abubakar"],currency:"NGN"},
+"United States":{cities:["Austin, Texas","Seattle, Washington","Denver, Colorado","Atlanta, Georgia","Portland, Oregon","Boston, Massachusetts"],firstF:["Olivia","Avery","Chloe","Maya","Nora","Zoe"],firstM:["Ethan","Noah","Miles","Caleb","Jordan","Lucas"],last:["Bennett","Hayes","Morgan","Reed","Parker","Brooks"],currency:"USD"},
+"United Kingdom":{cities:["Manchester, England","Bristol, England","Leeds, England","Glasgow, Scotland","Cardiff, Wales","Birmingham, England"],firstF:["Amelia","Freya","Isla","Maya","Florence","Ella"],firstM:["Oliver","Arthur","Theo","George","Harry","Leo"],last:["Clarke","Bennett","Morgan","Ellis","Foster","Reed"],currency:"GBP"},
+"Canada":{cities:["Calgary, Alberta","Ottawa, Ontario","Halifax, Nova Scotia","Vancouver, British Columbia","Winnipeg, Manitoba"],firstF:["Sophie","Mila","Charlotte","Ava","Layla"],firstM:["Liam","Noah","Lucas","Owen","Evan"],last:["Martin","Campbell","Roy","Bennett","Wilson"],currency:"CAD"},
+"Australia":{cities:["Melbourne, Victoria","Brisbane, Queensland","Perth, Western Australia","Adelaide, South Australia","Canberra, ACT"],firstF:["Matilda","Ruby","Isla","Grace","Harper"],firstM:["Jack","Oliver","Charlie","Henry","Lachlan"],last:["Taylor","Walker","Mitchell","Hughes","Parker"],currency:"AUD"},
+"Ghana":{cities:["Accra, Greater Accra","Kumasi, Ashanti","Cape Coast, Central","Tamale, Northern"],firstF:["Abena","Akosua","Ama","Efua","Adwoa"],firstM:["Kwame","Kofi","Yaw","Kojo","Nana"],last:["Mensah","Owusu","Boateng","Asare","Osei"],currency:"GHS"},
+"South Africa":{cities:["Cape Town, Western Cape","Johannesburg, Gauteng","Durban, KwaZulu-Natal","Pretoria, Gauteng"],firstF:["Naledi","Lerato","Amara","Zanele","Thandi"],firstM:["Thabo","Sipho","Liam","Kabelo","Sibusiso"],last:["Dlamini","Nkosi","Mokoena","Naidoo","Botha"],currency:"ZAR"},
+"Kenya":{cities:["Nairobi, Nairobi County","Mombasa, Mombasa County","Nakuru, Nakuru County","Kisumu, Kisumu County"],firstF:["Akinyi","Wanjiku","Zuri","Nia","Amani"],firstM:["Kamau","Otieno","Jabari","Mwangi","Kiptoo"],last:["Omondi","Wanjala","Kariuki","Njoroge","Odhiambo"],currency:"KES"},
+"Germany":{cities:["Hamburg","Munich, Bavaria","Cologne, North Rhine-Westphalia","Leipzig","Frankfurt"],firstF:["Mia","Lena","Hannah","Clara","Emilia"],firstM:["Lukas","Felix","Jonas","Leon","Noah"],last:["Fischer","Weber","Schneider","Wagner","Becker"],currency:"EUR"},
+"France":{cities:["Lyon","Bordeaux","Toulouse","Nantes","Lille"],firstF:["Camille","Chloé","Manon","Léa","Inès"],firstM:["Gabriel","Louis","Jules","Hugo","Raphaël"],last:["Martin","Bernard","Dubois","Thomas","Robert"],currency:"EUR"},
+"India":{cities:["Pune, Maharashtra","Jaipur, Rajasthan","Bengaluru, Karnataka","Kochi, Kerala","Hyderabad, Telangana"],firstF:["Aanya","Diya","Anika","Ishita","Meera"],firstM:["Arjun","Rohan","Kabir","Aarav","Ishaan"],last:["Sharma","Mehta","Nair","Kapoor","Iyer"],currency:"INR"},
+"United Arab Emirates":{cities:["Abu Dhabi","Dubai","Sharjah","Ajman"],firstF:["Mariam","Layla","Noor","Aisha","Salma"],firstM:["Omar","Zayd","Rayan","Khalid","Adam"],last:["Hassan","Rahman","Nasser","Kareem","Farouk"],currency:"AED"}
+};
+const generic={cities:["Central District","Riverside Quarter","Old Town","West End","Harbour District"],firstF:["Maya","Amira","Elena","Sofia","Nadia"],firstM:["Adam","Daniel","Leo","Noah","Rafael"],last:["Morgan","Bennett","Hayes","Reed","Santos"],currency:"LOCAL"};
+const pick=a=>a[Math.floor(Math.random()*a.length)],num=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const occupations=["Product Designer","Architect","Marketing Consultant","Teacher","Software Developer","Photographer","Research Analyst","Chef","Civil Engineer","Small Business Owner","Nurse","Graphic Designer"];
+const companies=["Bluehaven Creative Works","Northstar Digital Collective","Mapleline Ventures","Cedarstone Consulting Group","Brightwell Design House","Silverfern Innovations","Harbourlight Services"];
+const schools=["Westbridge College","Northfield Institute","Riverside University","Crestview Polytechnic","Lakeshore Academy"];
+const languages=["English","French","Spanish","Arabic","Portuguese","German","Swahili","Hindi","Yoruba","Japanese"];
+const bankAdjs=["Northstar","Cedarstone","Bluehaven","Meridian","Silverfern","Oakbridge","Harbourlight","Westvale"];
+const bankNouns=["Trust Bank","Union Bank","Continental Bank","Heritage Bank","Meridian Finance House","National Savings Cooperative"];
+const hobbies=["hiking and landscape photography","reading contemporary fiction","cooking and trying new recipes","cycling and live music","gardening and weekend travel","film, design and coffee culture","swimming and volunteering"];
+function generate(){
+const country=$('country').value,gender=$('gender').value;if(!country||!gender){$('status').textContent="Please select a country and gender first.";return}
+const p=pools[country]||generic,female=gender==="Female",neutral=gender==="Non-binary";
+const first=pick(neutral?[...p.firstF,...p.firstM]:female?p.firstF:p.firstM),last=pick(p.last),full=first+" "+last;
+const age=num(24,54),birthYear=new Date().getFullYear()-age,month=num(1,12),day=num(1,27),dob=new Date(birthYear,month-1,day);
+const occupation=$('occupation').value.trim()||pick(occupations),company=$('company').value.trim()||pick(companies);
+const email=$('email').value.trim()||((first+"."+last).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9.]/g,'' )+"@example.invalid");
+const city=pick(p.cities),bank=pick(bankAdjs)+" "+pick(bankNouns);
+const height=neutral?num(158,188):female?num(155,178):num(165,195);
+const pronoun=neutral?"they":female?"she":"he";
+const values=[
+["Date of birth",dob.toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'})],["Age",age+" years"],["Gender",gender],["Country / nationality",country],["City / area",city],["Height",height+" cm"],["Occupation",occupation],["Fictional employer",company],["Fictional work email",email],["Education",pick(schools)],["Languages",pick(languages)+(Math.random()>.5?", "+pick(languages):"")],["Fictional bank",bank],["Banking profile","Personal everyday banking · "+p.currency],["Bank branch area",city],["Hair",pick(["Black","Dark brown","Brown","Auburn","Blonde"])],["Eyes",pick(["Brown","Hazel","Blue","Green","Dark brown"])],["Personality",pick(["thoughtful, curious and organised","outgoing, warm and adventurous","calm, analytical and creative","ambitious, friendly and adaptable"])],["Interests",pick(hobbies)],["Short biography",full+" is a fictional "+occupation.toLowerCase()+" based in "+city+". "+pronoun.charAt(0).toUpperCase()+pronoun.slice(1)+" enjoys "+pick(hobbies)+". This character was generated for creative use only."]];
+$('name').textContent=full;$('meta').textContent=age+" years · "+country+" · "+occupation;
+$('details').innerHTML=values.map(([k,v])=>'<div class="datum '+(k==="Short biography"?'wide':'')+'"><small>'+k+'</small><strong></strong></div>').join('');
+[...$('details').querySelectorAll('.datum strong')].forEach((el,i)=>el.textContent=values[i][1]);
+$('result').style.display='block';$('status').textContent='Your fictional persona has been generated.';$('result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('generate').addEventListener('click',generate);$('again').addEventListener('click',generate);
+$('copy').addEventListener('click',async()=>{const lines=[ $('name').textContent,$('meta').textContent,...[...$('details').querySelectorAll('.datum')].map(d=>d.querySelector('small').textContent+': '+d.querySelector('strong').textContent),'FICTIONAL IDENTITY — NOT VALID FOR IDENTIFICATION'];try{await navigator.clipboard.writeText(lines.join('\n'));$('status').textContent='Fictional profile copied.'}catch(e){$('status').textContent='Copy is unavailable in this browser. Please select the profile text manually.'}});
+})();
+</script></body></html>
