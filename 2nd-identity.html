@@ -44,7 +44,7 @@ html[data-theme="light"] .back{background:#fff!important;color:#172033!important
 .back-row{display:flex;justify-content:flex-start;margin:0 0 17px}
 .back{margin:0!important;padding:10px 14px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--card)!important;color:var(--txt)!important;font-weight:750!important}
 .field select:disabled{opacity:.65;cursor:not-allowed}
-</style></head>
+ .payment-method-field{margin-top:12px}.payment-method-field select{width:100%;min-height:48px;padding:0 13px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--txt);font:inherit}.payment-method-field .sub{margin:6px 0 0;font-size:11px}</style></head>
 <body><main class="wrap">
 <header class="top"><a class="brand" href="index.html#home" aria-label="MyWorld home"><img class="brand-logo-dark" src="/assets/myworld-logo-dark.svg" alt="MyWorld"><img class="brand-logo-light" src="/assets/myworld-logo.svg" alt=""></a></header><div class="back-row"><a class="back" href="index.html#home">← Back to MyWorld</a></div>
 <section class="hero"><div class="hero-copy"><div class="eyebrow">YOUR PERSONA STUDIO</div><h1>2ND Identity</h1><p>Shape a new character with a complete personal, lifestyle and professional profile. Start with the essentials, then customise as much as you like.</p></div><div class="hero-art"><img class="portrait portrait-one" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=85" alt="Portrait inspiration"><img class="portrait portrait-two" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=85" alt="Portrait inspiration"><span class="hero-stamp">✦ BUILD YOUR PERSONA</span></div></section><section class="quick-facts"><div class="fact"><span class="fact-icon">✧</span><span><strong>Personal details</strong><small>Full character profile</small></span></div><div class="fact"><span class="fact-icon">▤</span><span><strong>Custom options</strong><small>Set your preferences</small></span></div><div class="fact"><span class="fact-icon">↓</span><span><strong>PDF export</strong><small>Keep each profile</small></span></div></section>
@@ -65,7 +65,7 @@ html[data-theme="light"] .back{background:#fff!important;color:#172033!important
 <div class="field"><label for="bank">Fictional bank name <span class="optional">Optional</span></label><input id="bank" placeholder="Invent one"></div><div class="field"><label for="hair">Hair colour <span class="optional">Optional</span></label><input id="hair" placeholder="Optional"></div>
 <div class="field"><label for="eyes">Eye colour <span class="optional">Optional</span></label><input id="eyes" placeholder="Optional"></div><div class="field"><label for="personality">Personality <span class="optional">Optional</span></label><input id="personality" placeholder="Optional"></div>
 <div class="field full"><label for="interests">Hobbies / interests <span class="optional">Optional</span></label><input id="interests" placeholder="Optional"></div></div></details>
-<div class="price-note"><span style="display:block;font-size:10px;color:var(--muted)">ONE PROFILE GENERATION</span><strong>₦2,800</strong><span style="float:right;font-size:10px;color:var(--muted);padding-top:8px">Secure Paystack checkout</span></div><button class="btn" id="generate">✦ GENERATE MY PROFILE · ₦2,800</button><div class="status" id="status" role="status"></div></section>
+<div class="price-note"><span style="display:block;font-size:10px;color:var(--muted)">ONE PROFILE GENERATION</span><strong>₦2,800</strong><span style="float:right;font-size:10px;color:var(--muted);padding-top:8px">Choose how to pay</span></div><div class="field payment-method-field"><label for="paymentMethod">Payment method</label><select id="paymentMethod"><option value="wallet">MyWorld Wallet Balance</option><option value="paystack">Paystack</option></select><p class="sub" id="paymentHint">Pay securely from your available MyWorld Wallet balance.</p></div><button class="btn" id="generate">✦ GENERATE MY PROFILE · ₦2,800</button><div class="status" id="status" role="status"></div></section>
 <section class="panel result" id="result" aria-live="polite">
 <div class="result-head"><span class="eyebrow">YOUR GENERATED PERSONA</span><span class="fictional">FICTIONAL PROFILE</span></div>
 <div class="profile-name" id="name"></div><div class="profile-meta" id="meta"></div>
@@ -92,7 +92,33 @@ const accessToken=()=>getSession()?.access_token||"";
 const paymentRequest=async(payload)=>{const access=accessToken();if(!access)throw Error("Please sign in to MyWorld before purchasing a generation.");const response=await fetch(API+"/functions/v1/paystack",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+access,"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||data.message||"Payment service is unavailable.");return data};
 let activeProfile=null;
 const badgeMarkup='<span class="verify-mark" aria-label="Fictional profile marker, 2026"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2585ff" d="M12 1.8 14.5 3l2.8-.1 1.1 2.6 2.3 1.6-.6 2.8 1 2.6-1.8 2.1-.4 2.8-2.7.8-2 2-2.7-1-2.7 1-2-2-2.7-.8-.4-2.8-1.8-2.1 1-2.6-.6-2.8 2.3-1.6 1.1-2.6 2.8.1z"/><path d="m7.5 12.1 2.8 2.7 6.2-6.1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>FICTIONAL 2026</span>';
-async function startPayment(){const b=$("generate");if(!$("country").value||!$("gender").value){$("status").textContent="Please select a country and gender first.";return}if(!accessToken()){$("status").textContent="Please sign in to MyWorld before generating a profile.";return}b.disabled=true;b.textContent="CONNECTING TO PAYSTACK…";$("status").textContent="Preparing your secure ₦2,800 checkout…";try{const d=await paymentRequest({action:"2nd-identity-initialize",callback_url:location.origin+location.pathname});if(!d.authorization_url||!/^https:\/\/checkout\.paystack\.com\//.test(d.authorization_url))throw Error("Paystack returned an invalid checkout address.");localStorage.setItem("myworld-pending-payment-kind","2nd-identity");localStorage.setItem("myworld-pending-2nd-identity-reference",d.reference);location.assign(d.authorization_url)}catch(e){$("status").textContent=e.message;b.disabled=false;b.textContent="✦ PAY ₦2,800 & GENERATE ME"}}
+async function startPayment(){
+ const b=$("generate"),method=$("paymentMethod").value;
+ if(!$("country").value||!$("gender").value){$("status").textContent="Please select a country and gender first.";return}
+ if(!accessToken()){$("status").textContent="Please sign in to MyWorld before generating a profile.";return}
+ const minAge=Number($("minAge").value||24),maxAge=Number($("maxAge").value||54),height=Number($("height").value||0),email=$("email").value.trim();
+ if(!Number.isInteger(minAge)||!Number.isInteger(maxAge)||minAge<18||maxAge>90||minAge>maxAge){$("status").textContent="Enter a valid age range between 18 and 90.";return}
+ if(height&&(height<130||height>220)){$("status").textContent="Height must be between 130 and 220 cm.";return}
+ if(email&&!/^[^\s@]+@[^\s@]+\.invalid$/i.test(email)){$("status").textContent="Use a fictional email ending in .invalid, such as name@example.invalid.";return}
+ b.disabled=true;
+ try{
+  if(method==="wallet"){
+   b.textContent="PAYING FROM WALLET…";$("status").textContent="Confirming your ₦2,800 MyWorld Wallet payment…";
+   const d=await paymentRequest({action:"2nd-identity-wallet-purchase"});
+   if(!d.success||!d.paid||!d.reference)throw Error("Wallet payment was not confirmed.");
+   $("status").textContent="Payment successful. Generating your profile…";
+   await generateProfile(d.reference);
+   return;
+  }
+  b.textContent="CONNECTING TO PAYSTACK…";$("status").textContent="Preparing your secure ₦2,800 Paystack checkout…";
+  const d=await paymentRequest({action:"2nd-identity-initialize",callback_url:location.origin+location.pathname});
+  if(!d.authorization_url||!d.authorization_url.startsWith("https://checkout.paystack.com/"))throw Error("Paystack returned an invalid checkout address.");
+  localStorage.setItem("myworld-pending-payment-kind","2nd-identity");
+  localStorage.setItem("myworld-pending-2nd-identity-reference",d.reference);
+  location.assign(d.authorization_url);
+ }catch(e){$("status").textContent=e.message}
+ finally{b.disabled=false;b.textContent="✦ GENERATE MY PROFILE · ₦2,800"}
+}
 async function checkPaymentReturn(){const params=new URLSearchParams(location.search),reference=params.get("reference")||params.get("trxref");if(!reference||localStorage.getItem("myworld-pending-payment-kind")!=="2nd-identity")return;if(reference!==localStorage.getItem("myworld-pending-2nd-identity-reference")){$("status").textContent="Payment reference does not match this checkout.";return}const b=$("generate");b.disabled=true;b.textContent="VERIFYING PAYMENT…";$("status").textContent="Checking your ₦2,800 payment with Paystack…";try{const d=await paymentRequest({action:"verify",reference});if(!d.verified||!d.second_identity_unlocked)throw Error(d.message||"Paystack has not confirmed this payment yet.");history.replaceState({},document.title,location.pathname);$("status").textContent="Payment confirmed. Generating your fictional profile…";await generateProfile(reference)}catch(e){$("status").textContent=e.message+" Refresh this page to retry verification.";b.disabled=false;b.textContent="✦ PAY ₦2,800 & GENERATE ME"}}
 
 function syncMyWorldAppearance(){
