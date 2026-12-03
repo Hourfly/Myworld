@@ -44,7 +44,20 @@ html[data-theme="light"] .back{background:#fff!important;color:#172033!important
 .back-row{display:flex;justify-content:flex-start;margin:0 0 17px}
 .back{margin:0!important;padding:10px 14px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--card)!important;color:var(--txt)!important;font-weight:750!important}
 .field select:disabled{opacity:.65;cursor:not-allowed}
- .payment-method-field{margin-top:12px}.payment-method-field select{width:100%;min-height:48px;padding:0 13px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--txt);font:inherit}.payment-method-field .sub{margin:6px 0 0;font-size:11px}</style></head>
+ .payment-method-field{margin-top:12px}.payment-method-field select{width:100%;min-height:48px;padding:0 13px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--txt);font:inherit}.payment-method-field .sub{margin:6px 0 0;font-size:11px}
+/* Profile export and portrait presentation */
+.photo-upload-block{margin:16px 0 12px;padding:14px;border:1px dashed var(--line);border-radius:14px;background:var(--bg)}
+.photo-upload-label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;font-weight:800}
+.photo-upload-label span,.photo-upload-help{font-size:10px;color:var(--muted);font-weight:500}
+.photo-upload-block input{display:block;width:100%;margin-top:10px;color:var(--txt);font:inherit;font-size:12px}
+.photo-upload-help{margin:8px 0 0;line-height:1.5}
+.profile-photo-wrap{width:112px;margin:16px 0 10px;position:relative}
+.profile-photo-wrap img{display:block;width:112px;height:126px;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.photo-status{display:block;margin-top:6px;font-size:9px;color:var(--muted);font-weight:700}
+.profile-name .verify-mark{margin-left:7px}
+#image-download{grid-column:1/-1}
+@media print{.photo-upload-block,.actions{display:none!important}}
+</style></head>
 <body><main class="wrap">
 <header class="top"><a class="brand" href="index.html#home" aria-label="MyWorld home"><img class="brand-logo-dark" src="/assets/myworld-logo-dark.svg" alt="MyWorld"><img class="brand-logo-light" src="/assets/myworld-logo.svg" alt=""></a></header><div class="back-row"><a class="back" href="index.html#home">← Back to MyWorld</a></div>
 <section class="hero"><div class="hero-copy"><div class="eyebrow">YOUR PERSONA STUDIO</div><h1>2ND Identity</h1><p>Shape a new character with a complete personal, lifestyle and professional profile. Start with the essentials, then customise as much as you like.</p></div><div class="hero-art"><img class="portrait portrait-one" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=85" alt="Portrait inspiration"><img class="portrait portrait-two" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=85" alt="Portrait inspiration"><span class="hero-stamp">✦ BUILD YOUR PERSONA</span></div></section><section class="quick-facts"><div class="fact"><span class="fact-icon">✧</span><span><strong>Personal details</strong><small>Full character profile</small></span></div><div class="fact"><span class="fact-icon">▤</span><span><strong>Custom options</strong><small>Set your preferences</small></span></div><div class="fact"><span class="fact-icon">↓</span><span><strong>PDF export</strong><small>Keep each profile</small></span></div></section>
@@ -68,9 +81,9 @@ html[data-theme="light"] .back{background:#fff!important;color:#172033!important
 <div class="price-note"><span style="display:block;font-size:10px;color:var(--muted)">ONE PROFILE GENERATION</span><strong>₦2,800</strong><span style="float:right;font-size:10px;color:var(--muted);padding-top:8px">Choose how to pay</span></div><div class="field payment-method-field"><label for="paymentMethod">Payment method</label><select id="paymentMethod"><option value="wallet">MyWorld Wallet Balance</option><option value="paystack">Paystack</option></select><p class="sub" id="paymentHint">Pay securely from your available MyWorld Wallet balance.</p></div><button class="btn" id="generate">✦ GENERATE MY PROFILE · ₦2,800</button><div class="status" id="status" role="status"></div></section>
 <section class="panel result" id="result" aria-live="polite">
 <div class="result-head"><span class="eyebrow">YOUR GENERATED PERSONA</span><span class="fictional">SAMPLE PROFILE</span></div>
-<div class="profile-name" id="name"></div><div class="profile-meta" id="meta"></div>
+<div class="photo-upload-block" data-export-ignore><label class="photo-upload-label" for="profile-photo">Profile photo <span>Optional · JPG, PNG or WEBP</span></label><input id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp"><p class="photo-upload-help">Add a portrait supplied with permission. It will appear above the profile name.</p></div><div class="profile-photo-wrap" id="profile-photo-wrap" style="display:none"><img id="profile-photo-preview" alt="Uploaded profile portrait"><span class="photo-status">Photo added</span></div><div class="profile-name" id="name"></div><div class="profile-meta" id="meta"></div>
 <div class="data-grid" id="details"></div>
-<div class="actions"><button class="secondary" id="copy">Copy profile</button><button class="secondary pdf-btn" id="pdf">↓ Download PDF</button></div><button class="secondary" id="history-save" style="display:none;width:100%">Save to My Generated Identities</button><button class="secondary primary" style="width:100%;margin-top:10px" id="again">＋ Generate another · ₦2,800</button>
+<div class="actions"><button class="secondary" id="copy">Copy profile</button><button class="secondary pdf-btn" id="pdf">↓ Download PDF</button><button class="secondary" id="image-download" data-export-ignore>↓ Download image</button></div><button class="secondary" id="history-save" style="display:none;width:100%">Save to My Generated Identities</button><button class="secondary primary" style="width:100%;margin-top:10px" id="again">＋ Generate another · ₦2,800</button>
 </section>
 <section class="panel history-panel" id="history-panel"><div class="history-head"><div><h2>My Generated Identities</h2><p class="sub">Your paid fictional profiles are saved privately to your MyWorld account.</p></div><button id="history-refresh">↻ Refresh</button></div><div id="history-list"><div class="history-empty">Sign in to view your saved identities.</div></div></section>
 </main>
@@ -81,7 +94,7 @@ html[data-theme="light"] .back{background:#fff!important;color:#172033!important
 <a class="tab" href="index.html#marketplace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18l-1.5-5h-15L3 9Z"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg><span>LoveBox</span></a>
 <a class="tab" href="index.html#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 1-14 0 7 7 0 0 1 14 0"/></svg><span>Settings</span></a>
 </nav>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 (()=> {
 const $=id=>document.getElementById(id);
@@ -89,7 +102,7 @@ const API="https://wjffjcaloydlkcuxychf.supabase.co",KEY="sb_publishable_sFkmhaG
 const getSession=()=>{try{return JSON.parse(localStorage.getItem(STORE)||"null")}catch{return null}};
 const accessToken=()=>getSession()?.access_token||"";
 const paymentRequest=async(payload)=>{const access=accessToken();if(!access)throw Error("Please sign in to MyWorld before purchasing a generation.");const response=await fetch(API+"/functions/v1/paystack",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+access,"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||data.message||"Payment service is unavailable.");return data};
-let activeProfile=null;
+let activeProfile=null,profilePhotoData="";
 const badgeMarkup='<span class="verify-mark" aria-label="Blue profile badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2585ff" d="M12 1.8 14.5 3l2.8-.1 1.1 2.6 2.3 1.6-.6 2.8 1 2.6-1.8 2.1-.4 2.8-2.7.8-2 2-2.7-1-2.7 1-2-2-2.7-.8-.4-2.8-1.8-2.1 1-2.6-.6-2.8 2.3-1.6 1.1-2.6 2.8.1z"/><path d="m7.5 12.1 2.8 2.7 6.2-6.1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 async function startPayment(){
  const b=$("generate"),method=$("paymentMethod").value;
@@ -219,7 +232,49 @@ const hobbies=["hiking and landscape photography","reading contemporary fiction"
 async function showProfile(profile){activeProfile=profile;$('name').textContent=profile.name;$('name').insertAdjacentHTML('beforeend',badgeMarkup);$('meta').textContent=profile.meta;$('details').innerHTML=profile.fields.map(([k])=>'<div class="datum '+(k==="Short biography"?'wide':'')+'"><small></small><strong></strong></div>').join('');[...$('details').querySelectorAll('.datum')].forEach((el,i)=>{el.querySelector('small').textContent=profile.fields[i][0];const strong=el.querySelector('strong');if(profile.fields[i][0]==='Fictional employer'){const wrap=document.createElement('span');wrap.className='profile-company';const label=document.createElement('span');label.textContent=profile.fields[i][1];wrap.append(label);wrap.insertAdjacentHTML('beforeend',badgeMarkup);strong.append(wrap)}else strong.textContent=profile.fields[i][1]});$('result').style.display='block';}
 async function saveProfile(reference,profile){const result=await paymentRequest({action:"2nd-identity-save",reference,profile});if(!result.saved)throw Error("The profile was not saved.");return result.profile}
 async function loadHistory(){const list=$('history-list');if(!accessToken()){list.innerHTML='<div class="history-empty">Sign in to view your saved identities.</div>';return}list.innerHTML='<div class="history-empty">Loading your saved identities…</div>';try{const data=await paymentRequest({action:"2nd-identity-history"});list.innerHTML='';if(!data.profiles?.length){list.innerHTML='<div class="history-empty">No generated identities saved yet. Your paid profiles will appear here.</div>';return}data.profiles.forEach(record=>{const profile=record.profile,card=document.createElement('article');card.className='history-card';const title=document.createElement('h3');title.textContent=profile.name||'Fictional profile';const meta=document.createElement('p');meta.textContent=(profile.meta||'Fictional identity')+' · '+new Date(record.created_at).toLocaleDateString();const actions=document.createElement('div');actions.className='history-actions';const view=document.createElement('button');view.className='primary';view.textContent='View profile';view.addEventListener('click',()=>{showProfile(profile);activeProfile=profile;$('history-save').style.display='none';$('result').scrollIntoView({behavior:'smooth',block:'start'})});const pdf=document.createElement('button');pdf.textContent='Download PDF';pdf.addEventListener('click',()=>downloadProfilePdf(profile));const remove=document.createElement('button');remove.textContent='Delete';remove.addEventListener('click',async()=>{if(!confirm('Delete this saved fictional profile from your history?'))return;remove.disabled=true;try{await paymentRequest({action:'2nd-identity-delete',id:record.id});card.remove();if(!list.children.length)list.innerHTML='<div class="history-empty">No generated identities saved yet.</div>'}catch(e){remove.disabled=false;alert(e.message)}});actions.append(view,pdf,remove);const avatar=document.createElement('div');avatar.className='history-avatar';avatar.textContent=(profile.name||'P').trim().charAt(0).toUpperCase();const info=document.createElement('div');info.className='history-info';info.append(title,meta);card.append(avatar,info,actions);list.append(card)})}catch(e){list.innerHTML='';const error=document.createElement('div');error.className='history-empty';error.textContent=e.message;list.append(error)}}
-function downloadProfilePdf(profile){const JsPDF=window.jspdf?.jsPDF;if(!JsPDF){alert('PDF export is unavailable. Please try again later.');return}const doc=new JsPDF({unit:"mm",format:"a4"});let y=20;doc.setFont("helvetica","bold");doc.setFontSize(19);doc.text("2ND Identity — Sample Profile",15,y);y+=9;doc.setFontSize(9);doc.setTextColor(35,110,220);doc.text("SAMPLE GENERATED PROFILE · NOT A REAL PERSON",15,y);y+=10;doc.setTextColor(25,30,45);doc.setFontSize(15);doc.text(String(profile.name||"").slice(0,80),15,y);y+=7;doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text(String(profile.meta||""),15,y);y+=10;(profile.fields||[]).forEach(([label,value])=>{const wrapped=doc.splitTextToSize(String(value),130);if(y+Math.max(6,wrapped.length*5)>275){doc.addPage();y=20}doc.setFont("helvetica","bold");doc.text(String(label)+":",15,y);doc.setFont("helvetica","normal");doc.text(wrapped,55,y);y+=Math.max(6,wrapped.length*5)});if(y>260){doc.addPage();y=20}else y+=7;doc.setTextColor(150,95,20);doc.setFont("helvetica","bold");doc.text("SAMPLE PROFILE — NOT VALID FOR IDENTIFICATION OR VERIFICATION",15,y);doc.setTextColor(90,90,90);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text("Illustrative product preview. Details are synthetic and must not be represented as real credentials.",15,y+7);const safeName=String(profile.name||"Profile").replace(/[^a-z0-9-]/gi,"-").slice(0,40);doc.save("2ND-Identity-"+safeName+".pdf")}
+function drawPdfBadge(doc,x,y){doc.setFillColor(37,133,255);doc.circle(x+2.2,y-1.2,2.2,"F");doc.setDrawColor(255,255,255);doc.setLineWidth(.55);doc.line(x+1.1,y-1.2,x+2,y-.3);doc.line(x+2,y-.3,x+3.5,y-2)}
+function downloadProfilePdf(profile){
+ const JsPDF=window.jspdf?.jsPDF;if(!JsPDF){alert("PDF export is unavailable. Please try again later.");return}
+ const doc=new JsPDF({unit:"mm",format:"a4"}),pageW=210,margin=18;let y=20;
+ doc.setFillColor(16,28,51);doc.rect(0,0,pageW,43,"F");
+ doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(10);doc.text("MYWORLD  /  2ND IDENTITY",margin,15);
+ doc.setFontSize(20);doc.text("Profile overview",margin,29);
+ doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(205,218,238);doc.text("PROFILE PREVIEW",pageW-margin,15,{align:"right"});
+ y=55;
+ const photo=profilePhotoData;
+ if(photo){try{doc.addImage(photo,"JPEG",margin,y,29,33,undefined,"FAST")}catch(e){}}
+ const nameX=photo?55:margin;
+ doc.setTextColor(25,37,57);doc.setFont("helvetica","bold");doc.setFontSize(17);
+ const name=String(profile.name||"Profile").slice(0,75);doc.text(name,nameX,y+9);drawPdfBadge(doc,nameX+Math.min(doc.getTextWidth(name),105)+4,y+8);
+ doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(93,108,130);
+ const meta=doc.splitTextToSize(String(profile.meta||""),pageW-nameX-margin);doc.text(meta,nameX,y+17);
+ y=photo?101:83;
+ doc.setDrawColor(225,231,239);doc.line(margin,y,pageW-margin,y);y+=10;
+ const fields=(profile.fields||[]);
+ fields.forEach(([label,value],i)=>{
+  const val=doc.splitTextToSize(String(value??""),pageW-margin*2-48);
+  const rowH=Math.max(12,val.length*4.6+5);
+  if(y+rowH>278){doc.addPage();y=20;doc.setTextColor(25,37,57);doc.setFont("helvetica","bold");doc.setFontSize(10);doc.text("PROFILE DETAILS · CONTINUED",margin,y);y+=10}
+  if(i%2===0){doc.setFillColor(247,249,252);doc.roundedRect(margin,y-5,pageW-margin*2,rowH,2,2,"F")}
+  doc.setFont("helvetica","bold");doc.setFontSize(8);doc.setTextColor(91,105,126);doc.text(String(label).toUpperCase().slice(0,42),margin+4,y);
+  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(28,40,59);doc.text(val,margin+52,y);
+  y+=rowH;
+ });
+ doc.setDrawColor(225,231,239);doc.line(margin,284,pageW-margin,284);
+ doc.setFont("helvetica","normal");doc.setFontSize(7);doc.setTextColor(115,125,140);
+ doc.text("Preview document · Identity and credential checks require an authorised verification provider.",margin,290);
+ const safeName=String(profile.name||"Profile").replace(/[^a-z0-9-]/gi,"-").slice(0,40);
+ doc.save("2ND-Identity-"+safeName+".pdf");
+}
+async function downloadProfileImage(){
+ if(!activeProfile)return;
+ if(!window.html2canvas){alert("Image export is unavailable. Please try again later.");return}
+ const target=$("result"),buttons=target.querySelector(".actions");
+ try{
+  const canvas=await html2canvas(target,{backgroundColor:getComputedStyle(target).backgroundColor,scale:2,useCORS:true,ignoreElements:el=>el.hasAttribute("data-export-ignore")||el.classList.contains("actions")});
+  const link=document.createElement("a");link.download="2ND-Identity-profile.png";link.href=canvas.toDataURL("image/png");link.click();
+ }catch(e){alert("Could not create the profile image. Please try again.");}
+}
 async function generateProfile(reference=localStorage.getItem("myworld-pending-2nd-identity-reference")){
 const country=$('country').value,gender=$('gender').value;if(!country||!gender){$('status').textContent="Please select a country and gender first.";return}
 const p=pools[country]||generic,female=gender==="Female",neutral=gender==="Non-binary";
@@ -240,7 +295,7 @@ $('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('generate').addEventListener('click',startPayment);$('again').addEventListener('click',startPayment);
 $('copy').addEventListener('click',async()=>{const lines=[ $('name').textContent,$('meta').textContent,...[...$('details').querySelectorAll('.datum')].map(d=>d.querySelector('small').textContent+': '+d.querySelector('strong').textContent)];try{await navigator.clipboard.writeText(lines.join('\n'));$('status').textContent='Sample profile copied.'}catch(e){$('status').textContent='Copy is unavailable in this browser. Please select the profile text manually.'}});
-$('pdf').addEventListener('click',()=>{if(activeProfile)downloadProfilePdf(activeProfile)});
+$('pdf').addEventListener('click',()=>{if(activeProfile)downloadProfilePdf(activeProfile)});$('image-download').addEventListener('click',downloadProfileImage);$('profile-photo').addEventListener('change',event=>{const file=event.target.files&&event.target.files[0];if(!file)return;if(!/^image\\/(jpeg|png|webp)$/.test(file.type)){event.target.value='';$('status').textContent='Please choose a JPG, PNG or WEBP image.';return}if(file.size>5*1024*1024){event.target.value='';$('status').textContent='Please choose an image smaller than 5 MB.';return}const reader=new FileReader();reader.onload=()=>{profilePhotoData=String(reader.result||'');$('profile-photo-preview').src=profilePhotoData;$('profile-photo-wrap').style.display='block'};reader.readAsDataURL(file)});
 $('history-save').addEventListener('click',async()=>{const reference=localStorage.getItem('myworld-pending-2nd-identity-reference');if(!reference||!activeProfile){$('status').textContent='The original payment reference is unavailable. Please contact support.';return}try{await saveProfile(reference,activeProfile);localStorage.removeItem('myworld-pending-payment-kind');localStorage.removeItem('myworld-pending-2nd-identity-reference');$('history-save').style.display='none';$('status').textContent='Profile saved to My Generated Identities.';await loadHistory()}catch(e){$('status').textContent=e.message}});$('history-refresh').addEventListener('click',loadHistory);loadHistory();checkPaymentReturn();
 })();
 </script></body></html>
