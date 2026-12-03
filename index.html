@@ -1748,7 +1748,7 @@ $('lbEtsySearchForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!lbIsAdmin())return;
  const button=$('lbEtsySearchButton'),status=$('lbEtsyStatus'),host=$('lbEtsyResults');
  button.disabled=true;status.textContent='Searching Etsy for active listings…';host.innerHTML='';
- try{const result=await lbEtsyRequest({action:'search',keywords:$('lbEtsyKeywords').value.trim()});lbRenderEtsyResults(result.results||[]);status.textContent=(result.count||0)+' active Etsy listing(s) found. Set a Naira selling price on any item you want to import.'}
+ try{const result=await lbEtsyRequest({action:'search',keywords:$('lbEtsyKeywords').value.trim()});lbRenderEtsyResults(result.results||[]);status.textContent=(result.count||0)+' active Etsy listing(s) found. Choose a category and import; LoveBox calculates the naira price with your 25% markup automatically.'}
  catch(err){status.textContent=err.message}
  finally{button.disabled=false}
 });
