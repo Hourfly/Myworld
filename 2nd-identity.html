@@ -70,7 +70,6 @@ html[data-theme="light"] .back{background:#fff!important;color:#172033!important
 <div class="result-head"><span class="eyebrow">YOUR GENERATED PERSONA</span><span class="fictional">SAMPLE PROFILE</span></div>
 <div class="profile-name" id="name"></div><div class="profile-meta" id="meta"></div>
 <div class="data-grid" id="details"></div>
-<div class="result-note">Fictional profile · For creative use only.</div>
 <div class="actions"><button class="secondary" id="copy">Copy profile</button><button class="secondary pdf-btn" id="pdf">↓ Download PDF</button></div><button class="secondary" id="history-save" style="display:none;width:100%">Save to My Generated Identities</button><button class="secondary primary" style="width:100%;margin-top:10px" id="again">＋ Generate another · ₦2,800</button>
 </section>
 <section class="panel history-panel" id="history-panel"><div class="history-head"><div><h2>My Generated Identities</h2><p class="sub">Your paid fictional profiles are saved privately to your MyWorld account.</p></div><button id="history-refresh">↻ Refresh</button></div><div id="history-list"><div class="history-empty">Sign in to view your saved identities.</div></div></section>
@@ -240,7 +239,7 @@ if(reference){try{await saveProfile(reference,activeProfile);localStorage.remove
 $('result').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('generate').addEventListener('click',startPayment);$('again').addEventListener('click',startPayment);
-$('copy').addEventListener('click',async()=>{const lines=[ $('name').textContent,$('meta').textContent,...[...$('details').querySelectorAll('.datum')].map(d=>d.querySelector('small').textContent+': '+d.querySelector('strong').textContent),'Fictional profile · Creative use only'];try{await navigator.clipboard.writeText(lines.join('\n'));$('status').textContent='Sample profile copied.'}catch(e){$('status').textContent='Copy is unavailable in this browser. Please select the profile text manually.'}});
+$('copy').addEventListener('click',async()=>{const lines=[ $('name').textContent,$('meta').textContent,...[...$('details').querySelectorAll('.datum')].map(d=>d.querySelector('small').textContent+': '+d.querySelector('strong').textContent)];try{await navigator.clipboard.writeText(lines.join('\n'));$('status').textContent='Sample profile copied.'}catch(e){$('status').textContent='Copy is unavailable in this browser. Please select the profile text manually.'}});
 $('pdf').addEventListener('click',()=>{if(activeProfile)downloadProfilePdf(activeProfile)});
 $('history-save').addEventListener('click',async()=>{const reference=localStorage.getItem('myworld-pending-2nd-identity-reference');if(!reference||!activeProfile){$('status').textContent='The original payment reference is unavailable. Please contact support.';return}try{await saveProfile(reference,activeProfile);localStorage.removeItem('myworld-pending-payment-kind');localStorage.removeItem('myworld-pending-2nd-identity-reference');$('history-save').style.display='none';$('status').textContent='Profile saved to My Generated Identities.';await loadHistory()}catch(e){$('status').textContent=e.message}});$('history-refresh').addEventListener('click',loadHistory);loadHistory();checkPaymentReturn();
 })();
