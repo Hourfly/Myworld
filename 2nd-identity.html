@@ -56,7 +56,7 @@ html[data-theme="light"] .back{background:#fff!important;color:#172033!important
 <div class="field"><label for="gender">Gender <span class="required">*</span></label><select id="gender"><option value="">Select gender</option><option>Female</option><option>Male</option><option>Non-binary</option></select></div>
 <div class="field"><label for="occupation">Occupation <span class="optional">Optional</span></label><input id="occupation" placeholder="e.g. Architect"></div>
 <div class="field"><label for="company">Company <span class="optional">Optional</span></label><input id="company" placeholder="e.g. enter a company name"></div>
-<div class="field full"><label for="email">Fictional email <span class="optional">Optional</span></label><input id="email" type="text" placeholder="e.g. alex@example.invalid"></div>
+<div class="field full"><label for="email">Email address <span class="optional">Optional</span></label><input id="email" type="text" placeholder="e.g. Enter any email address"></div>
 </div><details class="advanced"><summary>Customise more details <span class="optional">Optional preferences</span></summary><div class="grid"><div class="field full option-group-label">NAME & AGE</div>
 <div class="field"><label for="firstName">Preferred first name <span class="optional">Optional</span></label><input id="firstName" placeholder="Optional"></div><div class="field"><label for="lastName">Preferred surname <span class="optional">Optional</span></label><input id="lastName" placeholder="Optional"></div>
 <div class="field"><label for="minAge">Minimum age <span class="optional">Optional</span></label><input id="minAge" type="number" min="18" max="90" placeholder="24"></div><div class="field"><label for="maxAge">Maximum age <span class="optional">Optional</span></label><input id="maxAge" type="number" min="18" max="90" placeholder="54"></div>
@@ -99,7 +99,6 @@ async function startPayment(){
  const minAge=Number($("minAge").value||24),maxAge=Number($("maxAge").value||54),height=Number($("height").value||0),email=$("email").value.trim();
  if(!Number.isInteger(minAge)||!Number.isInteger(maxAge)||minAge<18||maxAge>90||minAge>maxAge){$("status").textContent="Enter a valid age range between 18 and 90.";return}
  if(height&&(height<130||height>220)){$("status").textContent="Height must be between 130 and 220 cm.";return}
- if(email&&!/^[^\s@]+@[^\s@]+\.invalid$/i.test(email)){$("status").textContent="Use a fictional email ending in .invalid, such as name@example.invalid.";return}
  b.disabled=true;
  try{
   if(method==="wallet"){
@@ -228,7 +227,7 @@ const p=pools[country]||generic,female=gender==="Female",neutral=gender==="Non-b
 const first=$("firstName").value.trim()||pick(neutral?[...p.firstF,...p.firstM]:female?p.firstF:p.firstM),last=$("lastName").value.trim()||pick(p.last),full=first+" "+last;
 const minAge=Number($("minAge").value||24),maxAge=Number($("maxAge").value||54);if(!Number.isInteger(minAge)||!Number.isInteger(maxAge)||minAge<18||maxAge>90||minAge>maxAge){$("status").textContent="Enter a valid age range between 18 and 90.";return}const age=num(minAge,maxAge),birthYear=new Date().getFullYear()-age,month=num(1,12),day=num(1,27),dob=new Date(birthYear,month-1,day);
 const occupation=$('occupation').value.trim()||pick(occupations),company=$('company').value.trim()||pick(companies);
-const enteredEmail=$('email').value.trim();if(enteredEmail&&!/^[^\s@]+@[^\s@]+\.invalid$/i.test(enteredEmail)){$('status').textContent="Use a fictional email ending in .invalid, such as name@example.invalid.";return}const email=enteredEmail||((first+"."+last).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9.]/g,'' )+"@example.invalid");
+const enteredEmail=$('email').value.trim();const email=enteredEmail||((first+"."+last).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9.]/g,'' )+"@example.invalid");
 const city=$("cityManual").value.trim()||$("cityChoice").value||pick(p.cities),bank=$("bank").value.trim()||pick(bankAdjs)+" "+pick(bankNouns);
 const height=Number($("height").value)||(neutral?num(158,188):female?num(155,178):num(165,195));if(height<130||height>220){$("status").textContent="Height must be between 130 and 220 cm.";return}
 const pronoun=neutral?"they":female?"she":"he";
