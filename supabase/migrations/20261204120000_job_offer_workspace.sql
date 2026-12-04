@@ -54,3 +54,18 @@ begin
 end $$;
 revoke all on function public.job_offer_wallet_purchase(uuid,uuid,text) from public,anon,authenticated;
 grant execute on function public.job_offer_wallet_purchase(uuid,uuid,text) to service_role;
+
+ 
+create table if not exists public.job_offer_employer_access(
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ employer_name text not null,
+ city text not null,
+ company_name text not null,
+ status text not null default 'pending' check(status in ('pending','approved','rejected')),
+ requested_at timestamptz not null default now(),
+ reviewed_at timestamptz,
+ reviewed_by uuid references auth.users(id)
+);
+alter table public.job_offer_employer_access enable row level security;
+revoke all on public.job_offer_employer_access from anon,authenticated;
+grant select,insert,update,delete on public.job_offer_employer_access to service_role;
