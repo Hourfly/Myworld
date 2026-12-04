@@ -57,6 +57,46 @@ html[data-theme="light"] .back{background:#fff!important;color:#172033!important
 .profile-name .verify-mark{margin-left:7px}
 #image-download{grid-column:1/-1}
 @media print{.photo-upload-block,.actions{display:none!important}}
+
+/* Worker card studio */
+.idcard-fab{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);width:min(92%,430px);height:48px;border:1px solid #8fc7ee;border-radius:15px;background:linear-gradient(100deg,#d9efff,#a9d8f6);color:#123b5c;font:850 12px Inter, sans-serif;letter-spacing:.35px;box-shadow:0 9px 28px #07172b45;display:none}
+.idcard-overlay{position:fixed;inset:0;z-index:120;display:none;overflow:auto;padding:18px 14px calc(35px + env(safe-area-inset-bottom));background:rgba(4,10,24,.88);backdrop-filter:blur(12px)}
+.idcard-overlay.open{display:block}.idcard-dialog{width:min(100%,760px);margin:12px auto;padding:18px;border:1px solid #344966;border-radius:22px;background:#101a2d;color:#f4f8ff;box-shadow:0 25px 80px #0008}
+.idcard-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.idcard-head h2{margin:0;font-size:18px}.idcard-close{width:38px;height:38px;border:1px solid #40516b;border-radius:11px;background:#192840;color:white;font-size:22px}
+.idcard-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0}.idcard-tools label{font-size:11px;color:#c6d5e7;font-weight:700}.idcard-tools select{height:40px;padding:0 10px;border:1px solid #40516b;border-radius:10px;background:#192840;color:#fff}
+.idcard-stage{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.idcard-side-wrap{min-width:0}.idcard-side-label{margin:0 0 7px;color:#a9bdd3;font-size:10px;font-weight:850;letter-spacing:1px}
+.worker-card{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.585/1;border-radius:17px;padding:5.5%;color:#143b5a;background:linear-gradient(135deg,#e9f7ff 0%,#c9e8fa 48%,#a9d5f0 100%);box-shadow:0 13px 30px #0005;border:1px solid #f7fcff}
+.worker-card:before{content:"✈";position:absolute;z-index:-1;right:2%;top:-17%;font-size:clamp(100px,18vw,190px);line-height:1;color:#fff;opacity:.22;transform:rotate(-18deg)}
+.worker-card:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,transparent 30%,#fff7 50%,transparent 68%);opacity:.55}
+.worker-card.vertical{aspect-ratio:.625/1;padding:7%}
+.worker-card-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:clamp(7px,1vw,10px);font-weight:900;letter-spacing:1px}
+.worker-card-mark{width:22px;height:22px;display:grid;place-items:center;border:1px solid #4b87ad66;border-radius:50%;font-size:12px}
+.worker-card-person{display:flex;align-items:center;gap:9px;margin-top:7%;min-width:0}
+.worker-card-photo{width:26%;aspect-ratio:1/1.12;object-fit:cover;border-radius:9px;border:2px solid #ffffffd9;background:#d8e9f5;flex:none}
+.worker-card-name{font-size:clamp(11px,2vw,18px);font-weight:900;line-height:1.1;overflow-wrap:anywhere}
+.worker-card-company{font-size:clamp(7px,1.2vw,10px);font-weight:750;margin-top:5px;color:#245c80;overflow-wrap:anywhere}
+.worker-card-details{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:6%;font-size:clamp(7px,1.1vw,9px)}
+.worker-card-details span{display:block;color:#47718d;font-size:.78em;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px}
+.worker-card-details b{display:block;overflow-wrap:anywhere}
+.worker-card-footer{position:absolute;left:5.5%;right:5.5%;bottom:4%;display:flex;justify-content:space-between;align-items:center;font-size:clamp(6px,.9vw,8px);font-weight:900;letter-spacing:1px;color:#386987}
+.worker-card-back{display:flex;flex-direction:column;justify-content:space-between}
+.worker-card-back .back-message{font-size:clamp(8px,1.25vw,11px);line-height:1.55;font-weight:650;margin-top:7%}
+.worker-card-back .qr-panel{display:flex;align-items:center;gap:10px;margin-top:7%;padding:7px;border:1px solid #6e9fbd66;border-radius:10px;background:#ffffffa8}
+.worker-card-back .qr-panel img{width:24%;max-width:82px;aspect-ratio:1;object-fit:contain;background:#fff;padding:3px;border-radius:5px}
+.worker-card-back .qr-panel strong{display:block;font-size:clamp(7px,1.1vw,9px)}
+.worker-card-back .qr-panel small{display:block;margin-top:4px;font-size:clamp(6px,.9vw,8px);line-height:1.4}
+.worker-card.vertical .worker-card-person{flex-direction:column;align-items:flex-start;margin-top:12%}
+.worker-card.vertical .worker-card-photo{width:44%;max-width:115px}
+.worker-card.vertical .worker-card-details{grid-template-columns:1fr;margin-top:10%;gap:8px}
+.worker-card.vertical .worker-card-footer{left:7%;right:7%;font-size:7px}
+.worker-card.vertical.worker-card-back .back-message{font-size:10px;margin-top:12%}
+.worker-card.vertical.worker-card-back .qr-panel{margin-top:12%;padding:10px}
+.worker-card.vertical.worker-card-back .qr-panel img{width:35%}
+.idcard-downloads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.idcard-downloads button{height:43px;border:1px solid #527ba0;border-radius:11px;background:#193d5b;color:#fff;font-size:11px;font-weight:800}
+.idcard-note{margin:12px 2px 0;color:#b5c7da;font-size:10px;line-height:1.5}
+@media(max-width:570px){.idcard-stage{grid-template-columns:1fr}.idcard-dialog{padding:14px}.worker-card{width:100%}.idcard-overlay{padding-left:9px;padding-right:9px}}
+@media print{.idcard-fab,.idcard-overlay{display:none!important}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><a class="brand" href="index.html#home" aria-label="MyWorld home"><img class="brand-logo-dark" src="/assets/myworld-logo-dark.svg" alt="MyWorld"><img class="brand-logo-light" src="/assets/myworld-logo.svg" alt=""></a></header><div class="back-row"><a class="back" href="index.html#home">← Back to MyWorld</a></div>
@@ -85,6 +125,30 @@ html[data-theme="light"] .back{background:#fff!important;color:#172033!important
 <div class="data-grid" id="details"></div>
 <div class="actions"><button class="secondary" id="copy">Copy profile</button><button class="secondary pdf-btn" id="pdf">↓ Download PDF</button><button class="secondary" id="image-download" data-export-ignore>↓ Download image</button></div><button class="secondary" id="history-save" style="display:none;width:100%">Save to My Generated Identities</button><button class="secondary primary" style="width:100%;margin-top:10px" id="again">＋ Generate another · ₦2,800</button>
 </section>
+
+<button class="idcard-fab" id="openWorkerCard" type="button">🪪 GENERATE WORKER ID CARD</button>
+<section class="idcard-overlay" id="workerCardOverlay" aria-modal="true" role="dialog" aria-labelledby="workerCardTitle">
+ <div class="idcard-dialog">
+  <div class="idcard-head"><div><h2 id="workerCardTitle">Worker ID Card Studio</h2><p style="margin:5px 0 0;color:#b5c7da;font-size:11px">Front and back · choose a card orientation</p></div><button class="idcard-close" id="closeWorkerCard" type="button" aria-label="Close">×</button></div>
+  <div class="idcard-tools"><label for="workerCardOrientation">Card layout</label><select id="workerCardOrientation"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></div>
+  <div class="idcard-stage">
+   <div class="idcard-side-wrap"><p class="idcard-side-label">FRONT SIDE</p><article class="worker-card" id="workerCardFront">
+    <div class="worker-card-top"><span>EXPRESS WORKERS UNION CARD</span><span class="worker-card-mark">✦</span></div>
+    <div class="worker-card-person"><img class="worker-card-photo" id="workerCardPhoto" alt="Profile photo"><div><div class="worker-card-name" id="workerCardName">Worker name</div><div class="worker-card-company" id="workerCardCompany">Company name</div></div></div>
+    <div class="worker-card-details"><div><span>Position</span><b id="workerCardRole">Staff member</b></div><div><span>Location</span><b id="workerCardLocation">—</b></div><div><span>Worker reference</span><b id="workerCardRef">DEMO-0000</b></div><div><span>Department</span><b id="workerCardDepartment">Operations</b></div></div>
+    <div class="worker-card-footer"><span>STAFF PROFILE</span><span>DEMO CARD</span></div>
+   </article></div>
+   <div class="idcard-side-wrap"><p class="idcard-side-label">BACK SIDE</p><article class="worker-card worker-card-back" id="workerCardBack">
+    <div><div class="worker-card-top"><span>EXPRESS WORKERS UNION CARD</span><span class="worker-card-mark">✈</span></div>
+    <p class="back-message" id="workerCardBio">Your dedication, reliability and positive attitude make a meaningful difference. Thank you for the care and professionalism you bring to your work every day.</p>
+    <div class="qr-panel"><img id="workerCardQr" alt="QR code for demo staff profile"><div><strong>STAFF PROFILE QR</strong><small>Demo profile reference. Connect the company's authorised staff directory to enable live lookup.</small></div></div></div>
+    <div class="worker-card-footer"><span>THANK YOU FOR YOUR SERVICE</span><span>DEMO CARD</span></div>
+   </article></div>
+  </div>
+  <div class="idcard-downloads"><button id="downloadWorkerFront" type="button">↓ Download front PNG</button><button id="downloadWorkerBack" type="button">↓ Download back PNG</button></div>
+  <p class="idcard-note">Demo card artwork for review. The QR contains a demo profile reference and is not an access credential or proof of employment. The company's authorised system can replace it with a live staff lookup after integration.</p>
+ </div>
+</section>
 <section class="panel history-panel" id="history-panel"><div class="history-head"><div><h2>My Generated Identities</h2><p class="sub">Your paid fictional profiles are saved privately to your MyWorld account.</p></div><button id="history-refresh">↻ Refresh</button></div><div id="history-list"><div class="history-empty">Sign in to view your saved identities.</div></div></section>
 </main>
 <nav class="bottom-nav" aria-label="MyWorld navigation">
@@ -94,7 +158,7 @@ html[data-theme="light"] .back{background:#fff!important;color:#172033!important
 <a class="tab" href="index.html#marketplace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18l-1.5-5h-15L3 9Z"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg><span>LoveBox</span></a>
 <a class="tab" href="index.html#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 1-14 0 7 7 0 0 1 14 0"/></svg><span>Settings</span></a>
 </nav>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script><script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
 (()=> {
 const $=id=>document.getElementById(id);
@@ -229,7 +293,30 @@ const languages=["English","French","Spanish","Arabic","Portuguese","German","Sw
 const bankAdjs=["Northstar","Cedarstone","Bluehaven","Meridian","Silverfern","Oakbridge","Harbourlight","Westvale"];
 const bankNouns=["Trust Bank","Union Bank","Continental Bank","Heritage Bank","Meridian Finance House","National Savings Cooperative"];
 const hobbies=["hiking and landscape photography","reading contemporary fiction","cooking and trying new recipes","cycling and live music","gardening and weekend travel","film, design and coffee culture","swimming and volunteering"];
-async function showProfile(profile){activeProfile=profile;$('name').textContent=profile.name;$('name').insertAdjacentHTML('beforeend',badgeMarkup);$('meta').textContent=profile.meta;$('details').innerHTML=profile.fields.map(([k])=>'<div class="datum '+(k==="Short biography"?'wide':'')+'"><small></small><strong></strong></div>').join('');[...$('details').querySelectorAll('.datum')].forEach((el,i)=>{el.querySelector('small').textContent=profile.fields[i][0];const strong=el.querySelector('strong');if(profile.fields[i][0]==='Fictional employer'){const wrap=document.createElement('span');wrap.className='profile-company';const label=document.createElement('span');label.textContent=profile.fields[i][1];wrap.append(label);wrap.insertAdjacentHTML('beforeend',badgeMarkup);strong.append(wrap)}else strong.textContent=profile.fields[i][1]});$('result').style.display='block';}
+
+function workerCardField(profile,label){const row=(profile?.fields||[]).find(x=>String(x[0]).toLowerCase()===label.toLowerCase());return row?String(row[1]||""):""}
+function updateWorkerCard(){
+ if(!activeProfile)return;
+ const p=activeProfile,company=workerCardField(p,"Company")||workerCardField(p,"Fictional employer")||"Company not specified";
+ const role=workerCardField(p,"Occupation")||"Staff member";
+ const location=[workerCardField(p,"City / area"),workerCardField(p,"Country / nationality")].filter(Boolean).join(", ")||"Not specified";
+ const ref="DEMO-"+String((p.name||"WORKER").replace(/[^a-z0-9]/gi,"").toUpperCase()).slice(0,5)+"-"+String((p.name||"").length).padStart(2,"0");
+ $("workerCardName").textContent=p.name||"Worker name";$("workerCardCompany").textContent=company;$("workerCardRole").textContent=role;$("workerCardLocation").textContent=location;$("workerCardRef").textContent=ref;$("workerCardDepartment").textContent=workerCardField(p,"Department")||"Operations";
+ if(profilePhotoData){$("workerCardPhoto").src=profilePhotoData;$("workerCardPhoto").style.display="block"}else{$("workerCardPhoto").removeAttribute("src");$("workerCardPhoto").style.display="none"}
+ const payload=JSON.stringify({type:"MYWORLD_WORKER_CARD_DEMO",reference:ref,name:p.name||"",company,role,location});
+ $("workerCardQr").dataset.payload=payload;
+ if(window.QRCode){const holder=document.createElement("div");new QRCode(holder,{text:payload,width:180,height:180,colorDark:"#143b5a",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});const img=holder.querySelector("img")||holder.querySelector("canvas");if(img){$("workerCardQr").src=img.tagName==="CANVAS"?img.toDataURL("image/png"):img.src}}
+}
+function openWorkerCardStudio(){if(!activeProfile){$("status").textContent="Generate or open a profile first, then create its worker card.";return}updateWorkerCard();$("workerCardOverlay").classList.add("open");document.body.style.overflow="hidden"}
+function closeWorkerCardStudio(){$("workerCardOverlay").classList.remove("open");document.body.style.overflow=""}
+async function saveWorkerCardSide(id,side){if(!window.html2canvas){$("status").textContent="Card image export is unavailable. Please try again.";return}const node=$(id),button=$(side);button.disabled=true;button.textContent="Preparing PNG…";try{const canvas=await html2canvas(node,{scale:3,backgroundColor:null,useCORS:true});const link=document.createElement("a");link.download="Express-Workers-Union-"+side.replace("downloadWorker","").toLowerCase()+"-"+$("workerCardRef").textContent+".png";link.href=canvas.toDataURL("image/png");link.click()}catch(e){$("status").textContent="Could not export this card side. Please try again."}finally{button.disabled=false;button.textContent=side==="downloadWorkerFront"?"↓ Download front PNG":"↓ Download back PNG"}}
+$("openWorkerCard").addEventListener("click",openWorkerCardStudio);
+$("closeWorkerCard").addEventListener("click",closeWorkerCardStudio);
+$("workerCardOverlay").addEventListener("click",e=>{if(e.target===$("workerCardOverlay"))closeWorkerCardStudio()});
+$("workerCardOrientation").addEventListener("change",e=>{const vertical=e.target.value==="vertical";$("workerCardFront").classList.toggle("vertical",vertical);$("workerCardBack").classList.toggle("vertical",vertical)});
+$("downloadWorkerFront").addEventListener("click",()=>saveWorkerCardSide("workerCardFront","downloadWorkerFront"));
+$("downloadWorkerBack").addEventListener("click",()=>saveWorkerCardSide("workerCardBack","downloadWorkerBack"));
+async function showProfile(profile){activeProfile=profile;$('name').textContent=profile.name;$('name').insertAdjacentHTML('beforeend',badgeMarkup);$('meta').textContent=profile.meta;$('details').innerHTML=profile.fields.map(([k])=>'<div class="datum '+(k==="Short biography"?'wide':'')+'"><small></small><strong></strong></div>').join('');[...$('details').querySelectorAll('.datum')].forEach((el,i)=>{el.querySelector('small').textContent=profile.fields[i][0];const strong=el.querySelector('strong');if(profile.fields[i][0]==='Fictional employer'){const wrap=document.createElement('span');wrap.className='profile-company';const label=document.createElement('span');label.textContent=profile.fields[i][1];wrap.append(label);wrap.insertAdjacentHTML('beforeend',badgeMarkup);strong.append(wrap)}else strong.textContent=profile.fields[i][1]});$('result').style.display='block';$('openWorkerCard').style.display='block';}
 async function saveProfile(reference,profile){const result=await paymentRequest({action:"2nd-identity-save",reference,profile});if(!result.saved)throw Error("The profile was not saved.");return result.profile}
 async function loadHistory(){const list=$('history-list');if(!accessToken()){list.innerHTML='<div class="history-empty">Sign in to view your saved identities.</div>';return}list.innerHTML='<div class="history-empty">Loading your saved identities…</div>';try{const data=await paymentRequest({action:"2nd-identity-history"});list.innerHTML='';if(!data.profiles?.length){list.innerHTML='<div class="history-empty">No generated identities saved yet. Your paid profiles will appear here.</div>';return}data.profiles.forEach(record=>{const profile=record.profile,card=document.createElement('article');card.className='history-card';const title=document.createElement('h3');title.textContent=profile.name||'Fictional profile';const meta=document.createElement('p');meta.textContent=(profile.meta||'Fictional identity')+' · '+new Date(record.created_at).toLocaleDateString();const actions=document.createElement('div');actions.className='history-actions';const view=document.createElement('button');view.className='primary';view.textContent='View profile';view.addEventListener('click',()=>{showProfile(profile);activeProfile=profile;$('history-save').style.display='none';$('result').scrollIntoView({behavior:'smooth',block:'start'})});const pdf=document.createElement('button');pdf.textContent='Download PDF';pdf.addEventListener('click',()=>downloadProfilePdf(profile));const remove=document.createElement('button');remove.textContent='Delete';remove.addEventListener('click',async()=>{if(!confirm('Delete this saved fictional profile from your history?'))return;remove.disabled=true;try{await paymentRequest({action:'2nd-identity-delete',id:record.id});card.remove();if(!list.children.length)list.innerHTML='<div class="history-empty">No generated identities saved yet.</div>'}catch(e){remove.disabled=false;alert(e.message)}});actions.append(view,pdf,remove);const avatar=document.createElement('div');avatar.className='history-avatar';avatar.textContent=(profile.name||'P').trim().charAt(0).toUpperCase();const info=document.createElement('div');info.className='history-info';info.append(title,meta);card.append(avatar,info,actions);list.append(card)})}catch(e){list.innerHTML='';const error=document.createElement('div');error.className='history-empty';error.textContent=e.message;list.append(error)}}
 function drawPdfBadge(doc,x,y){doc.setFillColor(37,133,255);doc.circle(x+2.2,y-1.2,2.2,"F");doc.setDrawColor(255,255,255);doc.setLineWidth(.55);doc.line(x+1.1,y-1.2,x+2,y-.3);doc.line(x+2,y-.3,x+3.5,y-2)}
