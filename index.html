@@ -1116,6 +1116,8 @@ function openAdminRoom(id){
       <article class="lb-supplier"><div class="lb-supplier-top"><span class="lb-supplier-mark">阿</span><span class="lb-supplier-state">API access required</span></div><h3>Alibaba</h3><p>Requires an approved Alibaba.com Open Platform application and suitable API permissions.</p><a href="https://open.alibaba.com/" target="_blank" rel="noopener">Open Platform ↗</a></article>
       <article class="lb-supplier"><div class="lb-supplier-top"><span class="lb-supplier-mark">BB</span><span class="lb-supplier-state">API access required</span></div><h3>Best Buy</h3><p>Requires access to the Best Buy developer API and confirmation of permitted commercial use.</p><a href="https://developer.bestbuy.com/" target="_blank" rel="noopener">Developer portal ↗</a></article>
      </div>
+     <div class="lb-command-intro" style="margin-top:16px"><div><h3>Live integration readiness</h3><p>Secure server-side credential checks. Supplier keys are never displayed in this dashboard.</p></div><button type="button" id="lbSupplierRefresh" class="action secondary" style="width:auto;margin:0;padding:8px 12px">Refresh status</button></div>
+     <div id="lbSupplierReadiness" class="lb-supplier-grid" aria-live="polite"><div class="lb-command-note">Loading secure supplier integration status…</div></div>
     </section>
     <section class="panel">
      <div class="lb-command-intro"><div><h3>Pricing rules</h3><p>Keep gift margin separate from delivery charges.</p></div></div>
@@ -1123,7 +1125,7 @@ function openAdminRoom(id){
      <div class="lb-command-note"><strong>Pricing policy:</strong> Etsy supplier cost receives a 25% gift markup. Transport is quoted and charged separately after the recipient's destination and supplier availability are confirmed. No supplier connection is marked live until its credentials are securely configured and tested.</div>
     </section>
    </div>`;
-  if(lbAdminPanelNode){lbAdminPanelNode.hidden=false;target.appendChild(lbAdminPanelNode);lbLoadAdminOrders();}
+  if(lbAdminPanelNode){lbAdminPanelNode.hidden=false;target.appendChild(lbAdminPanelNode);lbLoadAdminOrders();lbLoadSupplierReadiness();}
   return;
  }
  if(id==='overview'){renderAdminDashboard();return;}
@@ -1772,6 +1774,33 @@ function lbInit(){if(!$('lbProducts'))return;lbAdminPanelNode=$('lbAdmin');if(lb
 $('lbProducts').addEventListener('click',e=>{const b=e.target.closest('[data-lb-add]');if(!b)return;const p=lbState.products.find(x=>x.id===b.dataset.lbAdd);if(!p)return;const x=lbState.cart[p.id]||{id:p.id,title:p.title,price_kobo:p.price_kobo,image_url:p.image_url,quantity:0};x.quantity=Math.min(20,x.quantity+1);lbState.cart[p.id]=x;lbRenderCart();b.textContent='Added ✓';setTimeout(()=>{if(b.isConnected)b.textContent='+ Add gift'},900)});
 $('lbCartItems').addEventListener('click',e=>{const q=e.target.closest('[data-lb-qty]'),r=e.target.closest('[data-lb-remove]');if(q){const x=lbState.cart[q.dataset.id];if(x){x.quantity+=Number(q.dataset.lbQty);if(x.quantity<=0)delete lbState.cart[q.dataset.id]}}if(r)delete lbState.cart[r.dataset.lbRemove];lbRenderCart()});
 $('lbCheckoutForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('lbPlaceOrder'),s=$('lbCheckoutStatus');if(!lbAccess()){s.textContent='Please sign in again before sending your gift request.';return}if(!Object.keys(lbState.cart).length){s.textContent='Your cart is empty.';return}const data=Object.fromEntries(new FormData(e.currentTarget).entries());b.disabled=true;b.textContent='Sending your gift request…';s.textContent='Checking gift availability and securely recording the request…';try{const result=await lbRequest('/rest/v1/rpc/lovebox_create_order',{method:'POST',body:JSON.stringify({p_items:Object.values(lbState.cart).map(x=>({product_id:x.id,quantity:x.quantity})),p_sender_name:data.sender_name,p_recipient_name:data.recipient_name,p_recipient_email:data.recipient_email,p_recipient_country:data.recipient_country,p_recipient_address:data.recipient_address,p_recipient_phone:data.recipient_phone,p_gift_note:data.gift_note})});s.textContent='Your gift request '+result.order_number+' has been received. We’ll confirm delivery and payment details next.';lbState.cart={};lbRenderCart();e.currentTarget.reset();await lbLoadOrders();await lbLoadAdminOrders()}catch(err){s.textContent=err.message}finally{b.disabled=false;b.textContent='Send gift request'}});
+async function lbSupplierRegistryRequest(body={action:'status'}){
+ const r=await fetch(API+'/functions/v1/lovebox-suppliers',{method:'POST',headers:lbHeaders(),body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(d.error||'Supplier integration status could not be loaded.');
+ return d;
+}
+async function lbLoadSupplierReadiness(){
+ const host=$('lbSupplierReadiness'),refresh=$('lbSupplierRefresh');
+ if(!host||!lbIsAdmin())return;
+ if(refresh)refresh.disabled=true;
+ host.innerHTML='<div class="lb-command-note">Checking supplier credential readiness securely…</div>';
+ try{
+  const data=await lbSupplierRegistryRequest(),rows=data.suppliers||[];
+  const names={etsy:'Etsy',amazon:'Amazon',walmart:'Walmart',aliexpress:'AliExpress',alibaba:'Alibaba',bestbuy:'Best Buy'};
+  host.innerHTML=rows.map(s=>{
+   const ready=s.adapter_ready&&s.credentials_configured;
+   const state=s.status==='credentials_present'?(s.adapter_ready?'Credentials detected':'Credentials detected · adapter pending'):s.supplier_key==='etsy'?'Existing Etsy workflow':'Awaiting API credentials';
+   const tone=ready?'#16845b':s.credentials_configured?'#9a6500':'var(--muted)';
+   const note=s.supplier_key==='etsy'
+    ?(s.credentials_configured?'Etsy secrets detected. Existing catalogue importer remains available.':'Existing Etsy workflow found; server-side secrets still need verification.')
+    :(s.credentials_configured?'Credentials are detected. Provider-specific adapter and permission test remain before activation.':'Add approved API credentials as Supabase secrets when available.');
+   return '<article class="lb-supplier"><div class="lb-supplier-top"><span class="lb-supplier-mark">'+(s.supplier_key==='alibaba'?'阿':names[s.supplier_key].slice(0,2))+'</span><span class="lb-supplier-state" style="color:'+tone+'">'+lbEsc(state)+'</span></div><h3>'+lbEsc(names[s.supplier_key]||s.display_name)+'</h3><p>'+lbEsc(note)+'</p><p style="font-weight:800;color:var(--text)">Gift markup: '+Number(s.markup_percent||25).toFixed(0)+'% · Transport separate</p><a href="'+lbEsc(s.documentation_url||'#')+'" target="_blank" rel="noopener">Developer portal ↗</a></article>';
+  }).join('')||'<div class="lb-command-note">No supplier channels are registered yet.</div>';
+ }catch(e){host.innerHTML='<div class="lb-command-note">Could not load secure status: '+lbEsc(e.message)+' <button type="button" id="lbSupplierRetry" class="action secondary" style="width:auto;margin:8px 0 0">Try again</button></div>';const retry=$('lbSupplierRetry');if(retry)retry.onclick=lbLoadSupplierReadiness}
+ finally{if(refresh)refresh.disabled=false}
+}
+$('lbSupplierRefresh')?.addEventListener('click',lbLoadSupplierReadiness);
 async function lbEtsyRequest(body){
  const r=await fetch(API+'/functions/v1/etsy-catalogue',{method:'POST',headers:lbHeaders(),body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));
