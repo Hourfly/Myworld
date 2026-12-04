@@ -971,6 +971,7 @@ const adminRooms=[
  ['withdrawals','Withdrawal Requests','🏦','Review withdrawal and payout requests'],
  ['affiliates','Affiliate Management','🤝','Manage affiliate earnings and approve Paystack payouts'],
  ['admin-applications','Admin Applications','📝','Review staff and moderator applications'],
+ ['job-offer','Job Offer Administration','💼','Review employer access requests and manage Job Offer settings'],
  ['users','User Management','👥','Find and manage MyWorld accounts'],
  ['tracking','Live Tracking','📍','Shipment operations workspace'],
  ['fly-abroad','Fly Abroad','✈️','Travel and relocation services'],
@@ -1074,6 +1075,28 @@ function openAdminRoom(id){
 #adminRoomContent .mw-admin-back{border-radius:10px;background:var(--card);border:1px solid var(--line);padding:9px 12px;font-size:10px;font-weight:850}
 @media(max-width:520px){#adminRoomContent .admin-grid{grid-template-columns:1fr}#adminRoomContent .admin-room-head{border-radius:15px}#adminRoomContent .panel{padding:12px}#adminRoomContent table{display:block;overflow-x:auto;white-space:nowrap}}
 </style>`;const roomIcon=id==='support-queue'?'<svg viewBox="0 0 48 48" width="30" height="30" fill="none" aria-hidden="true"><path d="M9 12.5A5.5 5.5 0 0 1 14.5 7h19A5.5 5.5 0 0 1 39 12.5v15a5.5 5.5 0 0 1-5.5 5.5H23l-9 7v-7.2A5.5 5.5 0 0 1 9 27.5v-15Z" stroke="url(#mwChatRoomGradient)" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 18h14M17 24h9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><defs><linearGradient id="mwChatRoomGradient" x1="9" y1="7" x2="39" y2="39"><stop stop-color="#8293FF"/><stop offset="1" stop-color="#20C6AE"/></linearGradient></defs></svg>':room[2];const head=roomDesign+'<div class="mw-admin-roombar"><button type="button" class="mw-admin-back" id="mwAdminBack">← Command centre</button><span>ADMIN WORKSPACE / '+walletEsc(room[1])+'</span></div><div class="admin-room-head"><small>MYWORLD ADMINISTRATION · PRIVATE OWNER ACCESS</small><h2><span style="display:inline-flex;vertical-align:middle;margin-right:8px">'+roomIcon+'</span>'+walletEsc(room[1])+'</h2><p>'+walletEsc(room[3])+'</p></div>';
+ if(id==='job-offer'){
+  target.innerHTML=head+`
+   <section class="panel">
+    <div class="section-heading"><div><h2>Employer access review</h2><p class="admin-hint">Private administrator controls. Employers cannot access this queue.</p></div><button class="action" type="button" id="jobOfferRefresh">↻ Refresh</button></div>
+    <div class="admin-grid" id="jobOfferStats"><div class="admin-module-note">Loading employer requests…</div></div>
+    <div id="jobOfferRequests" class="admin-grid" style="margin-top:12px"><div class="admin-module-note">Loading…</div></div>
+    <p class="admin-hint" id="jobOfferAdminStatus" aria-live="polite"></p>
+   </section>
+  `;
+  const JO_URL='https://wjffjcaloydlkcuxychf.supabase.co/functions/v1/job-offer';
+  const JO_KEY='sb_publishable_sFkmhaGDNPfyyMMs5tiagQ_RBCZAOUB';
+  const joSession=()=>{try{return JSON.parse(localStorage.getItem('sb-wjffjcaloydlkcuxychf-auth-token')||'null')}catch(e){return null}};
+  const joCall=async(action,data={})=>{const session=joSession();if(!session||!session.access_token)throw new Error('Please sign in again to use administrator controls.');const response=await fetch(JO_URL,{method:'POST',headers:{apikey:JO_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action,...data})});const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Request failed.');return payload};
+  const joStatus=target.querySelector('#jobOfferAdminStatus');
+  const joList=target.querySelector('#jobOfferRequests');
+  const joStats=target.querySelector('#jobOfferStats');
+  const loadJobOfferRequests=async()=>{joStatus.textContent='Refreshing secure employer requests…';joList.innerHTML='<div class="admin-module-note">Loading requests…</div>';try{const data=await joCall('admin-requests');const rows=data.requests||[];const pending=rows.filter(x=>x.status==='pending').length;joStats.innerHTML='<div class="admin-stat"><small>Total requests</small><b>'+rows.length+'</b></div><div class="admin-stat"><small>Awaiting review</small><b>'+pending+'</b></div><div class="admin-stat"><small>Reviewed</small><b>'+(rows.length-pending)+'</b></div>';joList.innerHTML=rows.length?rows.map(x=>'<article class="menu-page-card"><span class="planned">'+walletEsc(String(x.status||'pending').toUpperCase())+'</span><h3>'+walletEsc(x.employer_name||'Employer')+'</h3><p class="admin-hint">'+walletEsc(x.company_name||'Company not provided')+' · '+walletEsc(x.city||'City not provided')+'</p><p class="admin-hint">Submitted: '+walletEsc(x.requested_at?new Date(x.requested_at).toLocaleString():'—')+'</p>'+(x.status==='pending'?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="action" type="button" data-job-review="'+walletEsc(x.user_id)+'" data-decision="approved">Approve employer</button><button class="action" type="button" data-job-review="'+walletEsc(x.user_id)+'" data-decision="rejected">Decline request</button></div>':'')+'</article>').join(''):'<div class="admin-module-note">No employer access requests have been submitted yet.</div>';joStatus.textContent='Updated '+new Date().toLocaleTimeString();}catch(error){joStats.innerHTML='';joList.innerHTML='<div class="admin-module-note">'+walletEsc(error.message)+'</div>';joStatus.textContent='Unable to load requests.'}};
+  target.querySelector('#jobOfferRefresh').addEventListener('click',loadJobOfferRequests);
+  joList.addEventListener('click',async event=>{const button=event.target.closest('[data-job-review]');if(!button)return;const userId=button.dataset.jobReview,decision=button.dataset.decision;button.disabled=true;joStatus.textContent='Saving administrator decision…';try{await joCall('admin-approve',{user_id:userId,decision});await loadJobOfferRequests();joStatus.textContent='Employer request '+decision+'.';}catch(error){joStatus.textContent=error.message;button.disabled=false;}});
+  loadJobOfferRequests();
+  return;
+ }
  if(id==='lovebox'){
   target.innerHTML=head+`
    <style>
