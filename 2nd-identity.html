@@ -179,6 +179,38 @@ html[data-theme="light"] .back{background:#fff!important;color:#172033!important
 .idcard-note{color:#c5cdd5}
 @media(max-width:570px){.idcard-dialog{padding:14px}.idcard-stage{gap:17px}.worker-card{border-radius:8px}.worker-card-top{min-height:32px}}
 
+
+/* Photo-backed card artwork and export-safe typography */
+.worker-card{background:#f7f7f7!important;isolation:isolate;overflow:hidden;contain:paint}
+.worker-card-bg{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.25;filter:saturate(.72) contrast(.92);pointer-events:none}
+.worker-card:before{z-index:-1!important;inset:0!important;background:linear-gradient(105deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.91) 52%,rgba(255,255,255,.79) 100%),linear-gradient(135deg,rgba(128,20,40,.12),transparent 65%)!important;opacity:1!important}
+.worker-card:after{z-index:0!important;pointer-events:none}
+.worker-card>*:not(.worker-card-bg){position:relative;z-index:1}
+.worker-card-top{min-width:0;letter-spacing:.75px;line-height:1.25;white-space:nowrap}
+.worker-card-top>span:first-child{min-width:0;flex:1;white-space:normal;overflow-wrap:normal;word-break:normal;font-size:clamp(7px,.95vw,9px);letter-spacing:.65px}
+.worker-card-mark{flex:none}
+.worker-card-person{min-width:0}
+.worker-card-person>div{flex:1;min-width:0}
+.worker-card-name{max-width:100%;font-size:clamp(12px,1.8vw,19px);line-height:1.15;letter-spacing:-.2px;overflow-wrap:break-word;word-break:normal;hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.worker-card-company{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;font-size:clamp(7px,1vw,9px)}
+.worker-card-details{min-width:0}
+.worker-card-details>div{min-width:0}
+.worker-card-details b{max-width:100%;overflow-wrap:break-word;word-break:normal;hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.25}
+.worker-card-footer{z-index:2}
+.worker-card-back .back-message{overflow-wrap:break-word;word-break:normal;max-width:94%}
+.worker-card-back .qr-panel{min-width:0}
+.worker-card-back .qr-panel>div{min-width:0}
+.worker-card-back .qr-panel small{overflow-wrap:break-word;word-break:normal}
+.worker-card.vertical .worker-card-top>span:first-child{font-size:9px;white-space:normal}
+.worker-card.vertical .worker-card-name{font-size:18px}
+.worker-card.vertical .worker-card-company{font-size:10px}
+.worker-card.vertical .worker-card-details b{-webkit-line-clamp:3}
+@media(max-width:570px){
+ .worker-card-top>span:first-child{font-size:7px;letter-spacing:.35px}
+ .worker-card-name{font-size:clamp(13px,4vw,18px)}
+ .worker-card-details{gap:8px 10px}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><a class="brand" href="index.html#home" aria-label="MyWorld home"><img class="brand-logo-dark" src="/assets/myworld-logo-dark.svg" alt="MyWorld"><img class="brand-logo-light" src="/assets/myworld-logo.svg" alt=""></a></header><div class="back-row"><a class="back" href="index.html#home">← Back to MyWorld</a></div>
@@ -215,12 +247,14 @@ html[data-theme="light"] .back{background:#fff!important;color:#172033!important
   <div class="idcard-tools"><label for="workerCardOrientation">Card layout</label><select id="workerCardOrientation"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></div>
   <div class="idcard-stage">
    <div class="idcard-side-wrap"><p class="idcard-side-label">FRONT SIDE</p><article class="worker-card" id="workerCardFront">
+    <img class="worker-card-bg" crossorigin="anonymous" src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1400&q=85" alt="" aria-hidden="true">
     <div class="worker-card-top"><span>EXPRESS WORKERS UNION CARD</span><span class="worker-card-mark">EWU</span></div>
     <div class="worker-card-person"><img class="worker-card-photo" id="workerCardPhoto" alt="Profile photo"><div><div class="worker-card-name" id="workerCardName">Worker name</div><div class="worker-card-company" id="workerCardCompany">Company name</div></div></div>
     <div class="worker-card-details"><div><span>Position</span><b id="workerCardRole">Staff member</b></div><div><span>Location</span><b id="workerCardLocation">—</b></div><div><span>Worker reference</span><b id="workerCardRef">DEMO-0000</b></div><div><span>Department</span><b id="workerCardDepartment">Operations</b></div></div>
     <div class="worker-card-footer"><span>MEMBER SERVICES</span><span>DESIGN PREVIEW</span></div>
    </article></div>
    <div class="idcard-side-wrap"><p class="idcard-side-label">BACK SIDE</p><article class="worker-card worker-card-back" id="workerCardBack">
+    <img class="worker-card-bg" crossorigin="anonymous" src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1400&q=85" alt="" aria-hidden="true">
     <div><div class="worker-card-top"><span>EXPRESS WORKERS UNION CARD</span><span class="worker-card-mark">EWU</span></div>
     <p class="back-message" id="workerCardBio">Your dedication, reliability and positive attitude make a meaningful difference. Thank you for the care and professionalism you bring to your work every day.</p>
     <div class="qr-panel"><img id="workerCardQr" alt="QR code containing a profile reference"><div><strong>MEMBER PROFILE REFERENCE</strong><small>Encoded profile reference for connection to the union's authorised member directory.</small></div></div></div>
@@ -391,7 +425,7 @@ function updateWorkerCard(){
 }
 function openWorkerCardStudio(){if(!activeProfile){$("status").textContent="Generate or open a profile first, then create its worker card.";return}updateWorkerCard();$("workerCardOverlay").classList.add("open");document.body.style.overflow="hidden"}
 function closeWorkerCardStudio(){$("workerCardOverlay").classList.remove("open");document.body.style.overflow=""}
-async function saveWorkerCardSide(id,side){if(!window.html2canvas){$("status").textContent="Card image export is unavailable. Please try again.";return}const node=$(id),button=$(side);button.disabled=true;button.textContent="Preparing PNG…";try{const canvas=await html2canvas(node,{scale:3,backgroundColor:null,useCORS:true});const link=document.createElement("a");link.download="Express-Workers-Union-"+side.replace("downloadWorker","").toLowerCase()+"-"+$("workerCardRef").textContent+".png";link.href=canvas.toDataURL("image/png");link.click()}catch(e){$("status").textContent="Could not export this card side. Please try again."}finally{button.disabled=false;button.textContent=side==="downloadWorkerFront"?"↓ Download front PNG":"↓ Download back PNG"}}
+async function saveWorkerCardSide(id,side){if(!window.html2canvas){$("status").textContent="Card image export is unavailable. Please try again.";return}const node=$(id),button=$(side);button.disabled=true;button.textContent="Preparing PNG…";try{if(document.fonts?.ready)await document.fonts.ready;const images=[...node.querySelectorAll("img")];await Promise.all(images.map(img=>img.decode?img.decode().catch(()=>{}):new Promise(resolve=>{if(img.complete)resolve();else{img.onload=resolve;img.onerror=resolve}})));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const canvas=await html2canvas(node,{scale:4,backgroundColor:"#ffffff",useCORS:true,allowTaint:false,logging:false,letterRendering:true,windowWidth:Math.max(document.documentElement.clientWidth,node.scrollWidth)});const link=document.createElement("a");link.download="Express-Workers-Union-"+side.replace("downloadWorker","").toLowerCase()+"-"+$("workerCardRef").textContent+".png";link.href=canvas.toDataURL("image/png");link.click()}catch(e){$("status").textContent="Could not export this card side. Please try again."}finally{button.disabled=false;button.textContent=side==="downloadWorkerFront"?"↓ Download front PNG":"↓ Download back PNG"}}
 $("openWorkerCard").addEventListener("click",openWorkerCardStudio);
 $("closeWorkerCard").addEventListener("click",closeWorkerCardStudio);
 $("workerCardOverlay").addEventListener("click",e=>{if(e.target===$("workerCardOverlay"))closeWorkerCardStudio()});
