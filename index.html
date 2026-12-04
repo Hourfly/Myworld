@@ -209,7 +209,7 @@ var originalFetch=window.fetch;window.fetch=function(){var args=arguments;return
 </div>
 </section>
 <section class="view" id="view-projects"><p class="eyebrow">YOUR WORKSPACE</p><h1>Projects</h1><p class="muted">Your MyWorld projects will live here, within the same app shell.</p><div class="panel"><h2>Projects workspace</h2><p class="muted">The Projects page is now part of the unified navigation. Project creation and saved project data still need their own feature implementation.</p></div></section>
-<section class="view" id="view-inbox"><p class="eyebrow">MESSAGES</p><h1>Inbox</h1><p class="muted">Your MyWorld conversations and private messages.</p><section><h2 style="font-size:16px;margin:18px 0 10px">Shipment conversations</h2><div id="shipmentInbox" class="inbox-list"><div class="panel">Loading conversations…</div></div></section></section>
+<section class="view" id="view-inbox"><p class="eyebrow">MESSAGES</p><h1>Inbox</h1><p class="muted">Your MyWorld conversations and private messages.</p><section><h2 style="font-size:16px;margin:18px 0 10px">Job Offer messages</h2><div id="jobOfferInbox" class="inbox-list"><div class="panel">Loading employer messages…</div></div></section><section><h2 style="font-size:16px;margin:22px 0 10px">Shipment conversations</h2><div id="shipmentInbox" class="inbox-list"><div class="panel">Loading conversations…</div></div></section></section>
 <section class="view" id="view-notifications"><p class="eyebrow">MYWORLD UPDATES</p><div class="section-heading"><div><h1>Notifications</h1><p class="muted">Your private account activity, requests, payments and shipment updates.</p></div><button class="action secondary" id="markNotificationsRead" type="button">Mark all read</button></div><div id="notificationList" class="notification-list"><div class="panel">Loading notifications…</div></div></section>
 <section class="view" id="view-marketplace">
 <div class="lb-wrap">
@@ -802,6 +802,7 @@ let nextOtpInboxSyncAt=0;
 async function loadHomeWalletBalance(){const el=$('homeWalletBalance');if(!el)return;try{const session=getStoredSession(),access=session?.access_token||token;if(!access){el.textContent='Sign in to view';return}const r=await fetch(API+'/rest/v1/wallets?select=balance_kobo,currency&limit=1',{headers:{apikey:KEY,Authorization:'Bearer '+access}});const d=await r.json().catch(()=>[]);if(!r.ok)throw Error('Balance unavailable');const w=Array.isArray(d)?d[0]:d;el.textContent=naira(w?.balance_kobo||0)}catch{el.textContent='Tap to view wallet'}}
 function inboxTime(value){if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
 async function loadShipmentInbox(){
+ loadJobOfferInbox();
  const box=$('shipmentInbox');if(!box||inboxLoading)return;
  if(!box.dataset.cacheShown){try{const cached=localStorage.getItem('myworld-shipment-inbox-cache');if(cached){box.innerHTML=cached;box.dataset.cacheShown='1'}}catch{}}
  inboxLoading=true;
@@ -843,6 +844,20 @@ async function loadShipmentInbox(){
  }catch(e){if(e.name==='AbortError')box.innerHTML='<div class="panel">The inbox is taking too long to respond. Please try again.</div>';else box.innerHTML='<div class="panel">'+escapeInbox(e.message)+'</div>'}
  finally{inboxLoading=false}
  if(!inboxRefreshTimer)inboxRefreshTimer=setInterval(()=>{if(location.hash==='#inbox')loadShipmentInbox()},10000);
+}
+async function loadJobOfferInbox(){
+ const box=$('jobOfferInbox');if(!box)return;
+ try{
+  const s=getStoredSession();if(!s?.access_token)throw Error('Sign in to view employer messages.');
+  const headers={apikey:KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'};
+  const endpoint=API+'/functions/v1/job-offer';
+  const request=async(action,extra={})=>{const r=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({action,...extra})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||d.message||'Job Offer messages could not be loaded.');return d};
+  const data=await request('list-profiles'),profiles=Array.isArray(data.profiles)?data.profiles:[];
+  const messages=[];
+  for(const p of profiles){const result=await request('list-messages',{profile_id:p.id});for(const m of (result.messages||[]))messages.push({...m,employee_name:p.employee_name,company_name:p.company_name,job_title:p.job_title});}
+  messages.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  box.innerHTML=messages.length?messages.map(m=>'<article class="inbox-conversation" style="align-items:flex-start"><span class="inbox-avatar">'+escapeInbox((m.sender_name||'A').slice(0,1).toUpperCase())+'</span><span class="inbox-copy"><strong>'+escapeInbox(m.sender_name||'Applicant')+'</strong><small>'+escapeInbox(m.company_name||'Company')+' · '+escapeInbox(m.employee_name||'Employee')+'</small><span class="inbox-preview" style="white-space:normal;overflow-wrap:anywhere">'+escapeInbox(m.body||'')+'</span><span class="inbox-reference">'+escapeInbox(m.job_title||'Job Offer')+' · '+escapeInbox(inboxTime(m.created_at))+'</span></span></article>').join(''):'<div class="panel">No Job Offer messages yet. Messages sent through employee profile links will appear here.</div>';
+ }catch(e){box.innerHTML='<div class="panel">'+escapeInbox(e.message)+'</div>'}
 }
 function escapeInbox(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let notificationsLoading=false,notificationRefreshTimer=null;
