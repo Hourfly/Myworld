@@ -211,6 +211,187 @@ html[data-theme="light"] .back{background:#fff!important;color:#172033!important
  .worker-card-details{gap:8px 10px}
 }
 
+
+/* Fixed-grid card composition: photo insertion cannot reflow text */
+.worker-card{
+ position:relative!important;display:block!important;box-sizing:border-box!important;
+ width:100%;aspect-ratio:1.585/1!important;min-height:0!important;
+ padding:0!important;overflow:hidden!important;isolation:isolate!important;
+ background:#f4f5f6!important;border:1px solid #d6d9de!important;border-radius:12px!important;
+}
+.worker-card-bg{
+ position:absolute!important;inset:0!important;z-index:0!important;
+ display:block!important;width:100%!important;height:100%!important;
+ object-fit:cover!important;object-position:center!important;
+ opacity:.36!important;filter:saturate(.78) contrast(1.02)!important;
+}
+.worker-card:before{
+ content:""!important;position:absolute!important;inset:0!important;z-index:1!important;
+ background:linear-gradient(90deg,rgba(255,255,255,.94),rgba(255,255,255,.88) 58%,rgba(255,255,255,.82))!important;
+ opacity:1!important;pointer-events:none!important;
+}
+.worker-card:after{
+ content:""!important;position:absolute!important;z-index:4!important;
+ top:0!important;left:0!important;right:0!important;height:5px!important;
+ background:linear-gradient(90deg,#741829,#a51f33 55%,#e0a0a8)!important;
+ pointer-events:none!important;
+}
+.worker-card>*:not(.worker-card-bg){position:absolute!important;z-index:2!important;box-sizing:border-box!important}
+.worker-card .worker-card-top{
+ top:0!important;left:0!important;right:0!important;height:19%!important;min-height:0!important;
+ margin:0!important;padding:2.2% 5.2%!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:3%!important;border:0!important;border-radius:0!important;
+ background:linear-gradient(105deg,#741829 0%,#a51f33 58%,#bd3b4d 100%)!important;
+ color:#fff!important;white-space:normal!important;overflow:hidden!important;
+}
+.worker-card .worker-card-top>span:first-child{
+ display:block!important;position:static!important;flex:1 1 auto!important;min-width:0!important;
+ font-size:clamp(8px,1.25vw,11px)!important;line-height:1.2!important;
+ font-weight:900!important;letter-spacing:.7px!important;white-space:normal!important;
+ overflow-wrap:normal!important;word-break:normal!important;
+}
+.worker-card .worker-card-mark{
+ position:static!important;flex:0 0 29px!important;width:29px!important;height:29px!important;
+ min-width:29px!important;display:grid!important;place-items:center!important;
+ border:1px solid #ffffffa6!important;border-radius:50%!important;
+ background:#ffffff1c!important;color:#fff!important;font-size:8px!important;
+}
+.worker-card .worker-card-person{
+ position:absolute!important;left:5.2%!important;right:5.2%!important;top:25%!important;
+ height:40%!important;margin:0!important;padding:0!important;
+ display:flex!important;align-items:center!important;gap:4%!important;min-width:0!important;
+}
+.worker-card .worker-card-photo{
+ display:block!important;position:static!important;flex:0 0 24%!important;
+ width:24%!important;height:100%!important;max-width:none!important;max-height:none!important;
+ aspect-ratio:auto!important;object-fit:cover!important;object-position:center 28%!important;
+ border:3px solid #fff!important;border-radius:5px!important;background:#e8eaed!important;
+ box-shadow:0 3px 12px #17202b30!important;
+}
+.worker-card .worker-card-person>div{
+ position:static!important;flex:1 1 0!important;min-width:0!important;width:auto!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+}
+.worker-card .worker-card-name{
+ display:block!important;position:static!important;max-width:100%!important;
+ font-size:clamp(13px,2.1vw,21px)!important;line-height:1.13!important;
+ font-weight:900!important;letter-spacing:-.3px!important;color:#202832!important;
+ white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+ overflow:hidden!important;
+}
+.worker-card .worker-card-company{
+ display:block!important;position:static!important;max-width:100%!important;
+ margin-top:6px!important;font-size:clamp(8px,1.15vw,11px)!important;
+ line-height:1.25!important;font-weight:800!important;color:#8f2033!important;
+ white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+ overflow:hidden!important;
+}
+.worker-card .worker-card-details{
+ position:absolute!important;left:5.2%!important;right:5.2%!important;top:71%!important;
+ height:19%!important;margin:0!important;padding:2.5% 0 0!important;
+ display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important;
+ gap:5px 12px!important;border-top:1px solid #aeb6bf!important;
+ font-size:clamp(7px,1.05vw,10px)!important;min-width:0!important;
+}
+.worker-card .worker-card-details>div{position:static!important;min-width:0!important;overflow:hidden!important}
+.worker-card .worker-card-details span{
+ display:block!important;position:static!important;margin:0 0 2px!important;
+ color:#6c7783!important;font-size:7px!important;line-height:1.1!important;
+ font-weight:900!important;letter-spacing:.7px!important;text-transform:uppercase!important;
+}
+.worker-card .worker-card-details b{
+ display:block!important;position:static!important;max-width:100%!important;
+ color:#27313b!important;font-size:clamp(8px,1.15vw,10px)!important;
+ line-height:1.2!important;font-weight:850!important;white-space:normal!important;
+ overflow-wrap:break-word!important;word-break:normal!important;
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+ overflow:hidden!important;
+}
+.worker-card .worker-card-footer{
+ position:absolute!important;left:5.2%!important;right:5.2%!important;bottom:2.5%!important;
+ top:auto!important;z-index:3!important;height:5%!important;margin:0!important;padding:4px 0 0!important;
+ display:flex!important;align-items:flex-end!important;justify-content:space-between!important;
+ border-top:1px solid #cbd0d5!important;color:#852236!important;
+ font-size:7px!important;line-height:1!important;letter-spacing:.8px!important;
+}
+.worker-card.worker-card-back{background:#f4f5f6!important}
+.worker-card-back:before{
+ background:linear-gradient(110deg,rgba(255,255,255,.94),rgba(255,255,255,.91) 55%,rgba(255,255,255,.89))!important;
+}
+.worker-card-back>div:first-of-type{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+}
+.worker-card-back .worker-card-top{position:absolute!important;top:0!important;left:0!important;right:0!important}
+.worker-card-back .back-message{
+ position:absolute!important;left:7%!important;right:7%!important;top:27%!important;
+ margin:0!important;max-width:none!important;color:#26313c!important;
+ font-size:clamp(9px,1.25vw,12px)!important;line-height:1.55!important;
+ font-weight:700!important;overflow-wrap:break-word!important;word-break:normal!important;
+}
+.worker-card-back .qr-panel{
+ position:absolute!important;left:6%!important;right:6%!important;bottom:12%!important;
+ margin:0!important;min-height:24%!important;padding:2.5%!important;
+ display:flex!important;align-items:center!important;gap:3%!important;
+ background:rgba(255,255,255,.97)!important;border:1px solid #d5b9be!important;
+ border-left:4px solid #a51f33!important;border-radius:7px!important;
+}
+.worker-card-back .qr-panel img{
+ position:static!important;display:block!important;flex:0 0 21%!important;
+ width:21%!important;height:auto!important;max-width:82px!important;aspect-ratio:1!important;
+ object-fit:contain!important;background:#fff!important;padding:3px!important;
+ border:1px solid #e0e2e5!important;border-radius:4px!important;
+}
+.worker-card-back .qr-panel>div{position:static!important;flex:1 1 0!important;min-width:0!important}
+.worker-card-back .qr-panel strong{
+ display:block!important;color:#862033!important;font-size:clamp(8px,1.1vw,10px)!important;
+ line-height:1.2!important;letter-spacing:.5px!important;font-weight:900!important;
+}
+.worker-card-back .qr-panel small{
+ display:block!important;margin-top:5px!important;color:#303b46!important;
+ font-size:clamp(7px,.95vw,9px)!important;line-height:1.35!important;
+ overflow-wrap:break-word!important;word-break:normal!important;
+}
+.worker-card-back .worker-card-footer{bottom:3%!important}
+.worker-card.vertical{
+ aspect-ratio:.625/1!important;padding:0!important;
+}
+.worker-card.vertical .worker-card-top{height:12%!important;padding:2.5% 6%!important}
+.worker-card.vertical .worker-card-top>span:first-child{font-size:9px!important}
+.worker-card.vertical .worker-card-person{
+ top:17%!important;left:7%!important;right:7%!important;height:34%!important;
+ flex-direction:column!important;align-items:flex-start!important;gap:8px!important;
+}
+.worker-card.vertical .worker-card-photo{flex:0 0 62%!important;width:38%!important;height:62%!important;max-width:120px!important}
+.worker-card.vertical .worker-card-person>div{width:100%!important;flex:1 1 auto!important}
+.worker-card.vertical .worker-card-name{font-size:18px!important}
+.worker-card.vertical .worker-card-company{font-size:10px!important;margin-top:3px!important}
+.worker-card.vertical .worker-card-details{
+ top:56%!important;left:7%!important;right:7%!important;height:31%!important;
+ grid-template-columns:1fr!important;grid-template-rows:repeat(4,1fr)!important;
+ gap:4px!important;padding-top:3%!important;
+}
+.worker-card.vertical .worker-card-details span{font-size:7px!important}
+.worker-card.vertical .worker-card-details b{font-size:9px!important;-webkit-line-clamp:2!important}
+.worker-card.vertical .worker-card-footer{left:7%!important;right:7%!important;bottom:2%!important}
+.worker-card.vertical.worker-card-back .back-message{
+ top:21%!important;left:7%!important;right:7%!important;font-size:10px!important;line-height:1.5!important;
+}
+.worker-card.vertical.worker-card-back .qr-panel{
+ left:7%!important;right:7%!important;bottom:13%!important;min-height:22%!important;
+}
+.worker-card.vertical.worker-card-back .qr-panel img{flex-basis:27%!important;width:27%!important}
+.worker-card.vertical.worker-card-back .worker-card-footer{bottom:3%!important}
+@media(max-width:570px){
+ .worker-card .worker-card-top>span:first-child{font-size:8px!important}
+ .worker-card .worker-card-name{font-size:clamp(13px,4vw,18px)!important}
+ .worker-card .worker-card-details{gap:4px 8px!important}
+ .worker-card .worker-card-details span{font-size:6px!important}
+ .worker-card .worker-card-details b{font-size:8px!important}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><a class="brand" href="index.html#home" aria-label="MyWorld home"><img class="brand-logo-dark" src="/assets/myworld-logo-dark.svg" alt="MyWorld"><img class="brand-logo-light" src="/assets/myworld-logo.svg" alt=""></a></header><div class="back-row"><a class="back" href="index.html#home">← Back to MyWorld</a></div>
@@ -425,7 +606,7 @@ function updateWorkerCard(){
 }
 function openWorkerCardStudio(){if(!activeProfile){$("status").textContent="Generate or open a profile first, then create its worker card.";return}updateWorkerCard();$("workerCardOverlay").classList.add("open");document.body.style.overflow="hidden"}
 function closeWorkerCardStudio(){$("workerCardOverlay").classList.remove("open");document.body.style.overflow=""}
-async function saveWorkerCardSide(id,side){if(!window.html2canvas){$("status").textContent="Card image export is unavailable. Please try again.";return}const node=$(id),button=$(side);button.disabled=true;button.textContent="Preparing PNG…";try{if(document.fonts?.ready)await document.fonts.ready;const images=[...node.querySelectorAll("img")];await Promise.all(images.map(img=>img.decode?img.decode().catch(()=>{}):new Promise(resolve=>{if(img.complete)resolve();else{img.onload=resolve;img.onerror=resolve}})));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const canvas=await html2canvas(node,{scale:4,backgroundColor:"#ffffff",useCORS:true,allowTaint:false,logging:false,letterRendering:true,windowWidth:Math.max(document.documentElement.clientWidth,node.scrollWidth)});const link=document.createElement("a");link.download="Express-Workers-Union-"+side.replace("downloadWorker","").toLowerCase()+"-"+$("workerCardRef").textContent+".png";link.href=canvas.toDataURL("image/png");link.click()}catch(e){$("status").textContent="Could not export this card side. Please try again."}finally{button.disabled=false;button.textContent=side==="downloadWorkerFront"?"↓ Download front PNG":"↓ Download back PNG"}}
+async function saveWorkerCardSide(id,side){if(!window.html2canvas){$("status").textContent="Card image export is unavailable. Please try again.";return}const node=$(id),button=$(side);button.disabled=true;button.textContent="Preparing PNG…";try{if(document.fonts?.ready)await document.fonts.ready;const images=[...node.querySelectorAll("img")];await Promise.all(images.map(img=>img.decode?img.decode().catch(()=>{}):new Promise(resolve=>{if(img.complete)resolve();else{img.onload=resolve;img.onerror=resolve}})));const width=node.getBoundingClientRect().width;if(!width)throw Error("Card is not visible");await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const canvas=await html2canvas(node,{scale:4,backgroundColor:"#f4f5f6",useCORS:true,allowTaint:false,logging:false,letterRendering:true,foreignObjectRendering:false,windowWidth:Math.ceil(width),windowHeight:Math.ceil(node.getBoundingClientRect().height)});const link=document.createElement("a");link.download="Express-Workers-Union-"+side.replace("downloadWorker","").toLowerCase()+"-"+$("workerCardRef").textContent+".png";link.href=canvas.toDataURL("image/png");link.click()}catch(e){$("status").textContent="Could not export this card side. Please try again."}finally{button.disabled=false;button.textContent=side==="downloadWorkerFront"?"↓ Download front PNG":"↓ Download back PNG"}}
 $("openWorkerCard").addEventListener("click",openWorkerCardStudio);
 $("closeWorkerCard").addEventListener("click",closeWorkerCardStudio);
 $("workerCardOverlay").addEventListener("click",e=>{if(e.target===$("workerCardOverlay"))closeWorkerCardStudio()});
