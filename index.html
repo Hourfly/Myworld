@@ -1074,7 +1074,55 @@ function openAdminRoom(id){
 @media(max-width:520px){#adminRoomContent .admin-grid{grid-template-columns:1fr}#adminRoomContent .admin-room-head{border-radius:15px}#adminRoomContent .panel{padding:12px}#adminRoomContent table{display:block;overflow-x:auto;white-space:nowrap}}
 </style>`;const roomIcon=id==='support-queue'?'<svg viewBox="0 0 48 48" width="30" height="30" fill="none" aria-hidden="true"><path d="M9 12.5A5.5 5.5 0 0 1 14.5 7h19A5.5 5.5 0 0 1 39 12.5v15a5.5 5.5 0 0 1-5.5 5.5H23l-9 7v-7.2A5.5 5.5 0 0 1 9 27.5v-15Z" stroke="url(#mwChatRoomGradient)" stroke-width="2.8" stroke-linejoin="round"/><path d="M17 18h14M17 24h9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><defs><linearGradient id="mwChatRoomGradient" x1="9" y1="7" x2="39" y2="39"><stop stop-color="#8293FF"/><stop offset="1" stop-color="#20C6AE"/></linearGradient></defs></svg>':room[2];const head=roomDesign+'<div class="mw-admin-roombar"><button type="button" class="mw-admin-back" id="mwAdminBack">← Command centre</button><span>ADMIN WORKSPACE / '+walletEsc(room[1])+'</span></div><div class="admin-room-head"><small>MYWORLD ADMINISTRATION · PRIVATE OWNER ACCESS</small><h2><span style="display:inline-flex;vertical-align:middle;margin-right:8px">'+roomIcon+'</span>'+walletEsc(room[1])+'</h2><p>'+walletEsc(room[3])+'</p></div>';
  if(id==='lovebox'){
-  target.innerHTML=head+'<div class="panel"><p class="admin-hint">Private LoveBox operations. This workspace is available only inside the administrator dashboard.</p></div>';
+  target.innerHTML=head+`
+   <style>
+    #adminRoomContent .lb-command{display:grid;gap:14px}
+    #adminRoomContent .lb-command-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    #adminRoomContent .lb-command-intro p{margin:4px 0 0;color:var(--muted);font-size:11px}
+    #adminRoomContent .lb-command-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    #adminRoomContent .lb-command-kpi{padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+    #adminRoomContent .lb-command-kpi small{display:block;color:var(--muted);font-size:10px;font-weight:750}
+    #adminRoomContent .lb-command-kpi b{display:block;margin-top:7px;font-size:18px;letter-spacing:-.4px}
+    #adminRoomContent .lb-supplier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    #adminRoomContent .lb-supplier{display:flex;flex-direction:column;gap:9px;min-height:155px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+    #adminRoomContent .lb-supplier-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #adminRoomContent .lb-supplier-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--soft);font-size:17px;font-weight:900}
+    #adminRoomContent .lb-supplier-state{font-size:9px;font-weight:850;border-radius:999px;padding:5px 8px;background:var(--soft);color:var(--muted)}
+    #adminRoomContent .lb-supplier-state.current{background:#e8f7ef;color:#19734b}
+    #adminRoomContent .lb-supplier h3{margin:0;font-size:13px}
+    #adminRoomContent .lb-supplier p{margin:0;color:var(--muted);font-size:10px;line-height:1.5;flex:1}
+    #adminRoomContent .lb-supplier a{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:var(--text);text-decoration:none;font-size:10px;font-weight:800}
+    #adminRoomContent .lb-command-note{padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--soft);font-size:10px;line-height:1.6;color:var(--muted)}
+    #adminRoomContent .lb-command-note strong{color:var(--text)}
+    @media(max-width:650px){#adminRoomContent .lb-supplier-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#adminRoomContent .lb-command-kpis{grid-template-columns:1fr 1fr}}
+    @media(max-width:390px){#adminRoomContent .lb-supplier-grid{grid-template-columns:1fr}#adminRoomContent .lb-command-kpis{grid-template-columns:1fr 1fr}}
+   </style>
+   <div class="lb-command">
+    <section class="panel">
+     <div class="lb-command-intro"><div><h3>LoveBox command centre</h3><p>Supplier connections, product catalogue, pricing and gift fulfilment in one private workspace.</p></div><span class="lb-admin-pill">OWNER ACCESS</span></div>
+    </section>
+    <div class="lb-command-kpis">
+     <article class="lb-command-kpi"><small>Supplier channels</small><b>6</b></article>
+     <article class="lb-command-kpi"><small>Current catalogue source</small><b>Etsy</b></article>
+     <article class="lb-command-kpi"><small>Gift markup</small><b>25%</b></article>
+    </div>
+    <section class="panel">
+     <div class="lb-command-intro"><div><h3>Supplier hub</h3><p>Connect approved supplier channels to expand the LoveBox catalogue.</p></div></div>
+     <div class="lb-supplier-grid">
+      <article class="lb-supplier"><div class="lb-supplier-top"><span class="lb-supplier-mark">E</span><span class="lb-supplier-state current">Current source</span></div><h3>Etsy</h3><p>Existing Etsy catalogue workflow. Use the importer below to search and review listings.</p><a href="https://developers.etsy.com/" target="_blank" rel="noopener">Developer portal ↗</a></article>
+      <article class="lb-supplier"><div class="lb-supplier-top"><span class="lb-supplier-mark">a</span><span class="lb-supplier-state">API access required</span></div><h3>Amazon</h3><p>Requires eligible Selling Partner API access and approved application credentials.</p><a href="https://developer-docs.amazon.com/sp-api/" target="_blank" rel="noopener">API documentation ↗</a></article>
+      <article class="lb-supplier"><div class="lb-supplier-top"><span class="lb-supplier-mark">W</span><span class="lb-supplier-state">API access required</span></div><h3>Walmart</h3><p>Requires a qualified Marketplace or approved partner developer account.</p><a href="https://developer.walmart.com/" target="_blank" rel="noopener">Developer portal ↗</a></article>
+      <article class="lb-supplier"><div class="lb-supplier-top"><span class="lb-supplier-mark">Ali</span><span class="lb-supplier-state">API access required</span></div><h3>AliExpress</h3><p>Requires Open Platform access, app credentials and permission for the relevant product APIs.</p><a href="https://openservice.aliexpress.com/" target="_blank" rel="noopener">Open Platform ↗</a></article>
+      <article class="lb-supplier"><div class="lb-supplier-top"><span class="lb-supplier-mark">阿</span><span class="lb-supplier-state">API access required</span></div><h3>Alibaba</h3><p>Requires an approved Alibaba.com Open Platform application and suitable API permissions.</p><a href="https://open.alibaba.com/" target="_blank" rel="noopener">Open Platform ↗</a></article>
+      <article class="lb-supplier"><div class="lb-supplier-top"><span class="lb-supplier-mark">BB</span><span class="lb-supplier-state">API access required</span></div><h3>Best Buy</h3><p>Requires access to the Best Buy developer API and confirmation of permitted commercial use.</p><a href="https://developer.bestbuy.com/" target="_blank" rel="noopener">Developer portal ↗</a></article>
+     </div>
+    </section>
+    <section class="panel">
+     <div class="lb-command-intro"><div><h3>Pricing rules</h3><p>Keep gift margin separate from delivery charges.</p></div></div>
+     <div class="lb-command-kpis"><article class="lb-command-kpi"><small>Etsy gift markup</small><b>25%</b></article><article class="lb-command-kpi"><small>Transport fee</small><b>Separate</b></article><article class="lb-command-kpi"><small>Customer pricing</small><b>NGN</b></article></div>
+     <div class="lb-command-note"><strong>Pricing policy:</strong> Etsy supplier cost receives a 25% gift markup. Transport is quoted and charged separately after the recipient's destination and supplier availability are confirmed. No supplier connection is marked live until its credentials are securely configured and tested.</div>
+    </section>
+   </div>`;
   if(lbAdminPanelNode){lbAdminPanelNode.hidden=false;target.appendChild(lbAdminPanelNode);lbLoadAdminOrders();}
   return;
  }
