@@ -216,7 +216,7 @@ var originalFetch=window.fetch;window.fetch=function(){var args=arguments;return
 <section class="view active" id="view-home">
 <section class="welcome-banner" aria-label="MyWorld welcome"><p class="eyebrow">YOUR DIGITAL WORLD</p><h1 id="welcome">Welcome to MyWorld</h1><div class="welcome-wallet" aria-label="MyWorld wallet current balance"><span class="welcome-wallet-info"><small>Current wallet balance</small><strong id="homeWalletBalance">Loading balance…</strong></span><button class="welcome-topup" id="homeWalletTopup" type="button">＋ Top up</button></div></section>
 
-<section class="community-welcome" id="communityWelcome" aria-labelledby="communityWelcomeTitle">
+<section class="community-welcome" id="communityWelcome" hidden aria-labelledby="communityWelcomeTitle">
  <div class="community-welcome-head">
   <div><p class="eyebrow">YOU BELONG HERE</p><h2 id="communityWelcomeTitle">Join the MyWorld Community</h2><p>Choose a community space and stay connected with everything happening on MyWorld.</p></div>
   <span class="community-welcome-mark" aria-hidden="true">🌐</span>
@@ -1993,17 +1993,19 @@ lbRenderCart();lbLoadProducts();lbLoadOrders();if(lbIsAdmin())lbLoadAdminOrders(
 <script id="mw-community-spotlight-script">
 (function(){
  if(window.__mwCommunitySpotlightInstalled)return;window.__mwCommunitySpotlightInstalled=true;
- var KEY='mw-community-spotlight-v1',LIMIT=3;
- function close(){var el=document.getElementById('mwCommunitySpotlight');if(el)el.hidden=true}
+ var KEY='mw-community-spotlight-v2';
+ function today(){return new Date().toLocaleDateString('en-CA')}
+ function close(){
+  var el=document.getElementById('mwCommunitySpotlight');if(el)el.hidden=true;
+  try{localStorage.setItem(KEY,JSON.stringify({dismissedDay:today()}))}catch(_){}
+ }
  function openIfDue(){
   var el=document.getElementById('mwCommunitySpotlight'),host=document.getElementById('mwCommunitySpotlightLinks'),source=document.getElementById('communityWelcome');
   if(!el||!host||!source)return;
-  var day=new Date().toLocaleDateString('en-CA'),state={day:day,count:0};
-  try{state=JSON.parse(localStorage.getItem(KEY)||'null')||state}catch(_){}
-  if(state.day!==day)state={day:day,count:0};
-  if(state.count>=LIMIT)return;
-  state.count++;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){}
-  var clone=source.cloneNode(true);clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id')});
+  var state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(_){}
+  if(state.dismissedDay===today())return;
+  var clone=source.cloneNode(true);clone.hidden=false;clone.removeAttribute('id');
+  clone.querySelectorAll('[id]').forEach(function(n){n.removeAttribute('id')});
   host.replaceChildren(clone);el.hidden=false;
  }
  ['mwCommunitySpotlightClose','mwCommunitySpotlightContinue'].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener('click',close)});
