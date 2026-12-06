@@ -872,7 +872,7 @@ function renderMenuPage(key){const menuView=$('view-menu-page');if(menuView)menu
  $('menuPageContent').innerHTML=data[2].map(line=>'<div class="menu-page-card"><p>'+line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</p><span class="planned">SERVICE INTEGRATION REQUIRED</span></div>').join('')}
 let inboxLoading=false,inboxRefreshTimer=null;
 let nextOtpInboxSyncAt=0;
-async function loadHomeWalletBalance(){const el=$('homeWalletBalance');if(!el)return;try{const session=getStoredSession(),access=session?.access_token||token;if(!access){el.textContent='Sign in to view';return}const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);let r;try{r=await fetch(API+'/rest/v1/wallets?select=balance_kobo,currency&limit=1',{headers:{apikey:KEY,Authorization:'Bearer '+access},signal:controller.signal})}finally{clearTimeout(timeout)}const d=await r.json().catch(()=>[]);if(!r.ok)throw Error('Balance unavailable');const w=Array.isArray(d)?d[0]:d;el.textContent=naira(w?.balance_kobo||0)}catch(e){el.textContent='Tap to view wallet';window.MYWORLD_REPORT_ERROR?.('Homepage wallet balance failed',e?.message||'Balance unavailable','GET '+API+'/rest/v1/wallets?select=balance_kobo,currency&limit=1')}}
+async function loadHomeWalletBalance(){const el=$('homeWalletBalance');if(!el)return;try{const session=getStoredSession(),access=session?.access_token||token;if(!access){el.textContent='Sign in to view';return}const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);let r;try{r=await fetchWithSessionRetry(API+'/rest/v1/wallets?select=balance_kobo,currency&limit=1',{headers:{apikey:KEY,Authorization:'Bearer '+access},signal:controller.signal})}finally{clearTimeout(timeout)}const d=await r.json().catch(()=>[]);if(!r.ok)throw Error('Balance unavailable');const w=Array.isArray(d)?d[0]:d;el.textContent=naira(w?.balance_kobo||0)}catch(e){el.textContent='Tap to view wallet';window.MYWORLD_REPORT_ERROR?.('Homepage wallet balance failed',e?.message||'Balance unavailable','GET '+API+'/rest/v1/wallets?select=balance_kobo,currency&limit=1')}}
 function inboxTime(value){if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
 async function loadShipmentInbox(){
  loadJobOfferInbox();
@@ -1809,6 +1809,29 @@ let walletBalanceLoading=false,walletHistoryLoading=false;
 function naira(kobo){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN'}).format((Number(kobo)||0)/100)}
 function walletEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function getStoredSession(){try{return JSON.parse(localStorage.getItem(STORE)||'null')}catch{return null}}
+let mwSessionRefreshPromise=null;
+async function refreshStoredSession(){
+ if(mwSessionRefreshPromise)return mwSessionRefreshPromise;
+ mwSessionRefreshPromise=(async()=>{
+  const current=getStoredSession();
+  if(!current?.refresh_token)throw Error('Your session expired. Please sign in again.');
+  const r=await fetch(API+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:current.refresh_token})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.access_token)throw Error('Your session expired. Please sign in again.');
+  const next={...d,expires_at:d.expires_at||Math.floor(Date.now()/1000)+(d.expires_in||3600)};
+  localStorage.setItem(STORE,JSON.stringify(next));token=next.access_token;
+  return next;
+ })().finally(()=>{mwSessionRefreshPromise=null});
+ return mwSessionRefreshPromise;
+}
+async function fetchWithSessionRetry(url,options={}){
+ let response=await fetch(url,options);
+ if(response.status!==401)return response;
+ const next=await refreshStoredSession();
+ const headers=new Headers(options.headers||{});
+ headers.set('apikey',KEY);headers.set('Authorization','Bearer '+next.access_token);
+ return fetch(url,{...options,headers});
+}
 async function walletRequest(action,extra={}){
  const session=getStoredSession();const access=session?.access_token||token;
  if(!access)throw Error('Please sign in again before using your wallet.');
@@ -1895,7 +1918,7 @@ document.addEventListener('click',e=>{
  if(e.target?.id==='markNotificationsRead'){const session=getStoredSession(),access=session?.access_token||token;if(access)fetch(API+'/rest/v1/user_notifications?read_at=is.null',{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({read_at:new Date().toISOString()})}).then(()=>loadMyNotifications())}
 });
 
-async function boot(){let s;try{s=JSON.parse(localStorage.getItem(STORE)||'null')}catch{}if(!s?.access_token){location.replace('auth.html');return}if(s.expires_at&&s.expires_at<Date.now()/1000+30&&s.refresh_token){const r=await fetch(API+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});const d=await r.json();if(!r.ok)throw Error('Your session expired. Please sign in again.');s={...d,expires_at:d.expires_at||Math.floor(Date.now()/1000)+(d.expires_in||3600)};localStorage.setItem(STORE,JSON.stringify(s))}token=s.access_token;const r=await fetch(API+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+token}});const u=await r.json();if(!r.ok)throw Error('Please sign in again.');currentUserEmail=String(u.email||'').trim().toLowerCase();authReady=true;window.MYWORLD_DIAGNOSTICS_AUTH_READY?.(currentUserEmail);lbInit();loadHomeWalletBalance();updateComingSoonRoomAccess();const adminLink=$('adminDashboardLink');if(adminLink)adminLink.hidden=currentUserEmail!==ADMIN_EMAIL;navigate();await handlePaystackReturn();loadMyNotifications();const first=(u.user_metadata?.full_name||u.user_metadata?.name||u.email?.split('@')[0]||'there').trim().split(/\s+/)[0];$('welcome').textContent='Welcome back, '+first;$('accountEmail').textContent='Signed in as '+(u.email||'MyWorld member')}
+async function boot(){let s;try{s=JSON.parse(localStorage.getItem(STORE)||'null')}catch{}if(!s?.access_token){location.replace('auth.html');return}if(s.expires_at&&s.expires_at<Date.now()/1000+30&&s.refresh_token){s=await refreshStoredSession()}token=s.access_token;const r=await fetch(API+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+token}});const u=await r.json();if(!r.ok)throw Error('Please sign in again.');currentUserEmail=String(u.email||'').trim().toLowerCase();authReady=true;window.MYWORLD_DIAGNOSTICS_AUTH_READY?.(currentUserEmail);lbInit();loadHomeWalletBalance();updateComingSoonRoomAccess();const adminLink=$('adminDashboardLink');if(adminLink)adminLink.hidden=currentUserEmail!==ADMIN_EMAIL;navigate();await handlePaystackReturn();loadMyNotifications();const first=(u.user_metadata?.full_name||u.user_metadata?.name||u.email?.split('@')[0]||'there').trim().split(/\s+/)[0];$('welcome').textContent='Welcome back, '+first;$('accountEmail').textContent='Signed in as '+(u.email||'MyWorld member')}
 $('changePassword').addEventListener('click',async()=>{const a=$('newPassword').value,b=$('confirmPassword').value;if(a.length<8){$('securityStatus').textContent='Use at least 8 characters.';return}if(a!==b){$('securityStatus').textContent='The passwords do not match.';return}const btn=$('changePassword');btn.disabled=true;btn.textContent='Updating…';try{const r=await fetch(API+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({password:a})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.msg||d.message||'Password could not be updated.');$('newPassword').value='';$('confirmPassword').value='';$('securityStatus').textContent='Password updated successfully.'}catch(e){$('securityStatus').textContent=e.message}finally{btn.disabled=false;btn.textContent='Update password'}});
 $('signOut').addEventListener('click',async()=>{const b=$('signOut');b.disabled=true;b.textContent='Signing out…';try{if(token)await fetch(API+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token}})}finally{localStorage.removeItem(STORE);location.replace('auth.html')}});
 boot().catch(e=>{localStorage.removeItem(STORE);$('accountStatus').textContent=e.message;setTimeout(()=>location.replace('auth.html'),1200)});
