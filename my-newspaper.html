@@ -45,10 +45,73 @@ $('clear').onclick=()=>{if(!confirm('Clear this article and its selected photos?
 try{const d=JSON.parse(localStorage.getItem('myworld-newspaper-draft')||'null');if(d){fields.forEach(id=>{if(d[id]!==undefined)$(id).value=d[id]});photos=d.photos||[];renderPhotos()}}catch(e){}
 update();
 function wrapText(ctx,text,max){const words=text.split(/\s+/),lines=[];let line='';for(const w of words){const test=line?line+' '+w:w;if(ctx.measureText(test).width>max&&line){lines.push(line);line=w}else line=test}if(line)lines.push(line);return lines}
-$('generate').onclick=async()=>{update();const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),W=1600,pad=105,col=W-pad*2;canvas.width=W;canvas.height=6000;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,2200);let y=105;ctx.fillStyle='#151515';ctx.font='bold 35px Arial';ctx.fillText(pubName().toUpperCase(),pad,y);y+=25;ctx.fillRect(pad,y,col,5);y+=35;ctx.font='22px Arial';ctx.fillStyle='#555';ctx.fillText($('section').value.toUpperCase()+'  •  '+new Date().toLocaleDateString(),pad,y);y+=65;ctx.fillStyle='#151515';ctx.font='bold 76px Georgia';for(const line of wrapText(ctx,$('headline').value||'Untitled story',col)){ctx.fillText(line,pad,y);y+=83}y+=8;ctx.font='34px Georgia';ctx.fillStyle='#444';for(const line of wrapText(ctx,$('subhead').value||'',col)){ctx.fillText(line,pad,y);y+=43}y+=22;ctx.font='bold 20px Arial';ctx.fillStyle='#555';ctx.fillText(('BY '+($('author').value||'STAFF WRITER')+'  •  '+($('dateline').value||'LOCATION')).toUpperCase(),pad,y);y+=35;
-if(photos[0]){const im=new Image();im.src=photos[0].url;await new Promise(res=>{im.onload=res;im.onerror=res});if(im.naturalWidth){const h=Math.min(540,col*im.naturalHeight/im.naturalWidth);ctx.drawImage(im,pad,y,col,h);y+=h+25}}
-ctx.font='20px Arial';ctx.fillStyle='#666';for(const line of wrapText(ctx,$('caption').value,col)){ctx.fillText(line,pad,y);y+=27}y+=18;ctx.fillStyle='#222';ctx.font='29px Georgia';const paras=$('bodyText').value.split(/\n+/).filter(Boolean);for(const para of paras){for(const line of wrapText(ctx,para,col)){ctx.fillText(line,pad,y);y+=39}y+=20}
-ctx.fillStyle='#8b1d1d';ctx.font='bold 18px Arial';ctx.fillText('INDEPENDENT MOCKUP · NOT AFFILIATED WITH OR ENDORSED BY ANY PUBLISHER',pad,canvas.height-85);ctx.fillStyle='#777';ctx.font='16px Arial';ctx.fillText($('sourceNote').value?'SOURCE NOTE: '+$('sourceNote').value:'MYWORLD EDITORIAL STUDIO',pad,canvas.height-48);
-const a=document.createElement('a');a.download='myworld-newspaper.png';a.href=canvas.toDataURL('image/png');a.click();$('download').disabled=false;$('download').onclick=()=>a.click()};
-$('print').onclick=()=>window.print();
+$('generate').onclick=async()=>{
+ update();
+ const W=1600,pad=112,gap=54,col=(W-pad*2-gap)/2,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ canvas.width=W;canvas.height=7200;
+ const ink='#172033',muted='#596579',rule='#d8dee8',accent=(()=>{const v=$('publication').value.toLowerCase();return v.includes('bbc')?'#bb1919':v.includes('cnn')?'#c8102e':v.includes('reuters')?'#f36f21':v.includes('al jazeera')?'#b49a55':v.includes('pbs')?'#1768a8':v.includes('world news')?'#1769aa':'#2456a6'})();
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,canvas.height);
+ let y=104;
+ // Masthead and edition furniture
+ ctx.fillStyle=accent;ctx.fillRect(pad,y-34,12,88);
+ ctx.fillStyle=ink;ctx.font='bold 62px Georgia';ctx.fillText(pubName().toUpperCase(),pad+32,y+13);
+ ctx.textAlign='right';ctx.font='bold 18px Arial';ctx.fillStyle=muted;ctx.fillText('INDEPENDENT EDITION',W-pad,y-3);ctx.font='17px Arial';ctx.fillText(new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'}),W-pad,y+27);ctx.textAlign='left';
+ y+=75;ctx.fillStyle=accent;ctx.fillRect(pad,y,W-pad*2,8);y+=35;
+ ctx.font='bold 19px Arial';ctx.fillStyle=accent;ctx.fillText($('section').value.toUpperCase()+'  /  SPECIAL REPORT',pad,y);
+ ctx.textAlign='right';ctx.fillStyle=muted;ctx.font='16px Arial';ctx.fillText(($('dateline').value||'GLOBAL DESK').toUpperCase(),W-pad,y);ctx.textAlign='left';y+=65;
+ // Headline hierarchy
+ const headline=$('headline').value.trim()||'Your headline will appear here';
+ ctx.fillStyle=ink;ctx.font='bold 88px Georgia';const hlines=wrapText(ctx,headline,W-pad*2);
+ hlines.forEach(line=>{ctx.fillText(line,pad,y);y+=96});
+ y+=4;ctx.fillStyle=accent;ctx.fillRect(pad,y,150,7);y+=36;
+ ctx.font='38px Georgia';ctx.fillStyle='#465166';wrapText(ctx,$('subhead').value||'A clear summary of the most important development.',W-pad*2).forEach(line=>{ctx.fillText(line,pad,y);y+=49});
+ y+=18;ctx.fillStyle=rule;ctx.fillRect(pad,y,W-pad*2,2);y+=31;
+ ctx.font='bold 18px Arial';ctx.fillStyle=ink;ctx.fillText(('BY '+($('author').value||'STAFF WRITER')).toUpperCase(),pad,y);
+ ctx.font='17px Arial';ctx.fillStyle=muted;ctx.fillText(($('dateline').value||'LOCATION').toUpperCase(),pad+Math.min(560,ctx.measureText(('BY '+($('author').value||'STAFF WRITER')).toUpperCase()).width+35),y);
+ y+=32;
+ // Lead photograph, with full-width crop
+ if(photos[0]){
+  const im=new Image();im.src=photos[0].url;await new Promise(res=>{im.onload=res;im.onerror=res});
+  if(im.naturalWidth){const h=Math.min(690,(W-pad*2)*im.naturalHeight/im.naturalWidth);ctx.save();ctx.beginPath();ctx.rect(pad,y,W-pad*2,h);ctx.clip();const scale=Math.max((W-pad*2)/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;ctx.drawImage(im,pad+((W-pad*2)-iw)/2,y+(h-ih)/2,iw,ih);ctx.restore();y+=h+13}
+ }
+ ctx.fillStyle=muted;ctx.font='16px Arial';wrapText(ctx,$('caption').value||'PHOTO: IMAGE SUPPLIED BY THE EDITOR',W-pad*2).forEach(line=>{ctx.fillText(line,pad,y);y+=22});y+=28;
+ ctx.fillStyle=rule;ctx.fillRect(pad,y,W-pad*2,2);y+=34;
+ // Editorial body set in balanced newspaper columns
+ const paragraphs=$('bodyText').value.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+ const leftX=pad,rightX=pad+col+gap,topY=y;let ys=[topY,topY],column=0;
+ ctx.font='25px Georgia';ctx.fillStyle='#273244';
+ const lineH=37;
+ const drawPara=(para)=>{
+  const words=para.split(/\s+/);let line='';
+  for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>col-4&&line){ctx.fillText(line,column?rightX:leftX,ys[column]);ys[column]+=lineH;line=word}else line=test}
+  if(line){ctx.fillText(line,column?rightX:leftX,ys[column]);ys[column]+=lineH}
+  ys[column]+=20;
+ };
+ if(!paragraphs.length)paragraphs.push('Your article text will appear here. Add a carefully reported story with clear paragraphs, verified details and attributed quotations.');
+ paragraphs.forEach((p,i)=>{
+  // Balance by moving to the next column once the current column is substantially longer
+  if(column===0&&ys[0]-topY>Math.max(900,(paragraphs.length*210)))column=1;
+  drawPara(p);
+  if(i===0&&column===0&&ys[0]-topY>1100)column=1;
+ });
+ // Additional photographs are placed as editorial inserts beneath the columns
+ let bottom=Math.max(ys[0],ys[1])+18;
+ if(photos.length>1){
+  const imageY=bottom+10,thumbW=(W-pad*2-28)/2;
+  for(let i=1;i<Math.min(photos.length,3);i++){
+   const im=new Image();im.src=photos[i].url;await new Promise(res=>{im.onload=res;im.onerror=res});
+   if(im.naturalWidth){const x=pad+(i-1)*(thumbW+28),h=thumbW*.52;ctx.save();ctx.beginPath();ctx.rect(x,imageY,thumbW,h);ctx.clip();const scale=Math.max(thumbW/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;ctx.drawImage(im,x+(thumbW-iw)/2,imageY+(h-ih)/2,iw,ih);ctx.restore();ctx.fillStyle=muted;ctx.font='15px Arial';ctx.fillText('PHOTO '+i,x,imageY+h+24)}}
+  bottom=imageY+thumbW*.52+65;
+ }
+ // Source line and publication footer
+ y=bottom+28;ctx.fillStyle=rule;ctx.fillRect(pad,y,W-pad*2,2);y+=32;
+ ctx.fillStyle=muted;ctx.font='16px Arial';const source=$('sourceNote').value.trim();if(source)wrapText(ctx,'EDITOR’S NOTE / SOURCES: '+source,W-pad*2).forEach(line=>{ctx.fillText(line,pad,y);y+=23});
+ y+=20;ctx.fillStyle=accent;ctx.fillRect(pad,y,W-pad*2,5);y+=31;
+ ctx.fillStyle=ink;ctx.font='bold 17px Arial';ctx.fillText(pubName().toUpperCase(),pad,y);
+ ctx.textAlign='right';ctx.fillStyle=muted;ctx.font='14px Arial';ctx.fillText('INDEPENDENT MOCKUP · NOT AN OFFICIAL PUBLISHER EDITION',W-pad,y);ctx.textAlign='left';
+ // Crop the export to the actual content height
+ const finalCanvas=document.createElement('canvas');finalCanvas.width=W;finalCanvas.height=y+65;finalCanvas.getContext('2d').drawImage(canvas,0,0,W,y+65,0,0,W,y+65);
+ const a=document.createElement('a');a.download='myworld-newspaper.png';a.href=finalCanvas.toDataURL('image/png');a.click();
+ $('download').disabled=false;$('download').onclick=()=>a.click();
+};$('print').onclick=()=>window.print();
 </script></body></html>
