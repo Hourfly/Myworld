@@ -79,6 +79,23 @@ function selectedPublication(){return publicationData.find(p=>p.value===$('publi
 function publisherIdentity(){const p=selectedPublication(),name=pubName();let mark=p.mark;if(p.value==='Custom publication')mark=name.split(/\s+/).map(x=>x[0]).join('').slice(0,3).toUpperCase();return {...p,name,mark}}
 function logoUrl(p){return p.domain?'https://www.google.com/s2/favicons?domain='+encodeURIComponent(p.domain)+'&sz=128':''}
 function renderPublisherOptions(){const box=$('publisherOptions');box.innerHTML='';publicationData.forEach(p=>{if(![...$('publication').options].some(o=>o.value===p.value)){const option=document.createElement('option');option.value=p.value;option.textContent=p.value;$('publication').appendChild(option)}const b=document.createElement('button');b.type='button';b.className='publisher-option';b.dataset.value=p.value;const img=document.createElement('img');img.alt=p.name+' website logo';img.src=logoUrl(p);img.hidden=!p.domain;const mark=document.createElement('span');mark.className='publisher-mark';mark.textContent=p.mark;mark.style.background=p.bg;mark.hidden=false;img.onerror=()=>{img.hidden=true};const name=document.createElement('span');name.textContent=p.name;b.append(img,mark,name);b.onclick=()=>{$('publication').value=p.value;update();$('publisherPicker').open=false};box.appendChild(b)})}
+function update(){
+ const pub=publisherIdentity();
+ $('customWrap').hidden=$('publication').value!=='Custom publication';
+ updatePublisherBrand();
+ $('pSection').textContent=$('section').value.toUpperCase();
+ $('pDate').textContent=new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+ $('pHeadline').textContent=$('headline').value.trim()||'Your headline will appear here';
+ $('pDeck').textContent=$('subhead').value.trim()||'Your subheadline will appear here, introducing the central point of your story.';
+ $('pByline').textContent='BY THOMAS THEODORE'+($('dateline').value.trim()?' · '+$('dateline').value.trim().toUpperCase():'');
+ $('pCaption').textContent=photos.length?($('caption').value.trim()||'PHOTO: IMAGE SUPPLIED BY THE EDITOR'):'';
+ const hero=$('pHero');
+ if(photos[0]){hero.src=photos[0].url;hero.hidden=false}else{hero.removeAttribute('src');hero.hidden=true}
+ const secondary=$('pSecondary');secondary.innerHTML='';
+ photos.slice(1,3).forEach((p,i)=>{const img=document.createElement('img');img.src=p.url;img.alt='Article photograph '+(i+2);secondary.appendChild(img)});
+ $('pBody').textContent=$('bodyText').value.trim()||'Your article text will appear here. Add paragraphs in the editor to build your story.';
+ $('pSource').textContent=$('sourceNote').value.trim()?'EDITOR’S NOTE: '+$('sourceNote').value.trim():'';
+}
 function updatePublisherBrand(){const b=publisherIdentity();$('publisherMark').textContent=b.mark;$('publisherMark').style.background=b.bg;$('publisherName').textContent=b.name;$('pPubName').textContent=b.name.toUpperCase();$('pPubMark').textContent=b.mark;$('pPubMark').style.background=b.bg;const logo=$('pPubLogo');logo.src=logoUrl(b);logo.hidden=!b.domain;logo.onerror=()=>{logo.hidden=true};document.querySelectorAll('.publisher-option').forEach(el=>el.classList.toggle('active',el.dataset.value===b.value))}
 $('publisherPicker').addEventListener('toggle',()=>$('pickerToggle').textContent=$('publisherPicker').open?'⌃':'⌄');
 renderPublisherOptions();
