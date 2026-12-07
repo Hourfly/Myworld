@@ -138,7 +138,7 @@ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 <button class="mw-back" id="mwBack" type="button" aria-label="Go back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h11"/></svg></button>
 <a class="mw-brand" href="/index.html#home" aria-label="MyWorld home"><img class="mw-logo-dark" src="/assets/myworld-logo-dark.svg" alt="MyWorld"><img class="mw-logo-light" src="/assets/myworld-logo.svg" alt="MyWorld"></a>
 <span class="mw-room-label">BM TOOLS</span>
-<a class="mw-action" href="/index.html#notifications" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a>
+<a class="mw-action" href="/index.html#inbox" aria-label="Open MyWorld inbox and notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a>
 <button class="mw-action" id="mwMenuButton" type="button" aria-label="Open MyWorld menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 </header>
 
@@ -169,17 +169,40 @@ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
  <div class="foot">BM Tools <span>·</span> MyWorld</div>
 </main>
 <script>
-document.getElementById("backButton").addEventListener("click",function(){if(window.history.length>1){window.history.back()}else{window.location.href="/index.html"}});
-</script>
-<script>
 (function(){
  const back=document.getElementById('mwBack');
- back?.addEventListener('click',()=>{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1)history.back();else location.href='/index.html#home'});
- const backdrop=document.getElementById('menuBackdrop'),drawer=document.getElementById('menuDrawer'),open=document.getElementById('mwMenuButton'),close=document.getElementById('menuClose');
- function show(){drawer?.classList.add('open');backdrop?.classList.add('open');drawer?.setAttribute('aria-hidden','false');open?.setAttribute('aria-expanded','true');document.body.classList.add('menu-open')}
- function hide(){drawer?.classList.remove('open');backdrop?.classList.remove('open');drawer?.setAttribute('aria-hidden','true');open?.setAttribute('aria-expanded','false');document.body.classList.remove('menu-open')}
- open?.addEventListener('click',show);close?.addEventListener('click',hide);backdrop?.addEventListener('click',hide);
- document.querySelectorAll('[data-menu-route]').forEach(item=>item.addEventListener('click',()=>{location.href='/index.html#menu-'+item.dataset.menuRoute}));
+ const open=document.getElementById('mwMenuButton');
+ const backdrop=document.getElementById('menuBackdrop');
+ const drawer=document.getElementById('menuDrawer');
+ const close=document.getElementById('menuClose');
+ back?.addEventListener('click',()=>{
+   if(document.referrer && new URL(document.referrer).origin===location.origin && history.length>1) history.back();
+   else location.assign('/index.html#home');
+ });
+ function show(){
+   drawer?.classList.add('open');backdrop?.classList.add('open');
+   drawer?.setAttribute('aria-hidden','false');open?.setAttribute('aria-expanded','true');
+   document.body.classList.add('menu-open');
+ }
+ function hide(){
+   drawer?.classList.remove('open');backdrop?.classList.remove('open');
+   drawer?.setAttribute('aria-hidden','true');open?.setAttribute('aria-expanded','false');
+   document.body.classList.remove('menu-open');
+ }
+ open?.addEventListener('click',show);
+ close?.addEventListener('click',hide);
+ backdrop?.addEventListener('click',hide);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+ document.querySelectorAll('[data-menu-route]').forEach(item=>item.addEventListener('click',()=>{
+   location.assign('/index.html#menu-'+item.dataset.menuRoute);
+ }));
+ const syncTheme=()=>{
+   const theme=localStorage.getItem('myworld-theme');
+   if(theme==='light'||theme==='dark')document.documentElement.dataset.theme=theme;
+ };
+ syncTheme();
+ window.addEventListener('storage',e=>{if(e.key==='myworld-theme')syncTheme()});
+ window.addEventListener('pageshow',syncTheme);
 })();
 </script><div class="menu-backdrop" id="menuBackdrop"></div>
 <aside class="menu-drawer" id="menuDrawer" aria-label="MyWorld menu" aria-hidden="true"><div class="menu-head"><div><p class="eyebrow" style="margin-bottom:4px">YOUR DIGITAL WORLD</p><h2>MyWorld Menu</h2></div><button class="menu-close" id="menuClose" type="button" aria-label="Close menu">×</button></div>
@@ -202,22 +225,10 @@ document.getElementById("backButton").addEventListener("click",function(){if(win
 <button class="menu-link" data-menu-route="security"><span class="mi">🔐</span><span><strong>Security & Verification</strong><small>Account protection and identity checks</small></span><span class="arrow">›</span></button>
 <div class="menu-notice">MyWorld Cards are checked and credited automatically when redeemed. Other financial services follow their own secure payment and approval workflows. Trading practice uses virtual funds only.</div></aside>
 <nav class="bottom-nav" aria-label="Main navigation">
-<a class="tab active" href="/index.html#home" data-route="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Home</span></a>
-<a class="tab" href="/index.html#projects" data-route="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>Projects</span></a>
+<a class="tab" href="/index.html#home" data-route="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Home</span></a>
+<a class="tab active" href="/index.html#projects" data-route="projects" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>Projects</span></a>
 <a class="tab" href="/index.html#inbox" data-route="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m4 6 8 7 8-7"/></svg><span>Inbox</span></a>
 <a class="tab" href="/index.html#marketplace" data-route="marketplace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18l-1.5-5h-15L3 9Z"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg><span>LoveBox</span></a>
 <a class="tab" href="/index.html#settings" data-route="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 1-14 0 7 7 0 0 1 14 0"/></svg><span>Settings</span></a>
-</nav><script>
-(function(){
- const back=document.getElementById('mwBack'),open=document.getElementById('mwMenuButton');
- const backdrop=document.getElementById('menuBackdrop'),drawer=document.getElementById('menuDrawer'),close=document.getElementById('menuClose');
- back?.addEventListener('click',()=>{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1)history.back();else location.href='/index.html#home'});
- function show(){drawer?.classList.add('open');backdrop?.classList.add('open');drawer?.setAttribute('aria-hidden','false');open?.setAttribute('aria-expanded','true');document.body.classList.add('menu-open')}
- function hide(){drawer?.classList.remove('open');backdrop?.classList.remove('open');drawer?.setAttribute('aria-hidden','true');open?.setAttribute('aria-expanded','false');document.body.classList.remove('menu-open')}
- open?.addEventListener('click',show);close?.addEventListener('click',hide);backdrop?.addEventListener('click',hide);
- document.querySelectorAll('[data-menu-route]').forEach(item=>item.addEventListener('click',()=>{location.href='/index.html#menu-'+item.dataset.menuRoute}));
- const syncTheme=()=>{const t=localStorage.getItem('myworld-theme');if(t)document.documentElement.dataset.theme=t};
- syncTheme();window.addEventListener('storage',e=>{if(e.key==='myworld-theme')syncTheme()});
-})();
-</script></body>
+</nav></body>
 </html>
