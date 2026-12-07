@@ -13,7 +13,7 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88
 @media(max-width:850px){.layout{grid-template-columns:1fr}.preview-shell{position:static}.paper{padding:16px}.paper .body{column-count:1}}@media(max-width:420px){.publisher-options{grid-template-columns:1fr}.two{grid-template-columns:1fr}.wrap{padding:0 12px}.panel{padding:15px}.paper h1{font-size:26px}}
 
 /* MyWorld native application shell */
-:root{--nav-h:70px}
+:root{--nav-h:70px;--page:var(--bg);--card:var(--panel);--text:var(--ink);--violet:var(--accent)}
 body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 .mw-topbar{position:sticky;top:0;z-index:20;min-height:66px;padding:9px max(14px,calc((100% - 1000px)/2));display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
 .mw-topbar .mw-back,.mw-topbar .mw-action{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--ink);cursor:pointer}
