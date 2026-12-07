@@ -68,7 +68,9 @@ html[data-theme="light"] .mw-eta .muted{color:#60738e!important}
 html[data-theme="light"] .mw-eta-icon{background:#d1e4ff!important;color:#1756ad}
 .leaflet-container{font:12px Inter,system-ui,sans-serif}
 @media(max-width:600px){.wrap{padding:0 12px 38px!important}.mw-header{margin:0 -12px 14px!important;min-height:72px}.mw-logo{width:46px;height:46px}.mw-brand{font-size:21px!important}#map{height:310px!important}.mw-steps{gap:0}.mw-step{font-size:9px}.mw-step i{width:31px;height:31px}.mw-eta strong{font-size:16px}}
-</style></head><body><main class="wrap">
+</style>  <link rel="stylesheet" href="/browser-compat.css">
+  <script src="/browser-compat.js"></script>
+</head><body><main class="wrap">
 <header class="mw-header"><svg class="mw-logo" viewBox="0 0 64 64" fill="none"><circle cx="29" cy="32" r="24" stroke="#55C8FF" stroke-width="3"/><path d="M5 32h48M29 8c-8 8-11 16-11 24s3 16 11 24m0-48c8 8 11 16 11 24s-3 16-11 24M10 18h38M10 46h38" stroke="#55C8FF" stroke-width="2"/><path d="M47 8c-7 0-12 5-12 12 0 9 12 21 12 21s12-12 12-21c0-7-5-12-12-12Z" fill="#0755ed"/><circle cx="47" cy="20" r="4" fill="white"/></svg><div class="mw-brand">MyWorld<small>Live Tracking</small></div></header>
 <div id="trackingLoader" class="tracking-loader" role="status" aria-live="polite"><div class="tracking-loader-card"><div class="tracking-spinner"></div><h2>Tracking your shipment</h2><p>Verifying your details and preparing your shipment map…</p></div></div><div id="feedToast" class="toast"><small>SHIPMENT UPDATE</small><b id="toastMessage"></b></div>
 <section class="panel" id="gate"><h1>Track your shipment</h1><p class="muted">Enter the shipment password provided by the sender.</p><form id="accessForm"><div class="field" id="codeField"><label>Tracking code</label><input id="code" autocomplete="off"></div><div class="field" id="passwordField"><label>Shipment password</label><input id="password" type="password" autocomplete="current-password"></div><button class="btn">View shipment</button></form><p id="error" class="status"></p></section>
