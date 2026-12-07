@@ -1,0 +1,16 @@
+/* Shared baseline for browsers with differing default styles and viewport handling. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+*, *::before, *::after { -webkit-tap-highlight-color: transparent; }
+img, video, canvas { max-width: 100%; }
+button, input, select, textarea { font: inherit; }
+button, [role="button"] { touch-action: manipulation; }
+@supports not (height: 100dvh) {
+  .menu-drawer, .mw-community-spotlight-dialog { max-height: 100vh; }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .bottom-nav, .menu-drawer, .panel { background-color: var(--card, #141a2e); }
+}
+@supports not (color: color-mix(in srgb, white, black)) {
+  .bottom-nav { background-color: var(--card, #141a2e); }
+  .notification-item.unread { background-color: var(--card, #141a2e); }
+}
