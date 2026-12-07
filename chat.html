@@ -105,7 +105,8 @@ async function boot(){if(!shipmentId){showError('A shipment reference is missing
 async function sendImage(file){if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>4*1024*1024){showError('Choose a JPG, PNG or WebP image up to 4 MB.');return}$('sendButton').disabled=true;try{const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});const uploaded=await api('chat-upload',{image_data:dataUrl});await api('chat-send',{image_path:uploaded.path});await refresh()}catch(e){showError(e.message)}finally{$('sendButton').disabled=false;$('imageInput').value=''}}$('imageInput').addEventListener('change',e=>sendImage(e.target.files?.[0]));
 $('composer').addEventListener('submit',async e=>{e.preventDefault();const input=$('messageInput'),message=input.value.trim();if(!message)return;$('sendButton').disabled=true;try{await api('chat-send',{message});input.value='';input.style.height='44px';await refresh()}catch(e){showError(e.message)}finally{$('sendButton').disabled=false;input.focus()}});
 $('messageInput').addEventListener('input',()=>{$('messageInput').style.height='44px';$('messageInput').style.height=Math.min($('messageInput').scrollHeight,120)+'px'});
-$('backLink').href=chatMode==='owner'?'index.html#inbox':'track.html';
+$('backLink').href=chatMode==='owner'?'index.html#inbox':'#';
+$('backLink').addEventListener('click',e=>{if(chatMode==='recipient'){e.preventDefault();if(window.parent!==window)window.parent.postMessage({type:'myworld-recipient-chat-close'},location.origin)}});
 window.addEventListener('pagehide',()=>{if(timer)clearInterval(timer)});
 boot();
 </script>
