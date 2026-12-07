@@ -135,7 +135,7 @@ function updateProgress(){const s=shipmentData,now=Date.now(),start=new Date(s.d
 const chatModal=document.getElementById('recipientChatModal'),chatFrame=document.getElementById('recipientChatFrame'),chatButton=document.getElementById('chatLink');
 function closeRecipientChat(){chatModal.style.display='none';chatModal.setAttribute('aria-hidden','true');chatFrame.src='about:blank';document.body.style.overflow=''}
 chatButton.addEventListener('click',e=>{e.preventDefault();if(!shipmentData||!accessToken){document.getElementById('error').textContent='Open the shipment with its password before messaging the company.';return}chatFrame.src='chat.html?shipment_id='+encodeURIComponent(shipmentData.id)+'&mode=recipient';chatModal.style.display='flex';chatModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'});
-document.getElementById('closeRecipientChat').addEventListener('click',closeRecipientChat);
+document.getElementById('closeRecipientChat').addEventListener('click',closeRecipientChat);window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='myworld-recipient-chat-close')closeRecipientChat()});
 chatModal.addEventListener('click',e=>{if(e.target===chatModal)closeRecipientChat()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&chatModal.style.display==='flex')closeRecipientChat()});
 if(qr){document.getElementById('accessForm').requestSubmit()}else{restoreRecipientSession()}
