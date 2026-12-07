@@ -73,6 +73,17 @@ html[data-chat-mode="recipient"] .notice{background:#eaf3ff!important;color:#365
 html[data-chat-mode="recipient"] .back{font-size:0;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#edf2fa;color:#1b4e93}
 html[data-chat-mode="recipient"] .back:before{content:"×";font-size:24px}
 html[data-chat-mode="recipient"] .messages{min-height:0}
+</style><style id="mw-chat-normal-conversation">
+html:not([data-chat-mode="recipient"]) body{background:var(--mw-shell-bg,#f3f6fc)!important;color:var(--mw-shell-text,#172033)!important}
+html:not([data-chat-mode="recipient"]) .chat-app{height:calc(100dvh - 134px);max-width:1000px;margin:0 auto;background:var(--mw-shell-card,#fff);border-left:1px solid var(--mw-shell-line,#e1e7f0);border-right:1px solid var(--mw-shell-line,#e1e7f0)}
+html:not([data-chat-mode="recipient"]) .header{background:var(--mw-shell-card,#fff);border-color:var(--mw-shell-line,#e1e7f0);color:var(--mw-shell-text,#172033)}
+html:not([data-chat-mode="recipient"]) .identity strong{color:var(--mw-shell-text,#172033)}
+html:not([data-chat-mode="recipient"]) .identity small{color:var(--mw-shell-muted,#68758c)}
+html:not([data-chat-mode="recipient"]) .notice{background:color-mix(in srgb,var(--mw-shell-card,#fff) 90%,#5275e8 10%);color:var(--mw-shell-muted,#68758c)}
+html:not([data-chat-mode="recipient"]) .messages{background-color:var(--mw-shell-bg,#f3f6fc)}
+html:not([data-chat-mode="recipient"]) .composer{background:var(--mw-shell-card,#fff);border-color:var(--mw-shell-line,#e1e7f0)}
+html:not([data-chat-mode="recipient"]) .composer textarea{background:var(--mw-shell-bg,#f3f6fc);color:var(--mw-shell-text,#172033);border-color:var(--mw-shell-line,#e1e7f0)}
+html:not([data-chat-mode="recipient"]) .mw-topbar .mw-back,html:not([data-chat-mode="recipient"]) .mw-topbar .mw-action{color:var(--mw-shell-text,#172033)}
 </style></head>
 <body><header class="mw-topbar">
 <button class="mw-back" id="mwBack" type="button" aria-label="Go back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h11"/></svg></button>
