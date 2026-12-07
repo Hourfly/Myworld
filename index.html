@@ -204,7 +204,9 @@ window.addEventListener("offline",function(){add("Network offline","The browser 
 var originalFetch=window.fetch;window.fetch=function(){var args=arguments;return originalFetch.apply(this,args).then(function(response){if(!response.ok&&response.status>=500){var u="";try{var p=new URL(typeof args[0]==="string"?args[0]:args[0].url,location.href);u=p.origin+p.pathname}catch(_){}add("Server request failed","HTTP "+response.status+" "+response.statusText+" · "+u,"A server returned an error response. Response body omitted to protect private data.")}return response}).catch(function(error){var u="";try{var raw=typeof args[0]==="string"?args[0]:args[0].url,p=new URL(raw,location.href);u=p.origin+p.pathname}catch(_){}add("Network request failed",error&&error.message||safe(error),u);throw error})};
 })();
 </script>
-<style>.nx-provider-note{display:grid;gap:5px;padding:13px 15px;margin:0 0 16px;border:1px solid #c9bfff55;border-radius:14px;background:linear-gradient(110deg,rgba(145,126,255,.10),rgba(79,209,197,.07))}.nx-provider-note strong{font-size:12px;color:var(--nx-ink)}.nx-provider-note span{font-size:11px;line-height:1.55;color:var(--nx-muted)}</style></head>
+<style>.nx-provider-note{display:grid;gap:5px;padding:13px 15px;margin:0 0 16px;border:1px solid #c9bfff55;border-radius:14px;background:linear-gradient(110deg,rgba(145,126,255,.10),rgba(79,209,197,.07))}.nx-provider-note strong{font-size:12px;color:var(--nx-ink)}.nx-provider-note span{font-size:11px;line-height:1.55;color:var(--nx-muted)}</style>  <link rel="stylesheet" href="/browser-compat.css">
+  <script src="/browser-compat.js"></script>
+</head>
 <body>
 <div class="app">
 <header class="topbar">
