@@ -1,7 +1,30 @@
 {
-  "id": "/", "name": "MyWorld", "short_name": "MyWorld",
+  "id": "/",
+  "name": "MyWorld",
+  "short_name": "MyWorld",
   "description": "Track, connect and explore with MyWorld.",
-  "start_url": "/index.html", "scope": "/", "display": "standalone",
-  "orientation": "portrait", "background_color": "#071c39", "theme_color": "#087f9f",
-  "icons": [{"src": "/assets/myworld-rabbit-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
+  "background_color": "#071c39",
+  "theme_color": "#087f9f",
+  "icons": [
+    {
+      "src": "/assets/myworld-rabbit-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/myworld-rabbit-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
 }
