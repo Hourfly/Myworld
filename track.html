@@ -80,6 +80,38 @@ html,html[data-theme],html[data-theme="dark"],html[data-theme="light"],body,html
 #trackingLoader .tracking-loader-card{background:#fff!important;color:#182335!important;border-color:#dfe5ed!important}
 #trackingLoader .tracking-loader-card p{color:#66758a!important}
 .toast{background:#fff!important;color:#182335!important;border-color:#dfe5ed!important}
+
+/* Carrier-only tracking header refinement: prominent carrier mark, no blue banner */
+.carrier-brand-header:not([hidden]){
+  min-height:112px!important;
+  margin:0 0 18px!important;
+  padding:14px 2px!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.carrier-brand-header .carrier-brand-logo{
+  display:block;
+  width:auto!important;
+  height:auto!important;
+  max-width:min(360px,84vw)!important;
+  max-height:86px!important;
+  object-fit:contain!important;
+  object-position:left center!important;
+}
+.carrier-brand-header .carrier-brand-initials{
+  width:72px!important;
+  height:72px!important;
+  border-radius:16px!important;
+  font-size:26px!important;
+}
+@media(max-width:600px){
+  .carrier-brand-header:not([hidden]){min-height:96px!important;padding:10px 2px!important;margin-bottom:14px!important}
+  .carrier-brand-header .carrier-brand-logo{max-width:88vw!important;max-height:76px!important}
+}
 </style>  <link rel="stylesheet" href="/browser-compat.css">
   <script src="/browser-compat.js"></script>
 </head><body><main class="wrap">
