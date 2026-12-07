@@ -84,7 +84,42 @@ html:not([data-chat-mode="recipient"]) .messages{background-color:var(--mw-shell
 html:not([data-chat-mode="recipient"]) .composer{background:var(--mw-shell-card,#fff);border-color:var(--mw-shell-line,#e1e7f0)}
 html:not([data-chat-mode="recipient"]) .composer textarea{background:var(--mw-shell-bg,#f3f6fc);color:var(--mw-shell-text,#172033);border-color:var(--mw-shell-line,#e1e7f0)}
 html:not([data-chat-mode="recipient"]) .mw-topbar .mw-back,html:not([data-chat-mode="recipient"]) .mw-topbar .mw-action{color:var(--mw-shell-text,#172033)}
-</style></head>
+<style id="mw-chat-room-redesign">
+/* Unified, full-height MyWorld conversation layout */
+html,body{height:100%;min-height:0}
+body{display:flex;flex-direction:column;padding-bottom:0!important;overflow:hidden}
+.mw-topbar{flex:none;min-height:64px}
+.chat-app{width:100%;max-width:1000px;min-height:0;height:auto!important;flex:1;margin:0 auto 78px!important;display:flex;flex-direction:column;overflow:hidden;border:0!important;border-radius:0;background:var(--mw-shell-card,#fff)}
+.chat-app>.header{height:68px;min-height:68px;padding:10px 16px;gap:12px;border-bottom:1px solid var(--mw-shell-line,#e1e7f0);box-shadow:0 2px 12px #17203308}
+.chat-app>.header .back{width:38px;height:38px;display:grid;place-items:center;padding:0;border-radius:12px;background:var(--mw-shell-bg,#f3f6fc);font-size:25px;color:var(--mw-shell-text,#172033)}
+.chat-app .avatar{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#e7efff,#dce8ff);color:#245ac7;box-shadow:inset 0 0 0 1px #245ac71a}
+.chat-app .identity strong{font-size:14px;font-weight:800;letter-spacing:-.2px}
+.chat-app .identity small{font-size:10px;line-height:1.35}
+.chat-app .header-actions{display:none}
+.chat-app .notice{padding:7px 12px;background:color-mix(in srgb,var(--mw-shell-card,#fff) 92%,#5275e8 8%);font-size:10px;letter-spacing:.1px}
+.chat-app .messages{flex:1;min-height:0;overscroll-behavior:contain;padding:18px clamp(12px,3vw,28px) 22px;background:var(--mw-shell-bg,#f3f6fc);background-image:radial-gradient(color-mix(in srgb,var(--mw-shell-muted,#68758c) 10%,transparent) 1px,transparent 1px);background-size:20px 20px}
+.chat-app .day{margin:5px 0 20px}
+.chat-app .day span{padding:6px 12px;border:1px solid var(--mw-shell-line,#e1e7f0);border-radius:20px;background:var(--mw-shell-card,#fff);color:var(--mw-shell-muted,#68758c);font-size:10px;font-weight:650}
+.chat-app .message-row{margin:10px 0}
+.chat-app .bubble{max-width:min(82%,560px);padding:11px 13px 8px;border:1px solid var(--mw-shell-line,#e1e7f0);border-radius:17px 17px 17px 5px;background:var(--mw-shell-card,#fff);color:var(--mw-shell-text,#172033);box-shadow:0 3px 12px #1720330a}
+.chat-app .message-row.mine .bubble{border-color:#c7ead8;background:linear-gradient(145deg,#e7f8ef,#d9f2e5);color:#173c2b;border-radius:17px 17px 5px 17px}
+.chat-app .message-text{font-size:14px;line-height:1.55}
+.chat-app .meta{margin-top:6px;font-size:9px;opacity:.78}
+.chat-app .composer{align-items:flex-end;gap:9px;padding:11px 13px calc(11px + env(safe-area-inset-bottom));border-top:1px solid var(--mw-shell-line,#e1e7f0);background:var(--mw-shell-card,#fff)}
+.chat-app .attach{width:42px;height:42px;border:1px solid var(--mw-shell-line,#e1e7f0);border-radius:14px;background:var(--mw-shell-bg,#f3f6fc);color:#3974c8;font-size:24px}
+.chat-app .composer textarea{min-height:44px;max-height:120px;padding:11px 15px;border:1px solid var(--mw-shell-line,#e1e7f0);border-radius:22px;background:var(--mw-shell-bg,#f3f6fc);font-size:14px}
+.chat-app .send{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#2675db,#1556b6);box-shadow:0 4px 12px #1556b633;font-size:18px}
+.chat-app .empty-state{margin:10vh auto 0;padding:22px;border:1px solid var(--mw-shell-line,#e1e7f0);border-radius:18px;background:var(--mw-shell-card,#fff);color:var(--mw-shell-muted,#68758c);box-shadow:0 8px 28px #1720330a}
+.chat-app .error{margin:0;padding:10px 14px;border-top:1px solid #f3c8ce}
+@media(max-width:560px){.mw-topbar{min-height:60px}.chat-app{margin-bottom:74px!important}.chat-app>.header{height:64px;min-height:64px;padding:8px 12px}.chat-app .messages{padding:14px 11px 18px}.chat-app .bubble{max-width:88%}}
+/* A recipient opened from a tracking link gets a focused, standalone chat */
+html[data-chat-mode="recipient"] body{display:block;height:100dvh;padding:0!important;background:#f3f6fc!important}
+html[data-chat-mode="recipient"] .chat-app{display:flex;width:100%;height:100dvh!important;min-height:0;max-width:none;margin:0!important;border:0!important}
+html[data-chat-mode="recipient"] .chat-app>.header{background:#fff}
+html[data-chat-mode="recipient"] .chat-app .messages{background:#f3f6fc}
+html[data-chat-mode="recipient"] .chat-app .composer{padding-bottom:calc(11px + env(safe-area-inset-bottom))}
+html[data-chat-mode="recipient"] .chat-app .notice{background:#edf4ff;color:#536783}
+</style></style></head>
 <body><header class="mw-topbar">
 <button class="mw-back" id="mwBack" type="button" aria-label="Go back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h11"/></svg></button>
 <a class="mw-brand" href="/index.html#home" aria-label="MyWorld home"><img class="mw-logo-dark" src="/assets/myworld-logo-dark.svg" alt="MyWorld"><img class="mw-logo-light" src="/assets/myworld-logo.svg" alt="MyWorld"></a>
