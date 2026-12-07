@@ -13,7 +13,7 @@
   if (!Object.fromEntries) {
     Object.fromEntries = function (entries) {
       var result = {};
-      for (var pair of entries) result[pair[0]] = pair[1];
+      var list = Array.from(entries); for (var i = 0; i < list.length; i++) result[list[i][0]] = list[i][1];
       return result;
     };
   }
