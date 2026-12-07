@@ -861,7 +861,9 @@ function renderMenuPage(key){const menuView=$('view-menu-page');if(menuView)menu
  return
  }
  $('menuPageContent').innerHTML=data[2].map(line=>'<div class="menu-page-card"><p>'+line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</p><span class="planned">SERVICE INTEGRATION REQUIRED</span></div>').join('')}
-\n(function bindChatPortals(){const pairs=[['portalJobOffer','portalJobOfferPanel'],['portalTracking','portalTrackingPanel']];pairs.forEach(([button,panel])=>document.getElementById(button)?.addEventListener('click',()=>{pairs.forEach(([b,p])=>{const active=b===button;document.getElementById(b)?.classList.toggle('active',active);document.getElementById(b)?.setAttribute('aria-selected',String(active));document.getElementById(p)?.classList.toggle('active',active)})}))})();\nlet inboxLoading=false,inboxRefreshTimer=null;
+
+(function bindChatPortals(){const pairs=[['portalJobOffer','portalJobOfferPanel'],['portalTracking','portalTrackingPanel']];pairs.forEach(([button,panel])=>document.getElementById(button)?.addEventListener('click',()=>{pairs.forEach(([b,p])=>{const active=b===button;document.getElementById(b)?.classList.toggle('active',active);document.getElementById(b)?.setAttribute('aria-selected',String(active));document.getElementById(p)?.classList.toggle('active',active)})}))})();
+let inboxLoading=false,inboxRefreshTimer=null;
 let nextOtpInboxSyncAt=0;
 async function loadHomeWalletBalance(){const el=$('homeWalletBalance');if(!el)return;try{const session=getStoredSession(),access=session?.access_token||token;if(!access){el.textContent='Sign in to view';return}const r=await fetch(API+'/rest/v1/wallets?select=balance_kobo,currency&limit=1',{headers:{apikey:KEY,Authorization:'Bearer '+access}});const d=await r.json().catch(()=>[]);if(!r.ok)throw Error('Balance unavailable');const w=Array.isArray(d)?d[0]:d;el.textContent=naira(w?.balance_kobo||0)}catch{el.textContent='Tap to view wallet'}}
 function inboxTime(value){if(!value)return '';const date=new Date(value);return Number.isNaN(date.getTime())?'':date.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
