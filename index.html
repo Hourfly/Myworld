@@ -1618,7 +1618,29 @@ function renderTradingPage(){
  let portfolio={balance_usd:0,positions:[],ledger:[]},quotes=[],stakes=[],direction='up',premium=false,activeSymbol='BTC',interval='1',refreshBusy=false;
  const usd=v=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v)||0);
  const esc=s=>walletEsc(String(s??''));
- const toptraderRequest=async(action,extra={})=>{let last;for(let attempt=0;attempt<3;attempt++){try{return await myWorldServiceRequest(action,extra)}catch(e){last=e;const network=e instanceof TypeError||/failed to fetch|networkerror|load failed/i.test(String(e?.message||e));if(!network||attempt===2)throw e;await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));}}throw last||Error('Toptrader service is temporarily unavailable. Please retry.');};
+ const toptraderRequest=async(action,extra={})=>{
+ const session=getStoredSession(),access=session?.access_token||token;
+ if(!access)throw Error('Your sign-in session is missing. Please sign in again.');
+ let last;
+ for(let attempt=0;attempt<3;attempt++){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
+  try{
+   const response=await fetch(API+'/functions/v1/myworld-services',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json'},body:JSON.stringify({action,...extra}),signal:controller.signal});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok){const error=Error(data.error||data.message||'Toptrader service returned an error ('+response.status+').');error.status=response.status;throw error;}
+   return data;
+  }catch(error){
+   last=error;
+   const retryable=error.name==='AbortError'||error instanceof TypeError||/failed to fetch|networkerror|load failed/i.test(String(error.message||''))||error.status>=500;
+   if(!retryable||attempt===2){
+    if(error.name==='AbortError')throw Error('Toptrader connection timed out. Your account data has not been changed. Tap Refresh to try again.');
+    throw error;
+   }
+   await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+  }finally{clearTimeout(timeout);}
+ }
+ throw last||Error('Toptrader service is temporarily unavailable. Please retry.');
+};
  const symbols={BTC:{name:'Bitcoin',ticker:'BINANCE:BTCUSDT',icon:'₿'},ETH:{name:'Ethereum',ticker:'BINANCE:ETHUSDT',icon:'◆'},SOL:{name:'Solana',ticker:'BINANCE:SOLUSDT',icon:'◎'},XRP:{name:'XRP',ticker:'BINANCE:XRPUSDT',icon:'✕'}};
  const setTab=name=>{document.querySelectorAll('[data-lt-tab]').forEach(b=>b.classList.toggle('active',b.dataset.ltTab===name));document.querySelectorAll('.lt-view').forEach(v=>v.classList.toggle('lt-hidden',v.id!=='ltView'+name.charAt(0).toUpperCase()+name.slice(1)));};
  const setDirection=d=>{direction=d;$('ltUp').classList.toggle('active',d==='up');$('ltDown').classList.toggle('active',d==='down');};
