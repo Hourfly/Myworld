@@ -3,9 +3,9 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#0c1225;--card:#151f39;--line:#293858;--text:#f5f7ff;--muted:#aab7d2;--accent:#8c83ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}.wrap{max-width:1100px;margin:auto;padding:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.muted{color:var(--muted)}.btn{border:1px solid var(--line);background:#1b2948;color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer}.primary{background:linear-gradient(120deg,#8278ff,#45cabb);color:#07142c;border:0;font-weight:900}.field{display:grid;gap:6px;margin:8px 0}.field label{font-size:12px;color:var(--muted)}input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#0d1730;color:var(--text);padding:9px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.notice{border:1px solid #a88b3a66;background:#80621c22;color:#ffe4a0;padding:12px;border-radius:12px;font-size:12px}#map{height:460px;border-radius:16px;overflow:hidden;background:#dce4ee}.stat{font-size:24px;font-weight:900}.hidden{display:none!important}.error{color:#ff9b9b}@media(max-width:600px){#map{height:360px}}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head>
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><link rel="stylesheet" href="assets/fly-abroad-shell.css"></head>
 <body><main class="wrap">
-<header class="row"><div><strong>MYWORLD · FLY ABROAD</strong><div class="muted">Flight tracking simulation control</div></div><button class="btn" onclick="location.href='fly-abroad.html'">← Back to Fly Abroad</button></header>
+
 <section class="card"><div class="notice">SIMULATION ONLY. This map shows fictional aircraft movement. It is not live airline tracking, real aircraft telemetry or a real flight itinerary.</div><h1 id="routeTitle">Loading simulated flight…</h1><div class="muted" id="flightRef">Checking administrator access</div></section>
 <div id="gate" class="card">Checking administrator access…</div>
 <div id="workspace" class="hidden">
@@ -47,4 +47,4 @@ async function init(){
 }
 init().catch(e=>{$('gate').textContent='Could not load flight simulation: '+e.message});
 })();
-</script></body></html>
+</script><script src="assets/fly-abroad-shell.js"></script></body></html>
