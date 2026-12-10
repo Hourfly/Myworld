@@ -19,10 +19,10 @@
 @media(min-width:720px){.wrap{padding:28px}.hero{padding:32px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
+<link rel="stylesheet" href="assets/fly-abroad-shell.css"></head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand">MYWORLD <small>FLY ABROAD · MY JOURNEYS</small></div><div class="row"><a class="btn" href="fly-abroad-book.html">Book a simulation</a><a class="btn" href="index.html">← Back to MyWorld</a></div></header>
+
 <section class="hero"><h1>My Fly Abroad</h1><p>View your saved simulation journeys and open your personal simulation documents.</p></section>
 <div class="notice">SIMULATION ONLY — NOT VALID FOR TRAVEL. These records are fictional demonstrations, not airline reservations, boarding credentials or permission to travel.</div>
 <section class="card" id="status">Checking your secure MyWorld session…</section>
@@ -49,7 +49,7 @@ function docHtml(doc){
  ];
  const safeColor=/^#[0-9a-f]{6}$/i.test(d.airline_color||'')?d.airline_color:'#3157D5';
  const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print or save your document.');return}
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Fly Abroad Simulation Document</title><style>body{font:15px Arial;padding:28px;color:#15213b}header{border-bottom:5px solid '+safeColor+';padding-bottom:12px}.warning{border:3px solid #b42318;color:#b42318;font-weight:900;letter-spacing:1.5px;text-align:center;padding:12px;margin:20px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid div{border:1px solid #ccd3df;border-radius:8px;padding:10px}.grid small{display:block;color:#667085;margin-bottom:5px}p{font-size:12px;color:#566} @media print{body{padding:12px}}</style></head><body><header><small>MYWORLD · FLY ABROAD</small><h1>'+esc(d.airline_name||'Simulation airline')+'</h1><b>'+esc(doc.document_type.replaceAll('_',' ').toUpperCase())+'</b></header><div class="warning">SIMULATION ONLY — NOT VALID FOR TRAVEL</div><div class="grid">'+fields.map(f=>'<div><small>'+esc(f[0])+'</small><strong>'+esc(f[1])+'</strong></div>').join('')+'</div><p>This fictional simulation document is not issued by an airline, is not a confirmed reservation and cannot be used for airport check-in, boarding, immigration or travel.</p><script>window.onload=()=>window.print()<\\/script></body></html>');
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Fly Abroad Simulation Document</title><style>body{font:15px Arial;padding:28px;color:#15213b}header{border-bottom:5px solid '+safeColor+';padding-bottom:12px}.warning{border:3px solid #b42318;color:#b42318;font-weight:900;letter-spacing:1.5px;text-align:center;padding:12px;margin:20px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid div{border:1px solid #ccd3df;border-radius:8px;padding:10px}.grid small{display:block;color:#667085;margin-bottom:5px}p{font-size:12px;color:#566} @media print{body{padding:12px}}</style></head><body><header><small>MYWORLD · FLY ABROAD</small><h1>'+esc(d.airline_name||'Simulation airline')+'</h1><b>'+esc(doc.document_type.replaceAll('_',' ').toUpperCase())+'</b></header><div class="warning">SIMULATION ONLY — NOT VALID FOR TRAVEL</div><div class="grid">'+fields.map(f=>'<div><small>'+esc(f[0])+'</small><strong>'+esc(f[1])+'</strong></div>').join('')+'</div><p>This fictional simulation document is not issued by an airline, is not a confirmed reservation and cannot be used for airport check-in, boarding, immigration or travel.</p><script>window.onload=()=>window.print()<\\/script><script src="assets/fly-abroad-shell.js"></script></body></html>');
  w.document.close();
 }
 function render(){
