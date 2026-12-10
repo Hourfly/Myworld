@@ -62,7 +62,7 @@ function render(){
 }
 async function load(){
  $('status').textContent='Loading your journeys…';
- const {data,error}=await client.from('fly_abroad_bookings').select('id,booking_reference,origin_country,origin_city,destination_country,destination_city,departure_at,trip_type,status,amount_kobo,created_at').order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await client.from('fly_abroad_bookings').select('id,booking_reference,origin_country,origin_city,destination_country,destination_city,departure_at,trip_type,status,amount_kobo,created_at,fly_abroad_tracking(tracking_number)').order('created_at',{ascending:false}).limit(100);
  if(error)throw error;
  rows=data||[];
  if(rows.length){
