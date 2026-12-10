@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111a35"><title>Fly Abroad · Flight Simulation</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0c1225;--card:#151f39;--line:#293858;--text:#f5f7ff;--muted:#aab7d2;--accent:#8c83ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}.wrap{max-width:1100px;margin:auto;padding:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.muted{color:var(--muted)}.btn{border:1px solid var(--line);background:#1b2948;color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer}.primary{background:linear-gradient(120deg,#8278ff,#45cabb);color:#07142c;border:0;font-weight:900}.field{display:grid;gap:6px;margin:8px 0}.field label{font-size:12px;color:var(--muted)}input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#0d1730;color:var(--text);padding:9px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.notice{border:1px solid #a88b3a66;background:#80621c22;color:#ffe4a0;padding:12px;border-radius:12px;font-size:12px}#map{height:460px;border-radius:16px;overflow:hidden;background:#dce4ee}.stat{font-size:24px;font-weight:900}.hidden{display:none!important}.error{color:#ff9b9b}@media(max-width:600px){#map{height:360px}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head>
+<body><main class="wrap">
+<header class="row"><div><strong>MYWORLD · FLY ABROAD</strong><div class="muted">Flight tracking simulation control</div></div><button class="btn" onclick="location.href='fly-abroad.html'">← Back to Fly Abroad</button></header>
+<section class="card"><div class="notice">SIMULATION ONLY. This map shows fictional aircraft movement. It is not live airline tracking, real aircraft telemetry or a real flight itinerary.</div><h1 id="routeTitle">Loading simulated flight…</h1><div class="muted" id="flightRef">Checking administrator access</div></section>
+<div id="gate" class="card">Checking administrator access…</div>
+<div id="workspace" class="hidden">
+<section class="grid"><div class="card"><div class="muted">Simulation progress</div><div class="stat" id="progressText">0%</div></div><div class="card"><div class="muted">Flight status</div><div class="stat" id="statusText">Scheduled</div></div><div class="card"><div class="muted">Simulated aircraft</div><div class="stat" id="aircraftText">—</div></div></section>
+<section class="card"><div id="map"></div></section>
+<section class="card"><h2>Route setup</h2><p class="muted">The map locates the departure and destination cities for this simulated route. If automatic city lookup is unavailable, enter coordinates manually.</p><div class="grid"><div class="field"><label>Origin latitude</label><input id="olat" type="number" step="any" placeholder="e.g. 6.5244"></div><div class="field"><label>Origin longitude</label><input id="olng" type="number" step="any" placeholder="e.g. 3.3792"></div><div class="field"><label>Destination latitude</label><input id="dlat" type="number" step="any" placeholder="e.g. 51.5072"></div><div class="field"><label>Destination longitude</label><input id="dlng" type="number" step="any" placeholder="e.g. -0.1276"></div></div><button class="btn primary" id="saveRoute">Save route coordinates</button><span id="routeStatus" class="muted"></span></section>
+<section class="card"><h2>Aircraft movement controls</h2><div class="field"><label>Flight progress</label><input id="progress" type="range" min="0" max="100" value="0"></div><div class="row"><button class="btn" id="play">▶ Start simulation</button><button class="btn" id="pause">Ⅱ Pause</button><button class="btn" id="reset">Reset to scheduled</button><button class="btn primary" id="saveProgress">Save progress</button></div><p class="muted">Use the slider or play control to move the simulated aircraft along the route. Progress is saved to the Fly Abroad tracking record.</p></section>
+</div></main>
+<script>
+(function(){
+const API='https://wjffjcaloydlkcuxychf.supabase.co',KEY='sb_publishable_sFkmhaGDNPfyyMMs5tiagQ_RBCZAOUB',ADMIN='ugohjeremiah16@gmail.com';
+const $=id=>document.getElementById(id),client=window.supabase.createClient(API,KEY,{auth:{storageKey:'sb-wjffjcaloydlkcuxychf-auth-token',persistSession:true,autoRefreshToken:true}});
+const id=new URLSearchParams(location.search).get('booking');let booking,tracking,map,routeLine,plane,origin,destination,timer=null;
+const statusFor=p=>p>=100?'landed':p>=92?'approaching':p>5?'in_flight':p>0?'boarding':'scheduled';
+function setMsg(t,err){$('routeStatus').textContent=t;$('routeStatus').className=err?'error':'muted'}
+function pos(p){return [origin[0]+(destination[0]-origin[0])*p/100,origin[1]+(destination[1]-origin[1])*p/100]}
+function draw(p){if(!map||!origin||!destination)return;const at=pos(p);if(!routeLine)routeLine=L.polyline([origin,destination],{color:'#6758df',weight:4,dashArray:'8 8'}).addTo(map);if(!plane)plane=L.marker(at,{icon:L.divIcon({className:'plane-pin',html:'<div style="font-size:27px">✈️</div>',iconSize:[32,32],iconAnchor:[16,16]})}).addTo(map);else plane.setLatLng(at);$('progressText').textContent=p.toFixed(0)+'%';const st=statusFor(p);$('statusText').textContent=st.replace('_',' ').toUpperCase();$('progress').value=p;map.fitBounds([origin,destination],{padding:[35,35]})}
+async function save(p){const at=pos(p),st=statusFor(p);const eta=new Date(new Date(booking.departure_at).getTime()+3*60*60*1000).toISOString();const {error}=await client.from('fly_abroad_tracking').update({progress_percent:p,latitude:at[0],longitude:at[1],status:st,eta,updated_at:new Date().toISOString()}).eq('booking_id',id);if(error)throw error;tracking.progress_percent=p;draw(p)}
+async function geocode(city,country){const u='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=10&language=en&format=json';const r=await fetch(u);if(!r.ok)throw new Error('City lookup unavailable');const d=await r.json();const list=d.results||[];const exact=list.find(x=>String(x.country||'').toLowerCase()===String(country||'').toLowerCase())||list[0];if(!exact)throw new Error('Could not locate '+city+'. Enter coordinates manually.');return [exact.latitude,exact.longitude]}
+async function init(){
+ const {data,error}=await client.auth.getUser();if(error||!data.user||String(data.user.email||'').toLowerCase()!==ADMIN){$('gate').textContent='Administrator access required.';return}
+ if(!id){$('gate').textContent='Missing booking reference.';return}
+ const b=await client.from('fly_abroad_bookings').select('*').eq('id',id).single();if(b.error)throw b.error;booking=b.data;
+ const [a,t]=await Promise.all([client.from('fly_abroad_aircraft').select('model').eq('id',booking.aircraft_id).single(),client.from('fly_abroad_tracking').select('*').eq('booking_id',id).single()]);
+ if(t.error)throw t.error;tracking=t.data;
+ $('routeTitle').textContent=booking.origin_city+', '+booking.origin_country+' → '+booking.destination_city+', '+booking.destination_country;
+ $('flightRef').textContent=booking.booking_reference+' · SIMULATION FLIGHT';$('aircraftText').textContent=a.data?.model||'Simulation aircraft';
+ $('gate').classList.add('hidden');$('workspace').classList.remove('hidden');
+ $('olat').value=tracking.origin_lat??'';$('olng').value=tracking.origin_lng??'';$('dlat').value=tracking.destination_lat??'';$('dlng').value=tracking.destination_lng??'';
+ map=L.map('map').setView([15,0],2);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'}).addTo(map);
+ if(tracking.origin_lat!=null&&tracking.destination_lat!=null){origin=[tracking.origin_lat,tracking.origin_lng];destination=[tracking.destination_lat,tracking.destination_lng];draw(Number(tracking.progress_percent||0))}
+ else {try{origin=await geocode(booking.origin_city,booking.origin_country);destination=await geocode(booking.destination_city,booking.destination_country);$('olat').value=origin[0];$('olng').value=origin[1];$('dlat').value=destination[0];$('dlng').value=destination[1];setMsg('City locations found. Save the route to begin simulation.')}catch(e){setMsg(e.message,true)}}
+ $('saveRoute').onclick=async()=>{const o=[Number($('olat').value),Number($('olng').value)],d=[Number($('dlat').value),Number($('dlng').value)];if(!o.every(Number.isFinite)||!d.every(Number.isFinite)||Math.abs(o[0])>90||Math.abs(d[0])>90||Math.abs(o[1])>180||Math.abs(d[1])>180){setMsg('Enter valid latitude and longitude values.',true);return}origin=o;destination=d;const {error}=await client.from('fly_abroad_tracking').update({origin_lat:o[0],origin_lng:o[1],destination_lat:d[0],destination_lng:d[1],updated_at:new Date().toISOString()}).eq('booking_id',id);if(error){setMsg(error.message,true);return}routeLine=null;plane=null;draw(Number(tracking.progress_percent||0));setMsg('Route saved.')}
+ $('progress').oninput=()=>draw(Number($('progress').value));
+ $('saveProgress').onclick=async()=>{try{await save(Number($('progress').value));setMsg('Simulation progress saved.')}catch(e){setMsg(e.message,true)}};
+ $('play').onclick=()=>{if(timer||!origin||!destination)return;timer=setInterval(async()=>{const next=Math.min(100,Number($('progress').value)+1);draw(next);try{await save(next)}catch(e){setMsg(e.message,true);clearInterval(timer);timer=null}if(next>=100){clearInterval(timer);timer=null}},1800)};
+ $('pause').onclick=()=>{if(timer){clearInterval(timer);timer=null}};
+ $('reset').onclick=async()=>{if(timer){clearInterval(timer);timer=null}try{await save(0);setMsg('Simulation reset.')}catch(e){setMsg(e.message,true)}};
+}
+init().catch(e=>{$('gate').textContent='Could not load flight simulation: '+e.message});
+})();
+</script></body></html>
