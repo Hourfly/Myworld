@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a34"><title>My Fly Abroad · MyWorld</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1224;--panel:#151f39;--line:#293858;--text:#f5f7ff;--muted:#aab7d2;--accent:#8c83ff;--mint:#55d7c1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#26396a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:980px;margin:auto;padding:18px}.top,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{margin:10px 0 22px}.brand{font-weight:900;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}
+.btn{border:1px solid var(--line);background:#1b2948;color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer;text-decoration:none;display:inline-block}
+.hero{padding:25px;border:1px solid #5263a0;border-radius:22px;background:linear-gradient(120deg,#172c53,#202b54 60%,#164b54);margin-bottom:16px}
+.hero h1{font-size:clamp(27px,6vw,40px);line-height:1.1;margin:0 0 8px}.hero p{margin:0;color:#d6e1ff;max-width:650px}
+.notice{padding:12px;border:1px solid #a88b3a66;background:#80621c22;border-radius:12px;color:#ffe4a0;font-size:12px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin:12px 0}
+.muted{color:var(--muted)}.list{display:grid;gap:12px}.booking{border:1px solid var(--line);border-radius:14px;padding:15px;background:#101a30}
+.route{font-size:18px;font-weight:850}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tag{font-size:11px;padding:5px 9px;border-radius:20px;background:#245a4d;color:#a6f5d9}
+.docs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.error{color:#ff9b9b}.empty{text-align:center;padding:34px 16px}.hidden{display:none!important}
+@media(min-width:720px){.wrap{padding:28px}.hero{padding:32px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">MYWORLD <small>FLY ABROAD · MY JOURNEYS</small></div><a class="btn" href="index.html">← Back to MyWorld</a></header>
+<section class="hero"><h1>My Fly Abroad</h1><p>View your saved simulation journeys and open your personal simulation documents.</p></section>
+<div class="notice">SIMULATION ONLY — NOT VALID FOR TRAVEL. These records are fictional demonstrations, not airline reservations, boarding credentials or permission to travel.</div>
+<section class="card" id="status">Checking your secure MyWorld session…</section>
+<section id="content" class="hidden">
+<div class="row"><h2>My journeys</h2><button class="btn" id="refresh">Refresh</button></div>
+<div id="bookings" class="list"></div>
+</section>
+</div>
+<script>
+(function(){
+const API='https://wjffjcaloydlkcuxychf.supabase.co';
+const KEY='sb_publishable_sFkmhaGDNPfyyMMs5tiagQ_RBCZAOUB';
+const $=id=>document.getElementById(id);
+if(!window.supabase){$('status').textContent='Secure connection could not load. Refresh to try again.';return}
+const client=window.supabase.createClient(API,KEY,{auth:{storageKey:'sb-wjffjcaloydlkcuxychf-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let user=null,rows=[];
+const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=k=>'₦'+(Number(k||0)/100).toLocaleString('en-NG',{maximumFractionDigits:2});
+function docHtml(doc){
+ const d=doc.document_data||{}, fields=[
+ ['Passenger',d.passenger_name],['Booking reference',d.booking_reference],['Flight number',d.flight_number],
+ ['From',d.origin_city],['To',d.destination_city],['Departure',d.departure_at],['Return',d.return_at],
+ ['Seat',d.seat],['Cabin',d.cabin_class],['Aircraft',d.aircraft_model],['Document number',doc.document_number]
+ ];
+ const safeColor=/^#[0-9a-f]{6}$/i.test(d.airline_color||'')?d.airline_color:'#3157D5';
+ const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print or save your document.');return}
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Fly Abroad Simulation Document</title><style>body{font:15px Arial;padding:28px;color:#15213b}header{border-bottom:5px solid '+safeColor+';padding-bottom:12px}.warning{border:3px solid #b42318;color:#b42318;font-weight:900;letter-spacing:1.5px;text-align:center;padding:12px;margin:20px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid div{border:1px solid #ccd3df;border-radius:8px;padding:10px}.grid small{display:block;color:#667085;margin-bottom:5px}p{font-size:12px;color:#566} @media print{body{padding:12px}}</style></head><body><header><small>MYWORLD · FLY ABROAD</small><h1>'+esc(d.airline_name||'Simulation airline')+'</h1><b>'+esc(doc.document_type.replaceAll('_',' ').toUpperCase())+'</b></header><div class="warning">SIMULATION ONLY — NOT VALID FOR TRAVEL</div><div class="grid">'+fields.map(f=>'<div><small>'+esc(f[0])+'</small><strong>'+esc(f[1])+'</strong></div>').join('')+'</div><p>This fictional simulation document is not issued by an airline, is not a confirmed reservation and cannot be used for airport check-in, boarding, immigration or travel.</p><script>window.onload=()=>window.print()<\\/script></body></html>');
+ w.document.close();
+}
+function render(){
+ if(!rows.length){$('bookings').innerHTML='<div class="card empty"><h3>No journeys yet</h3><p class="muted">You do not have any Fly Abroad simulation bookings on this account.</p><p class="muted">Booking access will appear here after the simulation is enabled by MyWorld.</p></div>';return}
+ $('bookings').innerHTML=rows.map(b=>{
+ const docs=b.docs||[];
+ const buttons=docs.map(d=>'<button class="btn" data-doc="'+esc(d.id)+'">'+esc(d.document_type.replaceAll('_',' '))+'</button>').join('');
+ return '<article class="booking"><div class="row"><strong>'+esc(b.booking_reference)+'</strong><span class="tag">'+esc(b.status)+'</span></div><div class="route">'+esc(b.origin_city)+', '+esc(b.origin_country)+' → '+esc(b.destination_city)+', '+esc(b.destination_country)+'</div><div class="meta"><span class="muted">Departure: '+esc(new Date(b.departure_at).toLocaleString())+'</span><span class="muted">· '+esc(b.trip_type.replace('_',' '))+'</span><span class="muted">· '+money(b.amount_kobo)+'</span></div><div class="docs">'+(buttons||'<span class="muted">No documents available.</span>')+'</div></article>';
+ }).join('');
+}
+async function load(){
+ $('status').textContent='Loading your journeys…';
+ const {data,error}=await client.from('fly_abroad_bookings').select('id,booking_reference,origin_country,origin_city,destination_country,destination_city,departure_at,trip_type,status,amount_kobo,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error)throw error;
+ rows=data||[];
+ if(rows.length){
+  const ids=rows.map(x=>x.id);
+  const result=await client.from('fly_abroad_documents').select('id,booking_id,document_type,document_number,document_data').in('booking_id',ids);
+  if(result.error)throw result.error;
+  const docs=result.data||[];
+  rows.forEach(b=>b.docs=docs.filter(d=>d.booking_id===b.id));
+ }
+ $('status').classList.add('hidden');$('content').classList.remove('hidden');render();
+}
+async function init(){
+ const {data,error}=await client.auth.getUser();
+ user=data?.user;
+ if(error||!user){$('status').innerHTML='Please <a href="auth.html">sign in to MyWorld</a> to view your private Fly Abroad journeys.';return}
+ $('status').textContent='Signed in as '+(user.email||'MyWorld user')+'. Your booking records are protected by your account permissions.';
+ await load();
+}
+$('refresh').addEventListener('click',()=>load().catch(e=>{$('bookings').innerHTML='<p class="error">'+esc(e.message)+'</p>'}));
+$('bookings').addEventListener('click',e=>{const b=e.target.closest('[data-doc]');if(!b)return;const doc=rows.flatMap(x=>x.docs||[]).find(x=>x.id===b.dataset.doc);if(doc)docHtml(doc)});
+init().catch(e=>{$('status').innerHTML='<span class="error">Could not load your journeys: '+esc(e.message)+'</span>'});
+})();
+</script>
+</body></html>
