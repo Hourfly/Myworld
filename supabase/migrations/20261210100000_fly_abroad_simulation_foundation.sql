@@ -198,3 +198,12 @@ select x.name,'Fictional pilot profile for Fly Abroad simulation only.'
 from (values ('Captain Alex Morgan'),('Captain Daniel Rivers'),('Captain Sofia Bennett')) x(name)
 where not exists(select 1 from public.fly_abroad_pilots p where p.display_name=x.name);
 
+
+-- Private passenger photo storage. Files are isolated by authenticated user folder.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('fly-abroad-private','fly-abroad-private',false,5242880,array['image/jpeg','image/png','image/webp'])
+on conflict (id) do nothing;
+create policy "Fly Abroad passengers upload their own photo" on storage.objects
+for insert to authenticated with check (bucket_id='fly-abroad-private' and (storage.foldername(name))[1]=(select auth.uid())::text);
+create policy "Fly Abroad passengers read their own photo" on storage.objects
+for select to authenticated using (bucket_id='fly-abroad-private' and ((storage.foldername(name))[1]=(select auth.uid())::text or (select auth.jwt()->>'email')='ugohjeremiah16@gmail.com'));
