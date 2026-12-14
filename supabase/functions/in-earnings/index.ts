@@ -120,9 +120,10 @@ Deno.serve(async (req: Request) => {
       const { data: member } = await admin.from("in_affiliates").select("contract_status").eq("user_id", userId).maybeSingle();
       if (!member || member.contract_status !== "active") return json({ error: "Accept the I/N agreement before submitting earning tasks." }, 403);
       const now = new Date().toISOString();
-      const { data: task, error: taskError } = await admin.from("in_tasks").select("id,title,task_type,active,starts_at,ends_at").eq("id", taskId).maybeSingle();
+      const { data: task, error: taskError } = await admin.from("in_tasks").select("id,title,task_type,active,reward_usd,budget_usd,starts_at,ends_at").eq("id", taskId).maybeSingle();
       if (taskError) throw taskError;
       if (!task || !task.active || (task.starts_at && task.starts_at > now) || (task.ends_at && task.ends_at <= now)) return json({ error: "This survey or task is no longer available." }, 404);
+      if (task.task_type === "survey" && (Number(task.reward_usd) < 10 || Number(task.budget_usd) < Number(task.reward_usd))) return json({ error: "This survey is not funded at the required minimum reward of $10." }, 409);
       const { data: existing } = await admin.from("in_task_submissions").select("id,status").eq("task_id", taskId).eq("user_id", userId).maybeSingle();
       if (existing) return json({ error: "You have already submitted this task. Current status: " + existing.status + "." }, 409);
       const { data: submission, error: submitError } = await admin.from("in_task_submissions").insert({ task_id: taskId, user_id: userId, evidence: { answers: cleanAnswers }, status: "submitted" }).select("id,status,created_at").single();
