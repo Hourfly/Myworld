@@ -78,7 +78,7 @@ Deno.serve(async (req: Request) => {
       if (!affiliate || affiliate.contract_status !== "active") return json({ error: "Accept the I/N affiliate agreement before mining." }, 403);
       const campaignType = asset === "gold" ? "gold_mining" : "diamond_mining";
       const now = new Date().toISOString();
-      const { data: campaigns, error: campaignError } = await admin.from("in_reward_campaigns").select("*").eq("campaign_type", campaignType).eq("active", true).lte("starts_at", now).or("ends_at.is.null,ends_at.gt." + now).order("created_at", { ascending: false }).limit(10);
+      const { data: campaigns, error: campaignError } = await admin.from("in_reward_campaigns").select("*").eq("campaign_type", campaignType).eq("active", true).or("starts_at.is.null,starts_at.lte." + now).or("ends_at.is.null,ends_at.gt." + now).order("created_at", { ascending: false }).limit(10);
       if (campaignError) throw campaignError;
       const campaign = (campaigns || []).find(c => Number(c.budget_usd) > Number(c.spent_usd));
       if (!campaign) return json({ error: "There is no funded " + asset + " mining campaign available right now." }, 409);
