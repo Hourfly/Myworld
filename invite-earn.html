@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1020"><meta name="description" content="I/N Invite & Earn — a MyWorld member rewards and affiliate workspace.">
+<meta name="theme-color" content="#0b1020"><script>try{document.documentElement.dataset.theme=localStorage.getItem("myworld-theme")||"dark"}catch(_){document.documentElement.dataset.theme="dark"}</script><meta name="description" content="I/N Invite & Earn — a MyWorld member rewards and affiliate workspace.">
 <title>I/N · Invite & Earn | MyWorld</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -37,6 +37,16 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{-we
 @media(max-width:700px){.balance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-card img{height:96px}.hero{min-height:235px;padding:20px}.room-nav{top:62px}}
 @media(max-width:380px){.shell{width:calc(100% - 22px)}.grid{gap:7px}.feature-copy{padding:9px}.feature-card img{height:82px}.metric{padding:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+html[data-theme="light"]{color-scheme:light;--bg:#f3f6fb;--panel:#fff;--panel2:#edf2f9;--ink:#18243a;--muted:#65748c;--line:#dce4f0;--gold:#9a6b20;--blue:#2375bb;--mint:#128b7c;--navy:#eaf1fb}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0a1020;--panel:#111a2d;--panel2:#17233b;--ink:#f4f7ff;--muted:#9ba9c2;--line:rgba(164,185,224,.16);--gold:#e8bd68;--blue:#7ccfff;--mint:#58d6c3;--navy:#101a31}
+html[data-theme="light"] body{background:radial-gradient(ellipse at 85% 0%,rgba(66,130,190,.08),transparent 38%),var(--bg)}
+html[data-theme="light"] .room-nav{background:var(--bg)}
+.survey-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.survey-card h4{margin:0 0 5px;font-size:13px}.survey-card p{margin:0 0 9px;color:var(--muted);font-size:10px;line-height:1.55}
+.survey-meta{display:flex;gap:7px;flex-wrap:wrap;margin:7px 0 10px}.survey-workspace{display:grid;gap:12px;margin-top:12px}
+.survey-question{display:grid;gap:6px;margin:10px 0}.survey-question label{font-size:11px;font-weight:750}
+.survey-question textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;min-height:82px;resize:vertical}
 </style>
 </head>
 <body>
@@ -99,7 +109,7 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{-we
 <article class="feature-card"><img src="https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=800&q=80" alt="Survey on laptop"><div class="feature-copy"><h3>Paid surveys</h3><p>Complete available research campaigns.</p></div></article>
 <article class="feature-card"><img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80" alt="People collaborating"><div class="feature-copy"><h3>Community challenges</h3><p>Join time-limited achievement campaigns.</p></div></article>
 </div>
-<div class="panel"><h3>Available earning tasks</h3><div id="taskList" class="list"><div class="list-item"><strong>Loading available tasks…</strong></div></div></div>
+<div class="panel"><h3>Available earning tasks</h3><p class="muted">Complete published surveys and tasks. Submissions are reviewed before rewards are credited.</p><div id="taskList" class="list"><div class="list-item"><strong>Loading available tasks…</strong></div></div><div id="surveyWorkspace" class="survey-workspace"></div></div>
 </section>
 <section class="room-panel" data-room-panel="earnings">
 <div class="section-head"><div><h2>My Earnings</h2><p>Transparent record of rewards and their status.</p></div></div>
