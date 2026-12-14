@@ -70,7 +70,7 @@ html[data-theme="light"] .room-nav{background:var(--bg)}
 <div class="metric blue"><small>Diamonds collected</small><strong id="diamondBalance">0 ◆</strong></div>
 </div>
 <nav class="room-nav" aria-label="I/N rooms">
-<button class="active" data-room="overview">Overview</button><button data-room="invite">Invite & Earn</button><button data-room="daily">Daily Rewards</button><button data-room="mining">Mining</button><button data-room="tasks">Earn More</button><button data-room="earnings">My Earnings</button><button data-room="withdraw">Withdraw</button><button data-room="contract">My Contract</button><button data-room="leaderboard">Leaderboard</button>
+<button class="active" data-room="overview">Overview</button><button data-room="invite">Invite & Earn</button><button data-room="daily">Daily Rewards</button><button data-room="mining">Mining</button><button data-room="tasks">Earn More</button><button data-room="earnings">My Earnings</button><button data-room="withdraw">Withdraw</button><button data-room="contract">My Contract</button><button data-room="admin" id="inAdminNav" hidden>Admin</button><button data-room="leaderboard">Leaderboard</button>
 </nav>
 <section class="room-panel active" data-room-panel="overview">
 <div class="section-head"><div><h2>Your I/N overview</h2><p>All your eligible earning activity in one place.</p></div><span class="pill" id="memberStatus">Not enrolled</span></div>
@@ -124,6 +124,18 @@ html[data-theme="light"] .room-nav{background:var(--bg)}
 <section class="room-panel" data-room-panel="contract">
 <div class="section-head"><div><h2>My Contract</h2><p>Open-ended affiliate agreement · no fixed expiry.</p></div><span class="pill">No expiry</span></div>
 <div class="panel"><h3>Affiliate programme agreement</h3><p class="muted">The I/N programme rewards genuine, verified customer referrals and eligible funded campaign activity. Referral targets are cumulative milestones. Daily and mining rewards are variable, campaign-dependent and never guaranteed. Members must not create duplicate accounts, self-refer, mislead invitees or manipulate activity. MyWorld may suspend suspected fraudulent activity, preserve earned and disputed balances separately, and provide an appeal route. Withdrawals require at least $200 in cleared eligible earnings, identity and payout verification, available programme funds, and any disclosed processing fees. Gold and diamonds are virtual reward units and do not represent physical commodities, deposits or investments. MyWorld may update future campaign terms with notice; already-cleared earnings are not retroactively reduced.</p><div class="field"><label><input type="checkbox" id="acceptContract" style="width:auto;min-height:0"> I have read and agree to the I/N affiliate programme terms.</label></div><button class="btn" id="acceptContractButton">Accept agreement</button><p class="status" id="contractStatus" role="status"></p><p class="muted" id="contractState">You have not accepted the current agreement.</p></div>
+</section>
+<section class="room-panel" data-room-panel="admin" id="inAdminWorkspace">
+<div class="section-head"><div><h2>I/N Admin Workspace</h2><p>Publish funded tasks, review submissions and monitor campaign limits.</p></div><span class="pill">Restricted</span></div>
+<div class="panel"><h3>Publish a paid survey</h3><p class="muted">Minimum reward is $10. The task budget must cover at least one full approved response. Only publish after funds and a genuine survey are ready.</p>
+<div class="field"><label for="inAdminTitle">Survey title</label><input id="inAdminTitle" maxlength="160" placeholder="Research survey title"></div>
+<div class="field"><label for="inAdminDescription">Description</label><textarea id="inAdminDescription" maxlength="3000" placeholder="Explain eligibility and completion rules"></textarea></div>
+<div class="field"><label for="inAdminQuestions">Questions (one per line)</label><textarea id="inAdminQuestions" rows="6" placeholder="Question 1&#10;Question 2"></textarea></div>
+<div class="grid"><div class="field"><label for="inAdminReward">Reward per approved response (USD)</label><input id="inAdminReward" type="number" min="10" step="0.01" value="10"></div><div class="field"><label for="inAdminBudget">Funded task budget (USD)</label><input id="inAdminBudget" type="number" min="10" step="0.01" value="10"></div></div>
+<button class="btn" id="inAdminPublish">Publish funded survey</button><p class="status" id="inAdminStatus" role="status"></p></div>
+<div class="panel"><h3>Pending survey reviews</h3><div id="inAdminPending" class="list">Loading…</div></div>
+<div class="panel"><h3>Campaigns and tasks</h3><div id="inAdminCampaigns" class="list">Loading…</div></div>
+<div class="panel"><h3>Reward budget buckets</h3><div id="inAdminBudgets" class="list">Loading…</div></div>
 </section>
 <section class="room-panel" data-room-panel="leaderboard">
 <div class="section-head"><div><h2>Leaderboard</h2><p>Campaign rankings will appear when an approved competition is active.</p></div></div>
