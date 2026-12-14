@@ -122,7 +122,7 @@ Deno.serve(async (req: Request) => {
       const now = new Date().toISOString();
       const { data: campaigns, error: campaignError } = await admin.from("in_reward_campaigns").select("*").eq("campaign_type", campaignType).eq("active", true).or("starts_at.is.null,starts_at.lte." + now).or("ends_at.is.null,ends_at.gt." + now).order("created_at", { ascending: false }).limit(10);
       if (campaignError) throw campaignError;
-      const campaign = (campaigns || []).find(c => Number(c.budget_usd) > Number(c.spent_usd));
+      const campaign = (campaigns || []).find(c => Number(c.budget_usd) - Number(c.spent_usd) >= Number(c.reward_usd) && Number(c.reward_usd) > 0);
       if (!campaign) return json({ error: "There is no funded " + asset + " mining campaign available right now." }, 409);
       const hours = Math.min(168, Math.max(1, Number(campaign.eligibility?.duration_hours || 24)));
       const ends = new Date(Date.now() + hours * 3600000).toISOString();
