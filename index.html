@@ -1064,7 +1064,7 @@ const adminRooms=[
  ['job-offer','Job Offer Administration','💼','Review employer access requests and manage Job Offer settings'],
  ['users','User Management','👥','Find and manage MyWorld accounts'],
  ['tracking','Live Tracking','📍','Shipment operations workspace'],
- ['fly-abroad','Fly Abroad','✈️','Travel and relocation services'],
+ ['fly-abroad','Fly Abroad','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 16 20-5-20-5 4 5-4 5Z"/><path d="m6 11-2 8 6-6"/></svg>','Travel and flight simulation operations'],
  ['identify','Identify Me','🪪','Identity and verification services'],
  ['hail-ai','HAIL AI Mary','🤖','AI assistant operations'],
  ['business-chat','Business Chat','💬','Business messaging tools'],
@@ -1086,7 +1086,7 @@ const adminRooms=[
 ];
 const adminRoomStatus={
  tracking:'Shipment simulation remains untouched. Existing shipment operations continue in the Live Tracking experience.',
- 'fly-abroad':'Travel-service workflows are not connected to an administration backend yet.',
+ 'fly-abroad':'Manage flight simulation bookings, pricing, airline catalog, aircraft fleet, pilot profiles and route progress from this dashboard workspace.',
  identify:'Identity verification provider and review workflow are not connected yet.',
  'hail-ai':'AI service credentials and moderation/usage backend are not connected yet.',
  'business-chat':'Business Chat administration and message moderation backend are not connected yet.',
@@ -1240,6 +1240,53 @@ function openAdminRoom(id){
     </section>
    </div>`;
   if(lbAdminPanelNode){lbAdminPanelNode.hidden=false;target.appendChild(lbAdminPanelNode);lbLoadAdminOrders();lbLoadSupplierReadiness();}
+  return;
+ }
+ if(id==='fly-abroad'){
+  target.innerHTML=head+
+   '<section class="panel"><div class="section-heading"><div><h3>Fly Abroad operations</h3><p class="admin-hint">Bookings, simulation settings, airline catalog, aircraft and pilot records. These controls are available only inside the Administrator Dashboard.</p></div><button class="action" type="button" id="faRefresh">Refresh</button></div><div class="admin-grid" id="faStats"><div class="admin-module-note">Loading Fly Abroad records…</div></div><p class="admin-hint" id="faStatus" aria-live="polite"></p></section>'+
+   '<section class="panel"><h3>Booking availability & pricing</h3><div class="admin-form"><div><label>Normal package · NGN</label><input id="faNormal" type="number" min="100" step="1"></div><div><label>Premium package · NGN</label><input id="faPremium" type="number" min="100" step="1"></div></div><label style="display:flex;align-items:center;gap:9px;margin:12px 0"><input id="faEnabled" type="checkbox" style="width:auto;min-height:0"> Enable customer bookings</label><button class="action" id="faSaveSettings" type="button">Save Fly Abroad settings</button></section>'+
+   '<section class="panel"><h3>Simulation airline catalog</h3><div id="faAirlines" class="admin-grid"></div><form id="faAirlineForm" class="admin-form" style="margin-top:12px"><div><label>Airline name</label><input name="name" required maxlength="80"></div><div><label>Unique slug</label><input name="slug" required pattern="[a-z0-9-]+" maxlength="80"></div><div><label>Brand colour</label><input name="brand_color" type="color" value="#2458D3"></div><div><label>Logo URL (optional)</label><input name="logo_url" type="url" placeholder="https://…"></div><button class="action" type="submit">Add airline</button></form></section>'+
+   '<section class="panel"><h3>Aircraft fleet</h3><div id="faAircraft" class="admin-grid"></div><form id="faAircraftForm" class="admin-form" style="margin-top:12px"><div><label>Airline</label><select name="airline_id" id="faAircraftAirline" required></select></div><div><label>Aircraft model</label><input name="model" required maxlength="100"></div><div><label>Simulation registration</label><input name="registration" required maxlength="40"></div><button class="action" type="submit">Add aircraft</button></form></section>'+
+   '<section class="panel"><h3>Fictional pilot profiles</h3><div id="faPilots" class="admin-grid"></div><form id="faPilotForm" class="admin-form" style="margin-top:12px"><div><label>Pilot display name</label><input name="display_name" required maxlength="100"></div><div><label>Profile note</label><input name="profile_note" maxlength="240" placeholder="Fictional pilot profile"></div><button class="action" type="submit">Add pilot</button></form></section>'+
+   '<section class="panel"><div class="section-heading"><div><h3>Customer journeys</h3><p class="admin-hint">Recent paid bookings, unique tracking references and route-control shortcuts.</p></div></div><div id="faBookings" class="admin-grid"><div class="admin-module-note">Loading bookings…</div></div></section>';
+  const faApi='https://wjffjcaloydlkcuxychf.supabase.co',faKey='sb_publishable_sFkmhaGDNPfyyMMs5tiagQ_RBCZAOUB';
+  const faClient=window.supabase.createClient(faApi,faKey,{auth:{storageKey:'sb-wjffjcaloydlkcuxychf-auth-token',persistSession:true,autoRefreshToken:true}});
+  const faQ=id=>target.querySelector('#'+id),faMoney=n=>'₦'+(Number(n||0)/100).toLocaleString('en-NG',{maximumFractionDigits:2});
+  let faSettings=null,faAirlines=[],faAircraft=[],faPilots=[];
+  const faMsg=(m,err)=>{faQ('faStatus').textContent=m;faQ('faStatus').className=err?'error':'admin-hint'};
+  const faEsc=v=>walletEsc(String(v??''));
+  async function faLoad(){
+   faMsg('Refreshing Fly Abroad operations…',false);
+   const [s,a,c,p,b]=await Promise.all([
+    faClient.from('fly_abroad_settings').select('*').eq('id','global').single(),
+    faClient.from('fly_abroad_airlines').select('*').order('name'),
+    faClient.from('fly_abroad_aircraft').select('*').order('model'),
+    faClient.from('fly_abroad_pilots').select('*').order('display_name'),
+    faClient.from('fly_abroad_bookings').select('id,booking_reference,status,origin_city,origin_country,destination_city,destination_country,flight_type,amount_kobo,created_at,fly_abroad_tracking(tracking_number,status,progress_percent)').order('created_at',{ascending:false}).limit(100)
+   ]);
+   for(const x of [s,a,c,p,b])if(x.error)throw x.error;
+   faSettings=s.data;faAirlines=a.data||[];faAircraft=c.data||[];faPilots=p.data||[];
+   faQ('faNormal').value=Number(faSettings.normal_fee_kobo)/100;faQ('faPremium').value=Number(faSettings.premium_fee_kobo)/100;faQ('faEnabled').checked=!!faSettings.enabled;
+   faQ('faStats').innerHTML=[
+    ['Customer journeys',(b.data||[]).length],['Active airlines',faAirlines.filter(x=>x.active).length],
+    ['Active aircraft',faAircraft.filter(x=>x.active).length],['Fictional pilots',faPilots.filter(x=>x.active).length]
+   ].map(x=>'<article class="admin-stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></article>').join('');
+   faQ('faAirlines').innerHTML=faAirlines.map(x=>'<article class="menu-page-card"><strong>'+faEsc(x.name)+'</strong><p class="admin-hint">'+faEsc(x.slug)+' · '+(x.active?'Active':'Inactive')+'</p><button class="action secondary" type="button" data-fa-toggle="airline" data-id="'+x.id+'" data-active="'+x.active+'">'+(x.active?'Deactivate':'Activate')+'</button></article>').join('')||'<p class="admin-hint">No airlines found.</p>';
+   faQ('faAircraft').innerHTML=faAircraft.map(x=>'<article class="menu-page-card"><strong>'+faEsc(x.model)+'</strong><p class="admin-hint">'+faEsc(x.registration)+' · '+faEsc(faAirlines.find(a=>a.id===x.airline_id)?.name||'Airline not found')+'</p><button class="action secondary" type="button" data-fa-toggle="aircraft" data-id="'+x.id+'" data-active="'+x.active+'">'+(x.active?'Deactivate':'Activate')+'</button></article>').join('')||'<p class="admin-hint">No aircraft found.</p>';
+   faQ('faPilots').innerHTML=faPilots.map(x=>'<article class="menu-page-card"><strong>'+faEsc(x.display_name)+'</strong><p class="admin-hint">'+faEsc(x.profile_note||'Fictional pilot profile')+' · '+(x.active?'Active':'Inactive')+'</p><button class="action secondary" type="button" data-fa-toggle="pilot" data-id="'+x.id+'" data-active="'+x.active+'">'+(x.active?'Deactivate':'Activate')+'</button></article>').join('')||'<p class="admin-hint">No pilot profiles found.</p>';
+   faQ('faAircraftAirline').innerHTML=faAirlines.filter(x=>x.active).map(x=>'<option value="'+x.id+'">'+faEsc(x.name)+'</option>').join('');
+   const rows=b.data||[];
+   faQ('faBookings').innerHTML=rows.length?rows.map(x=>{const t=Array.isArray(x.fly_abroad_tracking)?x.fly_abroad_tracking[0]:x.fly_abroad_tracking;return '<article class="menu-page-card"><div class="row"><strong>'+faEsc(x.booking_reference)+'</strong><span class="planned">'+faEsc(String(x.status||'confirmed').toUpperCase())+'</span></div><p class="admin-hint">'+faEsc(x.origin_city)+', '+faEsc(x.origin_country)+' → '+faEsc(x.destination_city)+', '+faEsc(x.destination_country)+'</p><p class="admin-hint">'+faEsc(String(x.flight_type||'normal').toUpperCase())+' · '+faMoney(x.amount_kobo)+' · '+faEsc(t?.tracking_number||'No tracking reference')+'</p><div class="admin-grid"><a class="action" style="display:block;text-align:center;text-decoration:none" href="fly-abroad-tracking.html?booking='+encodeURIComponent(x.id)+'" target="_blank" rel="noopener">Manage route</a><a class="action secondary" style="display:block;text-align:center;text-decoration:none" href="fly-abroad-live-map.html?tracking='+encodeURIComponent(t?.tracking_number||'')+'" target="_blank" rel="noopener">View map</a></div></article>'}).join(''):'<div class="admin-module-note">No customer journeys have been created yet.</div>';
+   faMsg('Fly Abroad data loaded successfully.',false);
+  }
+  faQ('faRefresh').onclick=()=>faLoad().catch(e=>faMsg(e.message,true));
+  faQ('faSaveSettings').onclick=async()=>{const normal=Math.round(Number(faQ('faNormal').value)*100),premium=Math.round(Number(faQ('faPremium').value)*100);if(!Number.isSafeInteger(normal)||!Number.isSafeInteger(premium)||normal<10000||premium<10000){faMsg('Enter valid package prices of at least ₦100.',true);return}const {error}=await faClient.from('fly_abroad_settings').update({normal_fee_kobo:normal,premium_fee_kobo:premium,enabled:faQ('faEnabled').checked,updated_at:new Date().toISOString()}).eq('id','global');if(error){faMsg(error.message,true);return}faMsg('Fly Abroad settings saved.',false);faLoad().catch(e=>faMsg(e.message,true))};
+  faQ('faAirlineForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const {error}=await faClient.from('fly_abroad_airlines').insert({name:f.get('name'),slug:f.get('slug'),brand_color:f.get('brand_color'),logo_url:f.get('logo_url')||null});if(error){faMsg(error.message,true);return}e.currentTarget.reset();faMsg('Airline added.',false);faLoad().catch(e=>faMsg(e.message,true))};
+  faQ('faAircraftForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const {error}=await faClient.from('fly_abroad_aircraft').insert({airline_id:f.get('airline_id'),model:f.get('model'),registration:f.get('registration')});if(error){faMsg(error.message,true);return}e.currentTarget.reset();faMsg('Aircraft added to the fleet.',false);faLoad().catch(e=>faMsg(e.message,true))};
+  faQ('faPilotForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const {error}=await faClient.from('fly_abroad_pilots').insert({display_name:f.get('display_name'),profile_note:f.get('profile_note'),is_simulation:true});if(error){faMsg(error.message,true);return}e.currentTarget.reset();faMsg('Fictional pilot profile added.',false);faLoad().catch(e=>faMsg(e.message,true))};
+  target.addEventListener('click',async e=>{const b=e.target.closest('[data-fa-toggle]');if(!b)return;const table=b.dataset.faToggle==='airline'?'fly_abroad_airlines':b.dataset.faToggle==='aircraft'?'fly_abroad_aircraft':'fly_abroad_pilots';b.disabled=true;const {error}=await faClient.from(table).update({active:b.dataset.active!=='true'}).eq('id',b.dataset.id);if(error){faMsg(error.message,true);b.disabled=false;return}faMsg('Catalog status updated.',false);faLoad().catch(e=>faMsg(e.message,true))});
+  faLoad().catch(e=>faMsg(e.message,true));
   return;
  }
  if(id==='overview'){renderAdminDashboard();return;}
