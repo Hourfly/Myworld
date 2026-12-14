@@ -32,6 +32,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     if (action === "join") {
+      if (body.contract_accepted !== true) return json({ error: "Please explicitly accept the I/N agreement before joining." }, 400);
       const version = String(body.contract_version || "2026-12-14-v1").slice(0, 60);
       const { data: existing } = await admin.from("in_affiliates").select("*").eq("user_id", userId).maybeSingle();
       let affiliate = existing;
