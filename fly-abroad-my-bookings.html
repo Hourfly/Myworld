@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101a34"><title>My Fly Abroad · MyWorld</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1224;--panel:#151f39;--line:#293858;--text:#f5f7ff;--muted:#aab7d2;--accent:#8c83ff;--mint:#55d7c1}
+ :root{--bg:#0b1224;--panel:#151f39;--line:#293858;--text:#f5f7ff;--muted:#aab7d2;--accent:#8c83ff;--mint:#55d7c1}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#26396a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 .wrap{max-width:980px;margin:auto;padding:18px}.top,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .top{margin:10px 0 22px}.brand{font-weight:900;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}
@@ -17,6 +17,7 @@
 .route{font-size:18px;font-weight:850}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tag{font-size:11px;padding:5px 9px;border-radius:20px;background:#245a4d;color:#a6f5d9}
 .docs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.error{color:#ff9b9b}.empty{text-align:center;padding:34px 16px}.hidden{display:none!important}
 @media(min-width:720px){.wrap{padding:28px}.hero{padding:32px}}
+html[data-theme="light"] .hero{background:linear-gradient(125deg,#e7edff,#eef8f8 75%,#e4f6f1);border-color:#d6def2;color:#172033}html[data-theme="light"] .hero p{color:#56627b}html[data-theme="light"] .notice{background:#fff8e9;border-color:#e8d39b;color:#775b1d}html[data-theme="light"] .booking{background:var(--mw-page)}html[data-theme="light"] .tag{background:#e5f7ef;color:#17734b}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="assets/fly-abroad-shell.css"></head>
