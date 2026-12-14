@@ -54,7 +54,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function renderBookings(rows){$('bookingList').innerHTML=rows.length?rows.map(x=>'<div class="listitem row"><div><strong>'+esc(x.booking_reference)+'</strong><div class="muted">'+esc(x.origin_city)+' → '+esc(x.destination_city)+'</div><small>'+new Date(x.created_at).toLocaleString()+'</small><div><button class="btn" data-docs="'+esc(x.id)+'" data-type="itinerary" style="margin-top:8px">Itinerary PDF</button><button class="btn" data-docs="'+esc(x.id)+'" data-type="simulation_boarding_pass" style="margin-top:8px">Boarding pass PDF</button><button class="btn" data-docs="'+esc(x.id)+'" data-type="simulation_ticket" style="margin-top:8px">Ticket PDF</button><button class="btn" data-track="'+esc(x.id)+'" style="margin-top:8px">Route controls</button><a class="btn" href="fly-abroad-live-map.html" target="_blank" style="display:inline-block;margin-top:8px">Shared flight map</a></div></div><div style="text-align:right"><strong>'+money(x.amount_kobo)+'</strong><div class="pill">'+esc(x.status)+'</div></div></div>').join(''):'No simulation bookings yet.'}
 $('airline').addEventListener('change',()=>fillSelect('aircraft',aircraft.filter(x=>x.airline_id===$('airline').value),x=>x.model+' · '+x.registration));
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
-$('back').onclick=()=>location.href='index.html';
+// The MyWorld-native Fly Abroad shell provides the back navigation.
 $('refreshBookings').onclick=loadAll;
 $('bookingList').addEventListener('click',async e=>{
  const track=e.target.closest('[data-track]');if(track){window.open('fly-abroad-tracking.html?booking='+encodeURIComponent(track.dataset.track),'_blank');return}
@@ -82,4 +82,4 @@ $('bookingForm').onsubmit=async e=>{
 };
 init().catch(e=>{gate.innerHTML='<h2>Fly Abroad could not load</h2><p>'+esc(e.message)+'</p>'});
 })();
-</script></body></html>
+</script><script src="assets/fly-abroad-shell.js"></script></body></html>
