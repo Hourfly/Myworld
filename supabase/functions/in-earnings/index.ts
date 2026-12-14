@@ -89,47 +89,38 @@ Deno.serve(async (req: Request) => {
       return json({ success: true, session });
     }
 
+    if (action === "claim_daily") {
+      const campaignId = String(body.campaign_id || "");
+      if (!campaignId) return json({ error: "Choose a daily campaign." }, 400);
+      const { data, error } = await admin.rpc("in_claim_daily_reward", { p_user_id: userId, p_campaign_id: campaignId });
+      if (error) return json({ error: error.message }, 409);
+      return json(data);
+    }
+
+    if (action === "collect_mining") {
+      const sessionId = String(body.session_id || "");
+      if (!sessionId) return json({ error: "Choose a mining session." }, 400);
+      const { data, error } = await admin.rpc("in_collect_mining_session", { p_user_id: userId, p_session_id: sessionId });
+      if (error) return json({ error: error.message }, 409);
+      return json(data);
+    }
+
     if (action === "request_withdrawal") {
       const amount = Number(body.amount_usd);
       const method = String(body.method || "");
       const currency = String(body.currency || "NGN").toUpperCase();
       const destination = body.destination && typeof body.destination === "object" ? body.destination as Record<string, unknown> : {};
-      const allowedMethods = ["bank_transfer", "opay", "palmpay", "kuda", "moniepoint", "bitcoin", "trust_wallet", "other"];
-      if (!Number.isFinite(amount) || amount < 200) return json({ error: "The minimum withdrawal is $200." }, 400);
-      if (!allowedMethods.includes(method)) return json({ error: "Choose a supported payout method." }, 400);
-      if (!String(destination.label || "").trim() || !String(destination.address || "").trim()) return json({ error: "Enter your payout label and destination." }, 400);
-      const { data: affiliate } = await admin.from("in_affiliates").select("contract_status").eq("user_id", userId).maybeSingle();
-      if (!affiliate || affiliate.contract_status !== "active") return json({ error: "An active I/N agreement is required." }, 403);
-      const { data: ledger, error: ledgerError } = await admin.from("in_earning_ledger").select("amount_usd,status").eq("user_id", userId);
-      if (ledgerError) throw ledgerError;
-      const cleared = (ledger || []).filter(x => x.status === "cleared").reduce((sum, x) => sum + Number(x.amount_usd), 0);
-      const { data: requests, error: requestsError } = await admin.from("in_withdrawal_requests").select("amount_usd,status").eq("user_id", userId).in("status", ["pending", "under_review", "processing"]);
-      if (requestsError) throw requestsError;
-      const reserved = (requests || []).reduce((sum, x) => sum + Number(x.amount_usd), 0);
-      const available = Math.max(0, cleared - reserved);
-      if (amount > available) return json({ error: "Your cleared withdrawable balance is " + available.toFixed(2) + " USD. Pending rewards do not count." }, 409);
-      let rate = 1;
-      if (currency !== "USD") {
-        const { data: fx, error: fxError } = await admin.from("in_exchange_rates").select("usd_to_local,valid_until").eq("currency_code", currency).maybeSingle();
-        if (fxError) throw fxError;
-        if (!fx || (fx.valid_until && new Date(fx.valid_until).getTime() < Date.now())) return json({ error: "A current verified " + currency + " payout rate is not configured yet. Please try another supported currency or contact support." }, 409);
-        rate = Number(fx.usd_to_local);
-      }
-      const { data: payout, error: payoutError } = await admin.from("in_payout_accounts").insert({
-        user_id: userId, method, country_code: currency === "NGN" ? "NG" : String(body.country_code || "NG"),
-        currency_code: currency, account_label: String(destination.label).slice(0,100),
-        destination: { address: String(destination.address).slice(0,500) }
-      }).select("id").single();
-      if (payoutError) throw payoutError;
-      const quotedAmount = Number((amount * rate).toFixed(2));
-      const { data: request, error: requestError } = await admin.from("in_withdrawal_requests").insert({
-        user_id: userId, payout_account_id: payout.id, amount_usd: amount,
-        quoted_currency: currency, quoted_rate: rate, quoted_amount: quotedAmount,
-        status: "pending"
-      }).select("*").single();
-      if (requestError) throw requestError;
-      await admin.from("in_audit_logs").insert({ actor_user_id: userId, action: "withdrawal_requested", entity_type: "withdrawal", entity_id: request.id, details: { amount_usd: amount, currency, method } });
-      return json({ success: true, request, message: "Withdrawal request received. It is pending verification and has not been paid yet." });
+      const { data, error } = await admin.rpc("in_create_withdrawal", {
+        p_user_id: userId,
+        p_amount_usd: amount,
+        p_method: method,
+        p_currency: currency,
+        p_country: String(body.country_code || (currency === "NGN" ? "NG" : "NG")),
+        p_label: String(destination.label || ""),
+        p_destination: String(destination.address || "")
+      });
+      if (error) return json({ error: error.message }, 409);
+      return json({ success: true, request: data, message: "Withdrawal request received. It is pending verification and has not been paid yet." });
     }
 
     return json({ error: "Unsupported I/N action." }, 400);
