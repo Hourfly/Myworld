@@ -52,7 +52,8 @@ Deno.serve(async (req: Request) => {
       const questions=Array.isArray(body.questions)?body.questions:[];
       if (questions.length<1 || questions.length>25 || questions.some(q=>typeof q!=="string"||!q.trim()||q.length>500)) return json({error:"Provide 1–25 valid survey questions."},400);
       if (taskType==="survey" && reward<10) return json({error:"Every survey must pay at least $10."},400);
-      const {data,error}=await admin.rpc("in_admin_create_task",{p_admin:userId,p_title:title,p_description:description,p_type:taskType,p_reward:reward,p_budget:budget,p_questions:questions,p_starts:body.starts_at||new Date().toISOString(),p_ends:body.ends_at||null});
+      if(body.funding_confirmed!==true) return json({error:"Confirm that the survey reward reserve is actually available before publishing."},400);
+      const {data,error}=await admin.rpc("in_admin_create_task",{p_admin:userId,p_title:title,p_description:description,p_type:taskType,p_reward:reward,p_budget:budget,p_questions:questions,p_starts:body.starts_at||new Date().toISOString(),p_ends:body.ends_at||null,p_funding_reference:String(body.funding_reference||""),p_confirmation:String(body.confirmation||"")});
       if(error) throw error;
       return json({success:true,task_id:data});
     }
