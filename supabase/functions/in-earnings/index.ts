@@ -64,6 +64,13 @@ Deno.serve(async (req: Request) => {
       if(error) throw error;
       return json({success:true,result:data});
     }
+    if (action === "admin_create_reward_campaign") {
+      if (!isAdmin || !["owner","manager"].includes(adminRole.role)) return json({error:"Campaign publishing permission required."},403);
+      if (body.funding_confirmed !== true) return json({error:"Confirm that the reward reserve is actually available before activation."},400);
+      const {data,error}=await admin.rpc("in_admin_create_reward_campaign",{p_admin:userId,p_type:String(body.campaign_type||""),p_title:String(body.title||""),p_description:String(body.description||""),p_reward:Number(body.reward_usd),p_budget:Number(body.budget_usd),p_reference:String(body.funding_reference||""),p_confirmation:String(body.confirmation||""),p_duration:Number(body.duration_hours||24)});
+      if(error) throw error;
+      return json({success:true,campaign_id:data});
+    }
     if (action === "join") {
       if (body.contract_accepted !== true) return json({ error: "Please explicitly accept the I/N agreement before joining." }, 400);
       const version = String(body.contract_version || "2026-12-14-v1").slice(0, 60);
