@@ -1,0 +1,131 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
+
+  const url = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !serviceKey) return json({ error: "I/N service configuration is incomplete." }, 500);
+
+  const authHeader = req.headers.get("Authorization") || "";
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+  if (!token) return json({ error: "Please sign in to MyWorld." }, 401);
+
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: authData, error: authError } = await admin.auth.getUser(token);
+  if (authError || !authData.user) return json({ error: "Your MyWorld session is invalid. Sign in again." }, 401);
+  const userId = authData.user.id;
+
+  let body: Record<string, unknown>;
+  try { body = await req.json(); } catch { return json({ error: "Invalid request body." }, 400); }
+  const action = String(body.action || "");
+
+  try {
+    if (action === "join") {
+      const version = String(body.contract_version || "2026-12-14-v1").slice(0, 60);
+      const { data: existing } = await admin.from("in_affiliates").select("*").eq("user_id", userId).maybeSingle();
+      let affiliate = existing;
+      if (!affiliate) {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let i = 0; i < 9; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        const { data, error } = await admin.from("in_affiliates").insert({
+          user_id: userId, referral_code: code, contract_version: version, contract_accepted_at: new Date().toISOString()
+        }).select("*").single();
+        if (error) throw error;
+        affiliate = data;
+      } else if (affiliate.contract_status !== "active") {
+        return json({ error: "Your affiliate agreement is not currently active. Contact MyWorld support." }, 403);
+      }
+      const { error: acceptanceError } = await admin.from("in_contract_acceptances").upsert(
+        { user_id: userId, contract_version: version, accepted_at: new Date().toISOString() },
+        { onConflict: "user_id,contract_version", ignoreDuplicates: true }
+      );
+      if (acceptanceError) throw acceptanceError;
+      await admin.from("in_mining_inventory").upsert({ user_id: userId }, { onConflict: "user_id", ignoreDuplicates: true });
+      await admin.from("in_audit_logs").insert({ actor_user_id: userId, action: "affiliate_contract_accepted", entity_type: "affiliate", entity_id: userId, details: { version } });
+      return json({ success: true, affiliate });
+    }
+
+    if (action === "attribute_referral") {
+      const code = String(body.referral_code || "").trim().toUpperCase();
+      if (!/^[A-Z0-9]{9}$/.test(code)) return json({ error: "That invitation code is not valid." }, 400);
+      const { data: owner, error: ownerError } = await admin.from("in_affiliates").select("user_id,referral_code,contract_status").eq("referral_code", code).maybeSingle();
+      if (ownerError) throw ownerError;
+      if (!owner || owner.contract_status !== "active") return json({ error: "This invitation link is unavailable." }, 404);
+      if (owner.user_id === userId) return json({ error: "You cannot use your own invitation link." }, 400);
+      const { data: prior } = await admin.from("in_referrals").select("id").eq("referred_user_id", userId).maybeSingle();
+      if (prior) return json({ success: true, already_attributed: true });
+      const { error } = await admin.from("in_referrals").insert({ affiliate_user_id: owner.user_id, referred_user_id: userId, referral_code: code, status: "registered" });
+      if (error && error.code !== "23505") throw error;
+      return json({ success: true, status: "registered" });
+    }
+
+    if (action === "start_mining") {
+      const asset = String(body.asset || "");
+      if (!["gold", "diamond"].includes(asset)) return json({ error: "Choose gold or diamond mining." }, 400);
+      const { data: affiliate } = await admin.from("in_affiliates").select("contract_status").eq("user_id", userId).maybeSingle();
+      if (!affiliate || affiliate.contract_status !== "active") return json({ error: "Accept the I/N affiliate agreement before mining." }, 403);
+      const campaignType = asset === "gold" ? "gold_mining" : "diamond_mining";
+      const now = new Date().toISOString();
+      const { data: campaigns, error: campaignError } = await admin.from("in_reward_campaigns").select("*").eq("campaign_type", campaignType).eq("active", true).or("starts_at.is.null,starts_at.lte." + now).or("ends_at.is.null,ends_at.gt." + now).order("created_at", { ascending: false }).limit(10);
+      if (campaignError) throw campaignError;
+      const campaign = (campaigns || []).find(c => Number(c.budget_usd) > Number(c.spent_usd));
+      if (!campaign) return json({ error: "There is no funded " + asset + " mining campaign available right now." }, 409);
+      const hours = Math.min(168, Math.max(1, Number(campaign.eligibility?.duration_hours || 24)));
+      const ends = new Date(Date.now() + hours * 3600000).toISOString();
+      const { data: session, error } = await admin.from("in_mining_sessions").insert({ user_id: userId, asset, campaign_id: campaign.id, ends_at: ends }).select("*").single();
+      if (error) throw error;
+      return json({ success: true, session });
+    }
+
+    if (action === "claim_daily") {
+      const campaignId = String(body.campaign_id || "");
+      if (!campaignId) return json({ error: "Choose a daily campaign." }, 400);
+      const { data, error } = await admin.rpc("in_claim_daily_reward", { p_user_id: userId, p_campaign_id: campaignId });
+      if (error) return json({ error: error.message }, 409);
+      return json(data);
+    }
+
+    if (action === "collect_mining") {
+      const sessionId = String(body.session_id || "");
+      if (!sessionId) return json({ error: "Choose a mining session." }, 400);
+      const { data, error } = await admin.rpc("in_collect_mining_session", { p_user_id: userId, p_session_id: sessionId });
+      if (error) return json({ error: error.message }, 409);
+      return json(data);
+    }
+
+    if (action === "request_withdrawal") {
+      const amount = Number(body.amount_usd);
+      const method = String(body.method || "");
+      const currency = String(body.currency || "NGN").toUpperCase();
+      const destination = body.destination && typeof body.destination === "object" ? body.destination as Record<string, unknown> : {};
+      const { data, error } = await admin.rpc("in_create_withdrawal", {
+        p_user_id: userId,
+        p_amount_usd: amount,
+        p_method: method,
+        p_currency: currency,
+        p_country: String(body.country_code || (currency === "NGN" ? "NG" : "NG")),
+        p_label: String(destination.label || ""),
+        p_destination: String(destination.address || "")
+      });
+      if (error) return json({ error: error.message }, 409);
+      return json({ success: true, request: data, message: "Withdrawal request received. It is pending verification and has not been paid yet." });
+    }
+
+    return json({ error: "Unsupported I/N action." }, 400);
+  } catch (error) {
+    console.error("I/N request failed", error);
+    return json({ error: error instanceof Error ? error.message : "I/N service error." }, 500);
+  }
+});
