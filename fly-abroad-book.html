@@ -93,6 +93,12 @@ async function handlePaymentReturn(){
  catch(e){$('status').textContent=e.message||'Payment verification is still pending. Refresh to check again.';return true}
 }
 async function init(){
+ const bookingFields=$('bookingForm').elements;
+ const today=new Date().toISOString().slice(0,10);
+ bookingFields.date_of_birth.max=today;
+ const localNow=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+ bookingFields.departure_at.min=localNow;bookingFields.return_at.min=localNow;
+ bookingFields.departure_at.addEventListener('change',()=>{bookingFields.return_at.min=bookingFields.departure_at.value||localNow});
  const {data:auth,error:authError}=await client.auth.getUser();user=auth?.user;
  if(authError||!user){$('status').innerHTML='Please <a href="auth.html">sign in to MyWorld</a> before creating a journey.';return}
  const returned=await handlePaymentReturn();if(returned)return;
@@ -114,6 +120,17 @@ async function init(){
 $('bookingForm').addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget,fd=new FormData(form),btn=$('submit');btn.disabled=true;show('Validating your details and preparing checkout…','muted');
  try{
+ const dob=new Date(String(fd.get('date_of_birth')||'')+'T00:00:00');
+ if(!Number.isFinite(dob.getTime())||dob.getTime()>=new Date(new Date().toDateString()).getTime())throw Error('Enter a valid date of birth in the past.');
+ const departure=new Date(String(fd.get('departure_at')||''));
+ if(!Number.isFinite(departure.getTime())||departure.getTime()<=Date.now())throw Error('Choose a departure date and time in the future.');
+ if(fd.get('trip_type')==='return'){
+  const returning=new Date(String(fd.get('return_at')||''));
+  if(!Number.isFinite(returning.getTime())||returning.getTime()<=departure.getTime())throw Error('Your return date must be after your departure date.');
+ }
+ if(!['one_way','return'].includes(fd.get('trip_type')))throw Error('Choose a valid journey type.');
+ if(!['normal','premium'].includes(fd.get('flight_type')))throw Error('Choose a valid flight package.');
+ if(!fd.get('airline_id')||!fd.get('aircraft_id')||!fd.get('pilot_id'))throw Error('Choose an active airline, matching aircraft and fictional pilot.');
  const photoPath=await uploadPhoto(fd.get('photo'));const payload=payloadFromForm(fd,photoPath);
  if(!requestKey)requestKey=crypto.randomUUID();
  const method=fd.get('payment_method');
