@@ -1,50 +1,136 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101a34"><title>Book a Fly Abroad Simulation · MyWorld</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a34"><meta name="description" content="Create a personalised MyWorld Fly Abroad flight simulation journey.">
+<title>Book a Journey · Fly Abroad · MyWorld</title>
+<link rel="stylesheet" href="assets/fly-abroad-shell.css">
 <style>
-:root{--bg:#0c1225;--panel:#151f39;--line:#293858;--text:#f5f7ff;--muted:#aab7d2;--accent:#8c83ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#26396a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}.wrap{max-width:1000px;margin:auto;padding:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:13px 0}.row{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.field{display:grid;gap:6px}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:11px;background:#0d1730;color:var(--text);padding:10px}.field textarea{min-height:80px}.btn{display:inline-block;border:1px solid var(--line);background:#1b2948;color:var(--text);padding:11px 15px;border-radius:12px;text-decoration:none;cursor:pointer}.primary{background:linear-gradient(120deg,#8278ff,#45cabb);color:#07142c;border:0;font-weight:900}.notice{padding:13px;border:1px solid #a88b3a66;background:#80621c22;border-radius:12px;color:#ffe4a0;font-size:13px}.muted{color:var(--muted)}.error{color:#ff9b9b}.success{color:#8ef0cb}.price{font-size:24px;font-weight:900}.hidden{display:none!important}button:disabled{opacity:.5}@media(min-width:720px){.wrap{padding:28px}}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><link rel="stylesheet" href="assets/fly-abroad-shell.css"></head>
-<body><main class="wrap">
-
-<section class="card"><h1>Create your simulated journey</h1><p class="muted">Choose a fictional airline, aircraft, pilot and destination. Your journey will receive a simulation itinerary, boarding-pass preview, ticket preview and a unique tracking number.</p><div class="notice">SIMULATION ONLY — NOT VALID FOR TRAVEL. This service does not create a real airline reservation, flight, pilot assignment or travel document.</div></section>
-<section class="card" id="status">Checking your MyWorld account…</section>
-<section class="card hidden" id="formCard"><div class="row"><h2>Choose your flight</h2><div><div class="muted">Your selected price</div><div class="price" id="price">₦3,400</div></div></div>
-<form id="bookingForm"><div class="grid">
-<div class="field"><label>Passenger full name</label><input name="full_name" minlength="3" required></div>
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 Inter,system-ui,sans-serif}.wrap{max-width:1040px;margin:auto;padding:14px 18px 40px}
+.hero{position:relative;overflow:hidden;padding:clamp(20px,4vw,34px);border:1px solid color-mix(in srgb,var(--mw-violet) 35%,var(--mw-line));border-radius:24px;background:radial-gradient(circle at 92% 0,color-mix(in srgb,var(--mw-violet) 26%,transparent),transparent 38%),linear-gradient(130deg,color-mix(in srgb,var(--mw-card) 88%,#223b70),color-mix(in srgb,var(--mw-card) 90%,#0b6d68));color:var(--mw-text)}
+.hero .eyebrow{font-size:10px;letter-spacing:1.7px;font-weight:850;color:var(--mw-violet)}.hero h1{font-size:clamp(29px,6vw,45px);line-height:1.04;letter-spacing:-1.5px;margin:10px 0}.hero p{max-width:680px;color:var(--mw-muted);font-size:13px;margin:0}
+.notice{display:flex;gap:10px;align-items:flex-start;margin:13px 0;padding:12px 14px;border:1px solid #c9953d66;border-radius:14px;background:#c9953d12;color:var(--mw-text);font-size:11px}
+.card{padding:clamp(15px,3vw,22px);margin:13px 0;border:1px solid var(--mw-line);border-radius:19px;background:var(--mw-card);box-shadow:0 10px 30px #101b3508}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.muted{color:var(--mw-muted)}h2{font-size:18px;margin:0 0 5px}h3{font-size:14px;margin:0}
+.wallet{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--mw-line);border-radius:15px;background:color-mix(in srgb,var(--mw-mint) 8%,var(--mw-card))}
+.wallet-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--mw-mint) 16%,var(--mw-card));color:var(--mw-mint)}.wallet-icon svg{width:21px;height:21px}.wallet small{display:block;color:var(--mw-muted);font-size:10px}.wallet strong{font-size:18px;letter-spacing:-.4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px;min-width:0}.field label{font-size:11px;color:var(--mw-muted);font-weight:750}.field input,.field select,.field textarea{width:100%;min-height:45px;border:1px solid var(--mw-line);border-radius:12px;background:var(--mw-page);color:var(--mw-text);padding:10px 12px;font:inherit;font-size:13px}.field textarea{min-height:88px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid color-mix(in srgb,var(--mw-violet) 50%,transparent);outline-offset:1px}
+.section-label{display:flex;align-items:center;gap:9px;margin:2px 0 13px}.section-label span{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:color-mix(in srgb,var(--mw-violet) 15%,var(--mw-card));color:var(--mw-violet)}.section-label svg{width:16px;height:16px}
+.package{display:grid;grid-template-columns:1fr 1fr;gap:10px}.package label{position:relative;display:flex;flex-direction:column;gap:5px;padding:14px;border:1px solid var(--mw-line);border-radius:15px;background:var(--mw-page);cursor:pointer}.package label:has(input:checked){border-color:var(--mw-violet);box-shadow:0 0 0 2px color-mix(in srgb,var(--mw-violet) 17%,transparent)}.package input{position:absolute;right:12px;top:12px;accent-color:var(--mw-violet)}.package small{font-size:9px;color:var(--mw-muted);letter-spacing:.8px;font-weight:850}.package strong{font-size:22px;letter-spacing:-.7px}.package em{font-size:10px;color:var(--mw-muted);font-style:normal}
+.payments{display:grid;grid-template-columns:1fr 1fr;gap:10px}.payment-option{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid var(--mw-line);border-radius:14px;background:var(--mw-page);cursor:pointer}.payment-option:has(input:checked){border-color:var(--mw-violet);background:color-mix(in srgb,var(--mw-violet) 9%,var(--mw-page))}.payment-option input{accent-color:var(--mw-violet)}.payment-option svg{width:23px;height:23px;color:var(--mw-violet);flex:none}.payment-option b{display:block;font-size:12px}.payment-option small{display:block;font-size:10px;color:var(--mw-muted)}
+.primary{display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:48px;padding:12px 18px;border:0;border-radius:13px;background:linear-gradient(110deg,#8c83ff,#4fd1c5);color:#10172c;font-weight:900;font-size:13px;cursor:pointer}.primary svg{width:18px;height:18px}.primary:disabled{opacity:.55;cursor:not-allowed}.result{min-height:20px;margin:12px 0 0;font-size:12px}.error{color:#d94d5d}.success{color:#138a68}.hidden{display:none!important}.fine{font-size:10px;color:var(--mw-muted);line-height:1.6}
+@media(max-width:580px){.grid{grid-template-columns:1fr}.wrap{padding-left:13px;padding-right:13px}.payments{grid-template-columns:1fr}.hero{border-radius:19px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">MYWORLD · FLY ABROAD EXPERIENCE</div><h1>Plan your next<br>great journey.</h1><p>Create a personalised airline-style travel simulation with a passenger profile, route, airline, aircraft, pilot, itinerary and digital travel-document previews.</p></section>
+<div class="notice"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5m0 3h.01" stroke-linecap="round"/></svg><div><strong>Simulation only — not valid for travel.</strong><br>Airlines, aircraft, pilots, routes and travel documents are fictional. This service does not create a real airline reservation, airport booking or travel permission.</div></div>
+<section class="card" id="status">Checking your secure MyWorld account…</section>
+<section class="card hidden" id="formCard">
+<div class="row"><div><h2>Create your journey</h2><p class="muted" style="font-size:11px;margin:4px 0 0">Complete the details below to build your trip.</p></div><div class="wallet"><span class="wallet-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 9V6a2 2 0 0 1 2-2h13M16 13h5"/><circle cx="16" cy="13" r=".7" fill="currentColor"/></svg></span><div><small>MyWorld NGN wallet</small><strong id="walletBalance">₦—</strong></div></div></div>
+<form id="bookingForm">
+<section style="margin-top:20px"><div class="section-label"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><h3>Passenger information</h3></div>
+<div class="grid">
+<div class="field"><label>Passenger full name</label><input name="full_name" minlength="3" autocomplete="name" placeholder="Enter full legal name" required></div>
 <div class="field"><label>Date of birth</label><input name="date_of_birth" type="date" required></div>
-<div class="field"><label>Nationality</label><input name="nationality" required></div>
-<div class="field"><label>Passenger photo (optional)</label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div class="field"><label>Departure country</label><input name="origin_country" required></div>
-<div class="field"><label>Departure city</label><input name="origin_city" required></div>
-<div class="field"><label>Destination country</label><input name="destination_country" required></div>
-<div class="field"><label>Destination city</label><input name="destination_city" required></div>
+<div class="field"><label>Nationality</label><input name="nationality" autocomplete="country-name" placeholder="e.g. Nigerian" required></div>
+<div class="field"><label>Passenger photograph <span class="muted">(optional)</span></label><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+</div></section>
+<section style="margin-top:22px"><div class="section-label"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="9"/></svg></span><h3>Journey details</h3></div>
+<div class="grid">
+<div class="field"><label>Departure country</label><input name="origin_country" placeholder="e.g. Nigeria" required></div>
+<div class="field"><label>Departure city</label><input name="origin_city" placeholder="e.g. Lagos" required></div>
+<div class="field"><label>Destination country</label><input name="destination_country" placeholder="e.g. United Kingdom" required></div>
+<div class="field"><label>Destination city</label><input name="destination_city" placeholder="e.g. London" required></div>
 <div class="field"><label>Departure date & time</label><input name="departure_at" type="datetime-local" required></div>
-<div class="field"><label>Trip type</label><select name="trip_type"><option value="one_way">One way</option><option value="return">Return</option></select></div>
-<div class="field"><label>Return date & time</label><input name="return_at" type="datetime-local"></div>
-<div class="field"><label>Flight package</label><select name="flight_type" id="flightType"><option value="normal">Normal flight · ₦3,400</option><option value="premium">Premium flight · ₦5,000</option></select></div>
-<div class="field"><label>Cabin class</label><select name="cabin_class"><option value="economy">Economy</option><option value="premium_economy">Premium economy</option><option value="business">Business</option><option value="first">First</option></select></div>
+<div class="field"><label>Trip type</label><select name="trip_type" id="tripType"><option value="one_way">One way</option><option value="return">Return journey</option></select></div>
+<div class="field hidden" id="returnField"><label>Return date & time</label><input name="return_at" id="returnAt" type="datetime-local"></div>
+<div class="field"><label>Cabin class</label><select name="cabin_class"><option value="economy">Economy</option><option value="premium_economy">Premium economy</option><option value="business">Business</option><option value="first">First class</option></select></div>
+</div></section>
+<section style="margin-top:22px"><div class="section-label"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 16 20-5-20-5 4 5-4 5Z"/><path d="m6 11-2 8 6-6"/></svg></span><h3>Airline & flight assignment</h3></div>
+<div class="grid">
 <div class="field"><label>Fictional airline</label><select name="airline_id" id="airline" required></select></div>
 <div class="field"><label>Aircraft</label><select name="aircraft_id" id="aircraft" required></select></div>
-<div class="field"><label>Fictional pilot</label><select name="pilot_id" id="pilot" required></select></div>
+<div class="field"><label>Assigned fictional pilot</label><select name="pilot_id" id="pilot" required></select></div>
 <div class="field"><label>Baggage pieces</label><input name="baggage_count" type="number" min="0" max="10" value="1"></div>
-</div><div class="field" style="margin-top:12px"><label>Special requirements</label><textarea name="special_requirements" maxlength="1000"></textarea></div>
-<p class="muted">Payment method: MyWorld NGN wallet. The server checks the current fee and wallet balance before creating the booking.</p>
-<button class="btn primary" id="submit" type="submit">Continue with MyWorld wallet</button><p id="result" class="muted"></p></form></section>
+</div></section>
+<section style="margin-top:22px"><div class="section-label"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg></span><h3>Choose your package</h3></div>
+<div class="package">
+<label><input type="radio" name="flight_type" value="normal" checked><small>STANDARD SIMULATION</small><strong id="normalPrice">₦3,400</strong><em>Normal flight experience</em></label>
+<label><input type="radio" name="flight_type" value="premium"><small>PREMIUM SIMULATION</small><strong id="premiumPrice">₦5,000</strong><em>Premium flight experience</em></label>
+</div></section>
+<section style="margin-top:22px"><div class="section-label"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg></span><h3>Payment method</h3></div>
+<div class="payments">
+<label class="payment-option"><input type="radio" name="payment_method" value="wallet" checked><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 9V6a2 2 0 0 1 2-2h13M16 13h5"/><circle cx="16" cy="13" r=".7" fill="currentColor"/></svg><span><b>MyWorld wallet</b><small>Pay directly from your NGN balance</small></span></label>
+<label class="payment-option"><input type="radio" name="payment_method" value="paystack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 15h4"/></svg><span><b>Paystack</b><small>Pay securely by card or bank-supported method</small></span></label>
+</div><p class="fine">Prices are charged in Nigerian naira. Paystack checkout is verified by MyWorld before your journey and documents are created.</p></section>
+<section style="margin-top:18px"><div class="field"><label>Special requirements <span class="muted">(optional)</span></label><textarea name="special_requirements" maxlength="1000" placeholder="Add any notes for your simulated journey…"></textarea></div></section>
+<div class="row" style="margin-top:17px"><div><div class="muted" style="font-size:10px">Selected package total</div><strong class="price" id="price">₦3,400</strong></div><button class="primary" id="submit" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 16 20-5-20-5 4 5-4 5Z"/></svg><span>Confirm journey</span></button></div>
+<p id="result" class="result" role="status" aria-live="polite"></p>
+</form></section>
 </main>
 <script>
-(()=>{const API='https://wjffjcaloydlkcuxychf.supabase.co',KEY='sb_publishable_sFkmhaGDNPfyyMMs5tiagQ_RBCZAOUB',ADMIN='ugohjeremiah16@gmail.com',client=window.supabase.createClient(API,KEY,{auth:{storageKey:'sb-wjffjcaloydlkcuxychf-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}),$=id=>document.getElementById(id);let user,aircraftRows=[],requestKey=null;
-const money=k=>'₦'+(Number(k||0)/100).toLocaleString('en-NG',{maximumFractionDigits:0});
+(()=>{
+const API='https://wjffjcaloydlkcuxychf.supabase.co',KEY='sb_publishable_sFkmhaGDNPfyyMMs5tiagQ_RBCZAOUB';
+const client=window.supabase.createClient(API,KEY,{auth:{storageKey:'sb-wjffjcaloydlkcuxychf-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);let user,aircraftRows=[],settings,requestKey=null;
+const money=k=>'₦'+(Number(k||0)/100).toLocaleString('en-NG',{maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=(message,kind)=>{$('result').className='result '+(kind||'muted');$('result').textContent=message};
 function fill(id,rows,label){$(id).innerHTML=rows.map(x=>'<option value="'+x.id+'">'+esc(label(x))+'</option>').join('')}
 function updateAircraft(){fill('aircraft',aircraftRows.filter(x=>x.airline_id===$('airline').value),x=>x.model+' · '+x.registration)}
-async function init(){const auth=await client.auth.getUser();user=auth.data?.user;if(auth.error||!user){$('status').innerHTML='Please <a href="auth.html">sign in to MyWorld</a> before booking.';return}
-const [s,a,c,p]=await Promise.all([client.from('fly_abroad_settings').select('enabled,normal_fee_kobo,premium_fee_kobo').eq('id','global').single(),client.from('fly_abroad_airlines').select('id,name').eq('active',true).order('name'),client.from('fly_abroad_aircraft').select('id,airline_id,model,registration').eq('active',true).order('model'),client.from('fly_abroad_pilots').select('id,display_name').eq('active',true).order('display_name')]);
-if(s.error)throw s.error;if(a.error)throw a.error;if(c.error)throw c.error;if(p.error)throw p.error;
-$('status').classList.add('hidden');
-if(!s.data.enabled){$('status').classList.remove('hidden');$('status').innerHTML='<h2>Bookings are not open yet</h2><p class="muted">The Fly Abroad simulation is being prepared. Your normal and premium prices are set, but booking remains disabled until MyWorld completes its launch checks.</p><p><strong>Normal:</strong> '+money(s.data.normal_fee_kobo)+' · <strong>Premium:</strong> '+money(s.data.premium_fee_kobo)+'</p>';return}
-aircraftRows=c.data||[];fill('airline',a.data||[],x=>x.name);fill('pilot',p.data||[],x=>x.display_name+' · Fictional pilot');updateAircraft();$('price').textContent=money(s.data.normal_fee_kobo);$('flightType').onchange=()=>{$('price').textContent=money($('flightType').value==='premium'?s.data.premium_fee_kobo:s.data.normal_fee_kobo)};$('airline').onchange=updateAircraft;$('formCard').classList.remove('hidden')}
-$('bookingForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),btn=$('submit');btn.disabled=true;$('result').textContent='Checking your wallet and preparing the simulation…';try{let photoPath=null;const photo=f.get('photo');if(photo&&photo.size){if(photo.size>5*1024*1024)throw Error('Photo must be 5 MB or smaller.');if(!['image/jpeg','image/png','image/webp'].includes(photo.type))throw Error('Use JPG, PNG or WEBP.');photoPath=user.id+'/'+crypto.randomUUID()+'.'+(photo.type==='image/png'?'png':photo.type==='image/webp'?'webp':'jpg');const up=await client.storage.from('fly-abroad-private').upload(photoPath,photo,{contentType:photo.type,upsert:false});if(up.error)throw up.error}
-const payload={full_name:f.get('full_name'),date_of_birth:f.get('date_of_birth'),nationality:f.get('nationality'),photo_path:photoPath,flight_type:f.get('flight_type'),origin_country:f.get('origin_country'),origin_city:f.get('origin_city'),destination_country:f.get('destination_country'),destination_city:f.get('destination_city'),departure_at:new Date(f.get('departure_at')).toISOString(),trip_type:f.get('trip_type'),return_at:f.get('trip_type')==='return'&&f.get('return_at')?new Date(f.get('return_at')).toISOString():null,cabin_class:f.get('cabin_class'),airline_id:f.get('airline_id'),aircraft_id:f.get('aircraft_id'),pilot_id:f.get('pilot_id'),baggage_count:Number(f.get('baggage_count')||1),special_requirements:f.get('special_requirements')};
-if(!requestKey)requestKey=crypto.randomUUID();const {data,error}=await client.rpc('fly_abroad_create_booking',{p_payload:payload,p_request_key:requestKey});if(error)throw error;let trackingNumber=data.tracking_number;if(!trackingNumber&&data.booking_id){const tr=await client.from('fly_abroad_tracking').select('tracking_number').eq('booking_id',data.booking_id).maybeSingle();if(tr.error)throw tr.error;trackingNumber=tr.data?.tracking_number}if(!trackingNumber)throw Error('Your booking was saved, but its tracking number could not be loaded. Open My bookings and refresh.');$('result').className='success';$('result').innerHTML='Simulation created: <strong>'+esc(data.booking_reference)+'</strong> · Tracking number <strong>'+esc(trackingNumber)+'</strong> · '+money(data.amount_kobo)+'<br><a class="btn" href="fly-abroad-live-map.html?tracking='+encodeURIComponent(trackingNumber)+'">Track your aircraft</a> <a class="btn" href="fly-abroad-my-bookings.html">My bookings</a>';requestKey=null;e.target.reset()}catch(err){$('result').className='error';$('result').textContent=err.message||'Booking could not be completed.'}finally{btn.disabled=false}};
-init().catch(e=>{$('status').textContent='Could not load booking form: '+e.message});
+async function refreshWallet(){const {data,error}=await client.from('wallets').select('balance_kobo').eq('user_id',user.id).eq('currency','NGN').maybeSingle();if(error)throw error;$('walletBalance').textContent=money(data?.balance_kobo||0)}
+function payloadFromForm(f,photoPath){return {full_name:f.get('full_name'),date_of_birth:f.get('date_of_birth'),nationality:f.get('nationality'),photo_path:photoPath,flight_type:f.get('flight_type'),origin_country:f.get('origin_country'),origin_city:f.get('origin_city'),destination_country:f.get('destination_country'),destination_city:f.get('destination_city'),departure_at:new Date(f.get('departure_at')).toISOString(),trip_type:f.get('trip_type'),return_at:f.get('trip_type')==='return'&&f.get('return_at')?new Date(f.get('return_at')).toISOString():null,cabin_class:f.get('cabin_class'),airline_id:f.get('airline_id'),aircraft_id:f.get('aircraft_id'),pilot_id:f.get('pilot_id'),baggage_count:Number(f.get('baggage_count')||1),special_requirements:f.get('special_requirements')||''}}
+async function uploadPhoto(file){if(!file||!file.size)return null;if(file.size>5*1024*1024)throw Error('Passenger photo must be 5 MB or smaller.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Use JPG, PNG or WEBP for the passenger photo.');const path=user.id+'/'+crypto.randomUUID()+'.'+(file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg');const {error}=await client.storage.from('fly-abroad-private').upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;return path}
+function showBooking(data){const n=data.tracking_number||'Pending';$('result').className='result success';$('result').innerHTML='Your simulation journey is confirmed: <strong>'+esc(data.booking_reference)+'</strong><br>Tracking number: <strong>'+esc(n)+'</strong> · '+money(data.amount_kobo)+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a class="primary" style="text-decoration:none" href="fly-abroad-my-bookings.html">View my journey</a><a class="primary" style="text-decoration:none" href="fly-abroad-live-map.html?tracking='+encodeURIComponent(n)+'">Track simulation</a></div>';refreshWallet().catch(()=>{})}
+async function handlePaymentReturn(){
+ const params=new URLSearchParams(location.search),reference=params.get('reference')||params.get('trxref');
+ if(!reference)return false;
+ $('status').classList.remove('hidden');$('status').textContent='Verifying your Paystack payment and preparing your journey…';
+ try{const {data,error}=await client.functions.invoke('paystack',{body:{action:'verify',reference}});if(error)throw error;if(!data?.verified||!data?.booking)throw Error(data?.message||'Payment is not confirmed yet. Refresh this page shortly.');$('status').classList.add('hidden');$('formCard').classList.remove('hidden');showBooking(data.booking);history.replaceState({},'',location.pathname);return true}
+ catch(e){$('status').textContent=e.message||'Payment verification is still pending. Refresh to check again.';return true}
+}
+async function init(){
+ const {data:auth,error:authError}=await client.auth.getUser();user=auth?.user;
+ if(authError||!user){$('status').innerHTML='Please <a href="auth.html">sign in to MyWorld</a> before creating a journey.';return}
+ const returned=await handlePaymentReturn();if(returned)return;
+ const [s,a,c,p]=await Promise.all([
+ client.from('fly_abroad_settings').select('enabled,normal_fee_kobo,premium_fee_kobo').eq('id','global').single(),
+ client.from('fly_abroad_airlines').select('id,name').eq('active',true).order('name'),
+ client.from('fly_abroad_aircraft').select('id,airline_id,model,registration').eq('active',true).order('model'),
+ client.from('fly_abroad_pilots').select('id,display_name').eq('active',true).order('display_name')
+ ]);
+ for(const r of [s,a,c,p])if(r.error)throw r.error;settings=s.data;
+ if(!settings.enabled){$('status').textContent='Bookings are temporarily closed. Please check back soon.';return}
+ aircraftRows=c.data||[];fill('airline',a.data||[],x=>x.name);fill('pilot',p.data||[],x=>x.display_name+' · Fictional pilot');updateAircraft();
+ $('normalPrice').textContent=money(settings.normal_fee_kobo);$('premiumPrice').textContent=money(settings.premium_fee_kobo);$('price').textContent=money(settings.normal_fee_kobo);
+ $('bookingForm').querySelectorAll('[name="flight_type"]').forEach(x=>x.addEventListener('change',()=>{$('price').textContent=money(x.value==='premium'?settings.premium_fee_kobo:settings.normal_fee_kobo)}));
+ $('airline').addEventListener('change',updateAircraft);
+ $('tripType').addEventListener('change',()=>{const ret=$('tripType').value==='return';$('returnField').classList.toggle('hidden',!ret);$('returnAt').required=ret});
+ $('status').classList.add('hidden');$('formCard').classList.remove('hidden');await refreshWallet();
+}
+$('bookingForm').addEventListener('submit',async e=>{
+ e.preventDefault();const form=e.currentTarget,fd=new FormData(form),btn=$('submit');btn.disabled=true;show('Validating your details and preparing checkout…','muted');
+ try{
+ const photoPath=await uploadPhoto(fd.get('photo'));const payload=payloadFromForm(fd,photoPath);
+ if(!requestKey)requestKey=crypto.randomUUID();
+ const method=fd.get('payment_method');
+ if(method==='wallet'){
+  const {data,error}=await client.rpc('fly_abroad_create_booking',{p_payload:payload,p_request_key:requestKey});
+  if(error)throw error;if(!data?.booking_reference)throw Error('The booking could not be confirmed. Please refresh your journeys.');
+  showBooking(data);requestKey=null;form.reset();$('returnField').classList.add('hidden');
+ }else{
+  const {data,error}=await client.functions.invoke('paystack',{body:{action:'fly-abroad-initialize',payload,request_key:requestKey,callback_url:location.origin+location.pathname}});
+  if(error)throw error;if(!data?.authorization_url||!/^https:\/\/checkout\.paystack\.com\//.test(data.authorization_url))throw Error('Paystack did not return a valid secure checkout link.');
+  localStorage.setItem('myworld-fly-abroad-pending-reference',data.reference);
+  location.assign(data.authorization_url);return;
+ }
+ }catch(err){show(err.message||'We could not complete this booking. Please try again.','error')}finally{btn.disabled=false}
+});
+init().catch(e=>{$('status').textContent='Fly Abroad could not load: '+e.message});
 })();
-</script><script src="assets/fly-abroad-shell.js"></script></body></html>
+</script>
+<script src="assets/fly-abroad-shell.js"></script>
+</body></html>
