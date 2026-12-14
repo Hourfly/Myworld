@@ -9,6 +9,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const client=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let user=null,affiliate=null,referralUrl='';
 const setStatus=(id,msg)=>{if($(id))$(id).textContent=msg};
+const syncTheme=()=>{let t='dark';try{t=localStorage.getItem('myworld-theme')||'dark'}catch(_){}document.documentElement.dataset.theme=t==='light'?'light':'dark';const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#f3f6fb':'#0a1020'};
+syncTheme();window.addEventListener('storage',e=>{if(e.key==='myworld-theme')syncTheme()});window.addEventListener('myworld:themechange',syncTheme);
 const room=name=>{document.querySelectorAll('[data-room-panel]').forEach(x=>x.classList.toggle('active',x.dataset.roomPanel===name));document.querySelectorAll('[data-room]').forEach(x=>x.classList.toggle('active',x.dataset.room===name));history.replaceState(null,'',location.pathname+'#'+name);window.scrollTo({top:0,behavior:'smooth'});};
 document.querySelectorAll('[data-room]').forEach(b=>b.addEventListener('click',()=>room(b.dataset.room)));
 document.querySelectorAll('[data-open-room]').forEach(b=>b.addEventListener('click',()=>room(b.dataset.openRoom)));
