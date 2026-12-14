@@ -106,6 +106,31 @@ Deno.serve(async (req: Request) => {
       return json(data);
     }
 
+    if (action === "submit_task") {
+      const taskId = String(body.task_id || "");
+      const answers = body.answers && typeof body.answers === "object" && !Array.isArray(body.answers) ? body.answers as Record<string, unknown> : {};
+      const keys = Object.keys(answers);
+      if (!taskId || keys.length < 1 || keys.length > 25) return json({ error: "Please complete the task questions before submitting." }, 400);
+      const cleanAnswers: Record<string,string> = {};
+      for (const key of keys) {
+        const value = String(answers[key] ?? "").trim();
+        if (!value || value.length > 3000) return json({ error: "Each answer is required and must be under 3,000 characters." }, 400);
+        cleanAnswers[key.slice(0,60)] = value;
+      }
+      const { data: member } = await admin.from("in_affiliates").select("contract_status").eq("user_id", userId).maybeSingle();
+      if (!member || member.contract_status !== "active") return json({ error: "Accept the I/N agreement before submitting earning tasks." }, 403);
+      const now = new Date().toISOString();
+      const { data: task, error: taskError } = await admin.from("in_tasks").select("id,title,task_type,active,starts_at,ends_at").eq("id", taskId).maybeSingle();
+      if (taskError) throw taskError;
+      if (!task || !task.active || (task.starts_at && task.starts_at > now) || (task.ends_at && task.ends_at <= now)) return json({ error: "This survey or task is no longer available." }, 404);
+      const { data: existing } = await admin.from("in_task_submissions").select("id,status").eq("task_id", taskId).eq("user_id", userId).maybeSingle();
+      if (existing) return json({ error: "You have already submitted this task. Current status: " + existing.status + "." }, 409);
+      const { data: submission, error: submitError } = await admin.from("in_task_submissions").insert({ task_id: taskId, user_id: userId, evidence: { answers: cleanAnswers }, status: "submitted" }).select("id,status,created_at").single();
+      if (submitError) throw submitError;
+      await admin.from("in_audit_logs").insert({ actor_user_id: userId, action: "earning_task_submitted", entity_type: "task_submission", entity_id: submission.id, details: { task_id: taskId, task_type: task.task_type } });
+      return json({ success: true, submission, message: "Your submission is awaiting review. Rewards are credited only after approval." });
+    }
+
     if (action === "request_withdrawal") {
       const amount = Number(body.amount_usd);
       const method = String(body.method || "");
