@@ -133,6 +133,16 @@ html[data-theme="light"] .room-nav{background:var(--bg)}
 <div class="field"><label for="inAdminQuestions">Questions (one per line)</label><textarea id="inAdminQuestions" rows="6" placeholder="Question 1&#10;Question 2"></textarea></div>
 <div class="grid"><div class="field"><label for="inAdminReward">Reward per approved response (USD)</label><input id="inAdminReward" type="number" min="10" step="0.01" value="10"></div><div class="field"><label for="inAdminBudget">Funded task budget (USD)</label><input id="inAdminBudget" type="number" min="10" step="0.01" value="10"></div></div>
 <button class="btn" id="inAdminPublish">Publish funded survey</button><p class="status" id="inAdminStatus" role="status"></p></div>
+<div class="panel"><h3>Activate daily reward or mining campaign</h3><p class="muted">This action creates a live cash-reward campaign. Only proceed after the funds are actually reserved and available. MyWorld records your confirmation and funding reference for audit.</p>
+<div class="field"><label for="inAdminCampaignType">Campaign type</label><select id="inAdminCampaignType"><option value="daily">Daily reward</option><option value="gold_mining">Gold mining</option><option value="diamond_mining">Diamond mining</option></select></div>
+<div class="field"><label for="inAdminCampaignTitle">Campaign title</label><input id="inAdminCampaignTitle" maxlength="160" placeholder="Campaign title"></div>
+<div class="field"><label for="inAdminCampaignDescription">Description</label><textarea id="inAdminCampaignDescription" maxlength="1000" placeholder="Eligibility and reward terms"></textarea></div>
+<div class="grid"><div class="field"><label for="inAdminCampaignReward">Reward per claim/session (USD)</label><input id="inAdminCampaignReward" type="number" min="0.01" step="0.01" value="0.10"></div><div class="field"><label for="inAdminCampaignBudget">Reserved campaign budget (USD)</label><input id="inAdminCampaignBudget" type="number" min="0.01" step="0.01" placeholder="Actual reserved amount"></div></div>
+<div class="field"><label for="inAdminCampaignDuration">Mining session duration (hours)</label><input id="inAdminCampaignDuration" type="number" min="1" max="168" value="24"></div>
+<div class="field"><label for="inAdminFundingReference">Funding reference / treasury record</label><input id="inAdminFundingReference" maxlength="160" placeholder="Bank statement reference or internal reserve ID"></div>
+<div class="field"><label for="inAdminFundingConfirmation">Funding confirmation</label><textarea id="inAdminFundingConfirmation" maxlength="1000" placeholder="Confirm where the funds are held and that they are reserved for this campaign."></textarea></div>
+<label><input id="inAdminFundingConfirmed" type="checkbox" style="width:auto;min-height:0"> I confirm these funds are genuinely available and reserved for I/N rewards.</label>
+<button class="btn" id="inAdminActivateCampaign">Activate funded campaign</button><p class="status" id="inAdminCampaignStatus" role="status"></p></div>
 <div class="panel"><h3>Pending survey reviews</h3><div id="inAdminPending" class="list">Loading…</div></div>
 <div class="panel"><h3>Campaigns and tasks</h3><div id="inAdminCampaigns" class="list">Loading…</div></div>
 <div class="panel"><h3>Reward budget buckets</h3><div id="inAdminBudgets" class="list">Loading…</div></div>
