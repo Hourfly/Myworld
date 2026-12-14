@@ -31,6 +31,39 @@ Deno.serve(async (req: Request) => {
   const action = String(body.action || "");
 
   try {
+    const { data: adminRole } = await admin.from("in_admin_users").select("role").eq("user_id", userId).maybeSingle();
+    const isAdmin = !!adminRole && ["owner","manager","reviewer"].includes(adminRole.role);
+
+    if (action === "admin_workspace") {
+      if (!isAdmin) return json({ error: "Admin access required." }, 403);
+      const [pending, tasks, campaigns, budgets] = await Promise.all([
+        admin.from("in_task_submissions").select("id,user_id,task_id,evidence,status,created_at").eq("status","submitted").order("created_at",{ascending:true}).limit(100),
+        admin.from("in_tasks").select("id,title,task_type,reward_usd,budget_usd,spent_usd,active,created_at").order("created_at",{ascending:false}).limit(100),
+        admin.from("in_reward_campaigns").select("id,title,campaign_type,reward_usd,budget_usd,spent_usd,active,starts_at,ends_at").order("created_at",{ascending:false}).limit(100),
+        admin.from("in_reward_budgets").select("budget_name,allocated_usd,committed_usd,active").order("budget_name")
+      ]);
+      for (const x of [pending,tasks,campaigns,budgets]) if (x.error) throw x.error;
+      return json({success:true,is_admin:true,role:adminRole.role,pending:pending.data,tasks:tasks.data,campaigns:campaigns.data,budgets:budgets.data});
+    }
+    if (action === "admin_create_task") {
+      if (!isAdmin || !["owner","manager"].includes(adminRole.role)) return json({error:"Task publishing permission required."},403);
+      const title=String(body.title||"").trim(), description=String(body.description||"").trim();
+      const taskType=String(body.task_type||"survey"), reward=Number(body.reward_usd), budget=Number(body.budget_usd);
+      const questions=Array.isArray(body.questions)?body.questions:[];
+      if (questions.length<1 || questions.length>25 || questions.some(q=>typeof q!=="string"||!q.trim()||q.length>500)) return json({error:"Provide 1–25 valid survey questions."},400);
+      if (taskType==="survey" && reward<10) return json({error:"Every survey must pay at least $10."},400);
+      const {data,error}=await admin.rpc("in_admin_create_task",{p_admin:userId,p_title:title,p_description:description,p_type:taskType,p_reward:reward,p_budget:budget,p_questions:questions,p_starts:body.starts_at||new Date().toISOString(),p_ends:body.ends_at||null});
+      if(error) throw error;
+      return json({success:true,task_id:data});
+    }
+    if (action === "admin_review_submission") {
+      if (!isAdmin) return json({error:"Admin access required."},403);
+      const submissionId=String(body.submission_id||"");
+      if(!submissionId) return json({error:"Submission ID is required."},400);
+      const {data,error}=await admin.rpc("in_admin_review_submission",{p_admin:userId,p_submission:submissionId,p_approve:body.approve===true,p_note:String(body.note||"")});
+      if(error) throw error;
+      return json({success:true,result:data});
+    }
     if (action === "join") {
       if (body.contract_accepted !== true) return json({ error: "Please explicitly accept the I/N agreement before joining." }, 400);
       const version = String(body.contract_version || "2026-12-14-v1").slice(0, 60);
