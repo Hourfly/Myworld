@@ -42,15 +42,16 @@ const client=window.supabase.createClient(API,KEY,{auth:{storageKey:'sb-wjffjcal
 let user=null,rows=[];
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=k=>'₦'+(Number(k||0)/100).toLocaleString('en-NG',{maximumFractionDigits:2});
-function docHtml(doc){
+function docHtml(doc,booking){
  const d=doc.document_data||{}, fields=[
  ['Passenger',d.passenger_name],['Booking reference',d.booking_reference],['Flight number',d.flight_number],
  ['From',d.origin_city],['To',d.destination_city],['Departure',d.departure_at],['Return',d.return_at],
- ['Seat',d.seat],['Cabin',d.cabin_class],['Aircraft',d.aircraft_model],['Document number',doc.document_number]
+ ['Seat',d.seat],['Cabin',d.cabin_class],['Aircraft',d.aircraft_model],['Tracking reference',booking?.tracking_number],['Document number',doc.document_number]
  ];
  const safeColor=/^#[0-9a-f]{6}$/i.test(d.airline_color||'')?d.airline_color:'#3157D5';
+ const trackUrl=booking?.tracking_number?location.origin+'/fly-abroad-live-map.html?tracking='+encodeURIComponent(booking.tracking_number):'';
  const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print or save your document.');return}
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Fly Abroad Simulation Document</title><style>body{font:15px Arial;padding:28px;color:#15213b}header{border-bottom:5px solid '+safeColor+';padding-bottom:12px}.warning{border:3px solid #b42318;color:#b42318;font-weight:900;letter-spacing:1.5px;text-align:center;padding:12px;margin:20px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid div{border:1px solid #ccd3df;border-radius:8px;padding:10px}.grid small{display:block;color:#667085;margin-bottom:5px}p{font-size:12px;color:#566} @media print{body{padding:12px}}</style></head><body><header><small>MYWORLD · FLY ABROAD</small><h1>'+esc(d.airline_name||'Simulation airline')+'</h1><b>'+esc(doc.document_type.replaceAll('_',' ').toUpperCase())+'</b></header><div class="warning">SIMULATION ONLY — NOT VALID FOR TRAVEL</div><div class="grid">'+fields.map(f=>'<div><small>'+esc(f[0])+'</small><strong>'+esc(f[1])+'</strong></div>').join('')+'</div><p>This fictional simulation document is not issued by an airline, is not a confirmed reservation and cannot be used for airport check-in, boarding, immigration or travel.</p><script>window.onload=()=>window.print()<\\/script><script src="assets/fly-abroad-shell.js"><\/script></body></html>');
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Fly Abroad Simulation Document</title><style>body{font:15px Arial;padding:28px;color:#15213b}header{border-bottom:5px solid '+safeColor+';padding-bottom:12px}.warning{border:3px solid #b42318;color:#b42318;font-weight:900;letter-spacing:1.5px;text-align:center;padding:12px;margin:20px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid div{border:1px solid #ccd3df;border-radius:8px;padding:10px}.grid small{display:block;color:#667085;margin-bottom:5px}.qrwrap{display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px;border:1px solid #ccd3df;border-radius:10px}.qrwrap small{font-weight:800;color:#667085;letter-spacing:1px}p{font-size:12px;color:#566} @media print{body{padding:12px}}</style></head><body><header><small>MYWORLD · FLY ABROAD</small><h1>'+esc(d.airline_name||'Simulation airline')+'</h1><b>'+esc(doc.document_type.replaceAll('_',' ').toUpperCase())+'</b></header><div class="warning">SIMULATION ONLY — NOT VALID FOR TRAVEL</div><div class="grid">'+fields.map(f=>'<div><small>'+esc(f[0])+'</small><strong>'+esc(f[1])+'</strong></div>').join('')+'</div>'+(trackUrl?'<div class="qrwrap"><div id="qr"></div><small>SIMULATION TRACKING LOOKUP</small></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>window.onload=()=>{if(window.QRCode)new QRCode(document.getElementById("qr"),{text:'+JSON.stringify(trackUrl)+',width:108,height:108});setTimeout(()=>window.print(),300)}<\/script>':'<script>window.onload=()=>window.print()<\/script>')+'<p>This fictional simulation document is not issued by an airline, is not a confirmed reservation and cannot be used for airport check-in, boarding, immigration or travel.</p><script src="assets/fly-abroad-shell.js"><\/script></body></html>');
  w.document.close();
 }
 function render(){
@@ -58,6 +59,7 @@ function render(){
  $('bookings').innerHTML=rows.map(b=>{
  const docs=b.docs||[];
  const buttons=docs.map(d=>'<button class="btn" data-doc="'+esc(d.id)+'">'+esc(d.document_type.replaceAll('_',' '))+'</button>').join('');
+ const trackButton=b.tracking_number?'<a class="btn" href="fly-abroad-live-map.html?tracking='+encodeURIComponent(b.tracking_number)+'">Track flight · '+esc(b.tracking_number)+'</a>':'<span class="muted">Tracking reference pending.</span>';
  return '<article class="booking"><div class="row"><strong>'+esc(b.booking_reference)+'</strong><span class="tag">'+esc(b.status)+'</span></div><div class="route">'+esc(b.origin_city)+', '+esc(b.origin_country)+' → '+esc(b.destination_city)+', '+esc(b.destination_country)+'</div><div class="meta"><span class="muted">Departure: '+esc(new Date(b.departure_at).toLocaleString())+'</span><span class="muted">· '+esc(b.trip_type.replace('_',' '))+'</span><span class="muted">· '+money(b.amount_kobo)+'</span></div><div class="docs">'+(buttons||'<span class="muted">No documents available.</span>')+'</div></article>';
  }).join('');
 }
@@ -71,7 +73,7 @@ async function load(){
   const result=await client.from('fly_abroad_documents').select('id,booking_id,document_type,document_number,document_data').in('booking_id',ids);
   if(result.error)throw result.error;
   const docs=result.data||[];
-  rows.forEach(b=>b.docs=docs.filter(d=>d.booking_id===b.id));
+  rows.forEach(b=>{b.docs=docs.filter(d=>d.booking_id===b.id);const t=Array.isArray(b.fly_abroad_tracking)?b.fly_abroad_tracking[0]:b.fly_abroad_tracking;b.tracking_number=t?.tracking_number||null;});
  }
  $('status').classList.add('hidden');$('content').classList.remove('hidden');render();
 }
@@ -83,7 +85,7 @@ async function init(){
  await load();
 }
 $('refresh').addEventListener('click',()=>load().catch(e=>{$('bookings').innerHTML='<p class="error">'+esc(e.message)+'</p>'}));
-$('bookings').addEventListener('click',e=>{const b=e.target.closest('[data-doc]');if(!b)return;const doc=rows.flatMap(x=>x.docs||[]).find(x=>x.id===b.dataset.doc);if(doc)docHtml(doc)});
+$('bookings').addEventListener('click',e=>{const b=e.target.closest('[data-doc]');if(!b)return;const owner=rows.find(x=>(x.docs||[]).some(d=>d.id===b.dataset.doc));const doc=owner?.docs.find(x=>x.id===b.dataset.doc);if(doc)docHtml(doc,owner)});
 init().catch(e=>{$('status').innerHTML='<span class="error">Could not load your journeys: '+esc(e.message)+'</span>'});
 })();
 </script>
