@@ -95,10 +95,11 @@ async function applyForm(newProfile=false){
  }
  function renderBranches(name){
   const rows=countryEntries.filter(x=>String(x.agency_name||'').toLowerCase()===name.toLowerCase());
-  branch.innerHTML='<option value="">Select a branch</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc([x.city,x.state_region,x.branch_address].filter(Boolean).join(' · ')||'Branch location not specified')+'</option>').join('');
-  branch.disabled=!rows.length;
-  $('branchStatus').textContent=rows.length?rows.length+' registered branch(es) available. Choose the office where you work.':'No branch for this company has been registered in this country yet. Please choose another company or Independent Agent.';
-  selectedBranch=null;
+  selectedBranch=rows[0]||null;
+  branch.innerHTML='<option value="">Branch selection not required</option>';
+  branch.disabled=true;
+  branch.hidden=true;
+  $('branchStatus').textContent='Company selected. Branch selection is not required.';
  }
  async function loadCompanies(){
   const code=country.value;
@@ -127,11 +128,11 @@ async function applyForm(newProfile=false){
   try{
    const f=Object.fromEntries(new FormData(e.currentTarget)),opt=country.selectedOptions[0];
    f.country_name=opt.dataset.name;f.agency_name=companyInput.value.trim();
-   if(selectedBranch){f.directory_id=selectedBranch.id;f.state_region=selectedBranch.state_region||'';f.location=selectedBranch.city||selectedBranch.state_region||''}
+   if(selectedBranch){f.directory_id=selectedBranch.id;f.state_region=f.country_name;f.location=f.country_name}
    else if(f.agency_name==='Independent'){f.directory_id='';f.state_region=$('independentRegion').value.trim();f.location=$('independentCity').value.trim();f.agency_name='Independent'}
    else throw Error('Choose a registered branch for your selected company, or select Independent Agent.');
-   if(!f.state_region)throw Error('The selected branch does not have a region recorded. Contact MyWorld support or choose another branch.');
-   if(!f.location)throw Error('The selected branch does not have a city recorded. Contact MyWorld support or choose another branch.');
+   if(!f.state_region)throw Error('Select a country before continuing.');
+   if(!f.location)throw Error('Select a country before continuing.');
    f.verification_image_url=await uploadVerificationImage($('verificationPhoto').files[0],session.user.id);
    f.callback_url=location.origin+location.pathname;if(newProfile)f.plan='paid';
    const d=await api('apply',f);
