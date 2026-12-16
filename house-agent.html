@@ -190,7 +190,132 @@ body:not(.ha-public-mode) .mw-topbar { padding-inline:clamp(16px,3.2vw,48px); }
 }
 @media (prefers-reduced-motion:reduce) { .ha-room-card,.ha-stats-grid article,.ha-room-nav button { transition:none; } }
 </style>
-</head><body><main class="wrap" id="app"><header class="mw-topbar">
+<style id="house-agent-design-system-2027">
+/* House Agent follows the MyWorld room shell and 2ND Identity design language. */
+html body:not(.ha-public-mode) #app.wrap{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0 0 calc(86px + env(safe-area-inset-bottom))!important}
+html body:not(.ha-public-mode) #content{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0!important}
+html body:not(.ha-public-mode) .mw-topbar{position:sticky!important;top:0!important;z-index:40!important;min-height:66px!important;padding:9px max(14px,calc((100% - 1120px)/2))!important;display:flex!important;align-items:center!important;gap:14px!important}
+html body:not(.ha-public-mode) .mw-topbar .mw-back,html body:not(.ha-public-mode) .mw-topbar .mw-action{width:42px!important;height:42px!important;min-width:42px!important;flex:none!important;display:grid!important;place-items:center!important;border:1px solid var(--mw-shell-line)!important;border-radius:14px!important;background:var(--mw-shell-card)!important;color:var(--mw-shell-text)!important;padding:0!important}
+html body:not(.ha-public-mode) .mw-topbar .mw-back svg,html body:not(.ha-public-mode) .mw-topbar .mw-action svg{width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html body:not(.ha-public-mode) .mw-topbar .mw-brand{display:flex!important;align-items:center!important;margin-right:auto!important;min-width:0!important}
+html body:not(.ha-public-mode) .mw-topbar .mw-brand img{width:156px!important;max-width:40vw!important;height:auto!important;max-height:47px!important;object-fit:contain!important}
+html body:not(.ha-public-mode) .mw-topbar .mw-room-label{font-size:10px!important;font-weight:850!important;letter-spacing:1.4px!important;white-space:nowrap!important;color:var(--mw-shell-muted)!important}
+html body:not(.ha-public-mode) .ha-application-hero{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(145px,230px)!important;align-items:center!important;gap:16px!important;width:auto!important;max-width:1120px!important;min-height:230px!important;margin:16px auto 14px!important;padding:24px clamp(18px,3vw,30px)!important;border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line))!important;border-radius:24px!important;background:radial-gradient(circle at 86% 18%,color-mix(in srgb,var(--mint) 24%,transparent),transparent 35%),linear-gradient(120deg,var(--card),color-mix(in srgb,var(--accent) 8%,var(--bg)))!important;overflow:hidden!important}
+html body:not(.ha-public-mode) .ha-application-hero .hero-copy{min-width:0!important}
+html body:not(.ha-public-mode) .ha-application-hero .eyebrow{font-size:10px!important;letter-spacing:1.7px!important}
+html body:not(.ha-public-mode) .ha-application-hero h1{font-size:clamp(27px,4.5vw,39px)!important;line-height:1.08!important;letter-spacing:-1.3px!important;margin:10px 0!important}
+html body:not(.ha-public-mode) .ha-application-hero p{font-size:13px!important;line-height:1.65!important;margin:0!important;max-width:560px!important}
+.ha-hero-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.ha-hero-tags span{padding:6px 9px;border-radius:30px;background:color-mix(in srgb,var(--accent) 11%,var(--card));border:1px solid var(--line);font-size:9px;font-weight:800;color:var(--muted)}
+.ha-property-art{position:relative;display:grid;place-items:center;min-width:0;min-height:170px}
+.ha-property-art svg{width:100%;max-width:250px;max-height:190px;filter:drop-shadow(0 15px 20px #283b6218)}
+.ha-art-caption{position:absolute;bottom:0;right:2px;padding:7px 10px;border:1px solid var(--line);border-radius:30px;background:var(--card);font-size:8px;font-weight:900;letter-spacing:1px;color:var(--muted);white-space:nowrap}
+.ha-quick-facts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;width:auto!important;max-width:1120px!important;margin:0 auto 14px!important}
+.ha-quick-facts .fact{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;padding:12px!important;border:1px solid var(--line)!important;border-radius:16px!important;background:var(--card)!important}
+.ha-quick-facts .fact-icon{width:36px!important;height:36px!important;flex:none!important;display:grid!important;place-items:center!important;border-radius:12px!important;background:color-mix(in srgb,var(--accent) 13%,var(--bg))!important;color:var(--accent)!important;font-size:18px!important}
+.ha-quick-facts .fact span:last-child{display:grid!important;gap:3px!important;min-width:0!important}
+.ha-quick-facts .fact strong{font-size:10px!important;line-height:1.3!important}
+.ha-quick-facts .fact small{font-size:9px!important;line-height:1.3!important;color:var(--muted)!important}
+.ha-application-panel{width:auto!important;max-width:1120px!important;margin:0 auto 22px!important;padding:clamp(16px,2.5vw,24px)!important;border:1px solid var(--line)!important;border-radius:22px!important;background:var(--card)!important;box-shadow:0 12px 34px #14213d08!important}
+.ha-form-heading{display:flex;align-items:center;gap:13px;margin:0 0 20px}
+.ha-form-step{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--accent) 13%,var(--bg));color:var(--accent);font-weight:900;font-size:14px}
+.ha-form-heading h2{font-size:22px!important;letter-spacing:-.6px!important;margin:0 0 3px!important}
+.ha-form-heading p{font-size:11px;color:var(--muted);margin:0;line-height:1.45}
+#applyForm{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+#applyForm .field{display:grid!important;align-content:start!important;gap:7px!important;min-width:0!important}
+#applyForm .field.full{grid-column:1/-1!important}
+#applyForm label{font-size:11px!important;font-weight:800!important;color:var(--mw-shell-text,var(--ink))!important}
+#applyForm input:not([type=radio]):not([type=file]),#applyForm select{width:100%!important;min-width:0!important;height:46px!important;padding:0 13px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--bg)!important;color:var(--ink)!important;font:inherit!important;font-size:13px!important}
+#applyForm input[type=file]{width:100%!important;min-height:44px!important;padding:10px!important;border:1px dashed var(--line)!important;border-radius:12px!important;background:var(--bg)!important;color:var(--muted)!important;font-size:11px!important}
+#applyForm .note{font-size:10px!important;line-height:1.5!important;margin:0!important}
+.company-directory{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+.company-choice{min-height:64px!important;padding:10px!important;border:1px solid var(--line)!important;border-radius:13px!important;background:var(--bg)!important;color:var(--ink)!important;font-size:11px!important;text-align:left!important}
+.company-choice.selected{border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 10%,var(--card))!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 12%,transparent)!important}
+.plan-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+.plan-options label{min-height:56px!important;display:flex!important;align-items:center!important;gap:8px!important;padding:11px!important;border:1px solid var(--line)!important;border-radius:13px!important;background:var(--bg)!important;font-size:11px!important}
+.plan-options input{width:auto!important;accent-color:var(--accent)!important}
+.ha-submit-button{min-height:48px!important;border:0!important;border-radius:13px!important;background:linear-gradient(100deg,var(--accent),var(--mint))!important;color:#10182a!important;font-size:13px!important;font-weight:900!important;letter-spacing:.2px!important}
+html body:not(.ha-public-mode) .ha-workspace{width:100%!important;max-width:1200px!important;min-width:0!important;margin:0 auto!important;padding:16px clamp(14px,2.2vw,26px) 30px!important}
+.ha-dashboard-hero{position:relative!important;isolation:isolate!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;min-height:180px!important;margin:0 0 14px!important;padding:24px clamp(18px,3vw,30px)!important;overflow:hidden!important;border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line))!important;border-radius:24px!important;background:radial-gradient(circle at 88% 18%,color-mix(in srgb,var(--mint) 25%,transparent),transparent 30%),linear-gradient(120deg,var(--card),color-mix(in srgb,var(--accent) 9%,var(--bg)))!important}
+.ha-dashboard-hero:after{content:"";position:absolute;z-index:-1;right:7%;bottom:-35px;width:180px;height:150px;opacity:.14;background:linear-gradient(90deg,transparent 0 12%,var(--accent) 12% 26%,transparent 26% 35%,var(--accent) 35% 52%,transparent 52% 61%,var(--accent) 61% 78%,transparent 78%),linear-gradient(0deg,var(--accent) 0 14%,transparent 14% 100%);clip-path:polygon(0 28%,50% 0,100% 28%,100% 100%,0 100%);border-radius:10px}
+.ha-dashboard-hero h1{font-size:clamp(30px,4vw,42px)!important;line-height:1.08!important;letter-spacing:-1.3px!important;margin:8px 0!important}
+.ha-dashboard-hero p{font-size:12px!important;line-height:1.5!important;margin:0!important;color:var(--muted)!important}
+.ha-dashboard-hero .badge{flex:none!important;padding:8px 11px!important;border-radius:30px!important;font-size:9px!important;letter-spacing:.6px!important}
+.ha-overview{grid-template-columns:minmax(0,1fr) auto!important;gap:8px 14px!important;padding:16px!important;margin:0 0 14px!important;border-radius:18px!important}
+.ha-overview div span{font-size:9px!important;letter-spacing:1.3px!important}
+.ha-overview div strong{font-size:20px!important}
+.ha-overview div small{font-size:11px!important}
+.ha-overview input{height:42px!important;padding:0 12px!important;border-radius:11px!important;font-size:11px!important}
+.ha-copy-link,.ha-primary{min-height:43px!important;padding:10px 14px!important;border-radius:12px!important;font-size:11px!important}
+.ha-room-nav{display:none!important}
+.ha-stats-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:0 0 18px!important}
+.ha-stats-grid article{min-width:0!important;min-height:100px!important;padding:15px!important;gap:6px!important;border:1px solid var(--line)!important;border-radius:17px!important;background:var(--card)!important}
+.ha-stats-grid article span{font-size:9px!important;letter-spacing:.8px!important}
+.ha-stats-grid article strong{font-size:clamp(22px,3vw,29px)!important;line-height:1.05!important}
+.ha-stats-grid article small{font-size:10px!important;line-height:1.35!important}
+.ha-room-view h2{font-size:23px!important;letter-spacing:-.7px!important;margin:0 0 5px!important}
+.ha-room-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin-top:13px!important}
+.ha-room-card{min-width:0!important;min-height:142px!important;padding:16px!important;gap:9px!important;border:1px solid var(--line)!important;border-radius:18px!important;background:var(--card)!important;box-shadow:0 8px 22px #14213d08!important;color:var(--ink)!important}
+.ha-room-icon{width:42px!important;height:42px!important;border-radius:13px!important}
+.ha-room-icon svg{width:22px!important;height:22px!important}
+.ha-room-card strong{font-size:14px!important}
+.ha-room-card small{font-size:11px!important;line-height:1.45!important}
+.ha-room-arrow{right:15px!important;top:15px!important}
+.ha-room-title{margin:2px 0 14px!important}
+.ha-editor-grid{gap:12px!important;padding:18px!important;border-radius:18px!important}
+.ha-editor-grid label{font-size:11px!important}
+.ha-editor-grid input,.ha-editor-grid textarea,.ha-editor-grid select{min-height:44px!important;border-radius:11px!important}
+.ha-inbox-layout{gap:12px!important}
+.ha-inbox-list,.ha-inbox-thread{border-radius:17px!important}
+@media(max-width:760px){
+ html body:not(.ha-public-mode) .ha-workspace{padding:13px 13px 24px!important}
+ html body:not(.ha-public-mode) .ha-application-hero{grid-template-columns:minmax(0,1fr) 125px!important;min-height:215px!important;margin:13px 13px 11px!important;padding:18px 16px!important;gap:8px!important}
+ .ha-application-hero h1{font-size:27px!important;letter-spacing:-1px!important}
+ .ha-application-hero p{font-size:11px!important;line-height:1.5!important}
+ .ha-property-art{min-height:125px!important}
+ .ha-property-art svg{max-height:135px!important}
+ .ha-art-caption{font-size:6px!important;padding:6px 7px!important;right:-3px!important}
+ .ha-hero-tags{gap:5px!important;margin-top:10px!important}
+ .ha-hero-tags span{font-size:7px!important;padding:5px 7px!important}
+ .ha-quick-facts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;margin:0 13px 11px!important}
+ .ha-quick-facts .fact{padding:9px 7px!important;gap:6px!important;border-radius:13px!important}
+ .ha-quick-facts .fact-icon{width:30px!important;height:30px!important;font-size:15px!important}
+ .ha-quick-facts .fact strong{font-size:8px!important}
+ .ha-quick-facts .fact small{font-size:7px!important}
+ .ha-application-panel{margin:0 13px 18px!important;padding:16px!important;border-radius:19px!important}
+ .ha-form-heading{margin-bottom:16px!important}
+ .ha-form-heading h2{font-size:19px!important}
+ #applyForm{grid-template-columns:1fr!important;gap:13px!important}
+ #applyForm .field.full{grid-column:1!important}
+ .company-directory{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .plan-options{grid-template-columns:1fr!important}
+ .ha-room-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .ha-room-card{min-height:130px!important;padding:14px!important}
+ .ha-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ .ha-stats-grid article{min-height:91px!important;padding:11px 9px!important}
+ .ha-stats-grid article span{font-size:8px!important;letter-spacing:.4px!important}
+ .ha-stats-grid article strong{font-size:21px!important}
+ .ha-stats-grid article small{font-size:9px!important}
+ .ha-dashboard-hero{min-height:155px!important;padding:19px 16px!important;border-radius:20px!important}
+ .ha-dashboard-hero h1{font-size:29px!important}
+ .ha-dashboard-hero .badge{font-size:8px!important;padding:7px 8px!important}
+ .ha-overview{grid-template-columns:minmax(0,1fr) auto!important;padding:13px!important}
+ .ha-overview input{grid-column:1/-1!important}
+ .ha-editor-grid{grid-template-columns:1fr!important;padding:14px!important}
+ .ha-wide{grid-column:1!important}
+}
+@media(max-width:390px){
+ html body:not(.ha-public-mode) .ha-application-hero{grid-template-columns:minmax(0,1fr) 100px!important;padding:16px 13px!important}
+ .ha-application-hero h1{font-size:24px!important}
+ .ha-property-art{min-height:112px!important}
+ .ha-quick-facts .fact{flex-direction:column!important;align-items:flex-start!important}
+ .ha-quick-facts .fact strong{font-size:8px!important}
+ .ha-dashboard-hero{align-items:flex-start!important;flex-direction:column!important;gap:9px!important}
+ .ha-stats-grid article{padding:9px 7px!important}
+ .ha-stats-grid article strong{font-size:19px!important}
+ .ha-room-card{min-height:124px!important;padding:12px!important}
+}
+</style></head><body><main class="wrap" id="app"><header class="mw-topbar">
 <button class="mw-back" id="mwBack" type="button" aria-label="Go back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h11"/></svg></button>
 <a class="mw-brand" href="/index.html#home" aria-label="MyWorld home"><img class="mw-logo-dark" src="/assets/myworld-logo-dark.svg" alt="MyWorld"><img class="mw-logo-light" src="/assets/myworld-logo.svg" alt="MyWorld"></a>
 <span class="mw-room-label">HOUSE AGENT</span>
@@ -239,7 +364,7 @@ if(me.status!=='approved'){if((session?.user?.email||'').toLowerCase()===ADMIN){
 renderDashboard(d.properties||[],d.applications||[]);
 }
 async function applyForm(newProfile=false){
- $('content').innerHTML='<section class="hero"><div class="eyebrow">MYWORLD · INTERNATIONAL PROPERTY NETWORK</div><h1>'+(newProfile?'Open another agent profile':'Create your professional agent profile')+'</h1><p class="muted">Choose a property company, then select the branch where you work. Your identity photograph is reviewed separately from your membership plan.</p></section><section class="panel"><h2>Agent application</h2><form id="applyForm" class="grid"><div class="field full"><label>Country</label><select id="country" name="country_code" required>'+countryOptions()+'</select></div><div class="field full"><label>Choose a property company</label><div id="companyCards" class="company-directory"><p class="note">Select a country to view companies.</p></div><input type="hidden" id="selectedCompany" name="agency_name"></div><div class="field full"><label>Choose company branch in this country</label><select id="branch" name="directory_id" disabled><option value="">Select a company first</option></select><p class="note" id="branchStatus">Branches registered by MyWorld administrators will appear here.</p></div><div class="field full hidden" id="independentFields"><label>Independent agent location</label><input id="independentRegion" placeholder="State / province / region"><input id="independentCity" placeholder="City / locality"></div><div class="field full"><label>Agent display name</label><input name="display_name" maxlength="80" placeholder="Your professional name"></div><div class="field full"><label>Face photograph for identity review <span class="verified">*</span></label><input id="verificationPhoto" type="file" accept="image/jpeg,image/png,image/webp" required><p class="note">Upload a clear, recent photograph of your face. Administrators review it separately. Your verification image is private and is not shown on your public profile.</p></div><div class="field full"><label>Membership</label><div class="plan-options"><label><input type="radio" name="plan" value="free" checked> Free <small>· review within 22 days</small></label><label><input type="radio" name="plan" value="paid" '+(newProfile?'checked disabled':'')+'> Priority <small>· ₦4,900 · immediate application approval after payment verification</small></label></div></div><div class="field full hidden" id="paymentMethodField"><label>Payment method</label><select name="payment_method"><option value="wallet">MyWorld Wallet</option><option value="paystack">Paystack</option></select></div><button class="field full" id="applyButton">'+(newProfile?'Pay ₦4,900 and request agent profile':'Submit application')+'</button><p class="status field full" id="applyStatus"></p></form></section>';
+ $('content').innerHTML='<section class="hero ha-application-hero"><div class="hero-copy"><div class="eyebrow">MYWORLD · INTERNATIONAL PROPERTY NETWORK</div><h1>'+(newProfile?'Open another agent profile':'Build your professional agent profile')+'</h1><p class="muted">Join a connected property network. Choose your country, select a property company and create a trusted professional presence.</p><div class="ha-hero-tags"><span>Global property network</span><span>Verified agent identity</span></div></div><div class="ha-property-art" aria-hidden="true"><svg viewBox="0 0 300 230" role="presentation"><defs><linearGradient id="haSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8b0ff"/><stop offset="1" stop-color="#b8eee6"/></linearGradient><linearGradient id="haTower" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6fa"/></linearGradient></defs><circle cx="165" cy="108" r="103" fill="url(#haSky)" opacity=".72"/><path d="M22 196h255" stroke="#7182a5" stroke-width="3" stroke-linecap="round" opacity=".35"/><path d="M55 194V99l55-35 55 35v95Z" fill="url(#haTower)" stroke="#7c86b7" stroke-width="2"/><path d="M75 113h22v24H75zm43 0h22v24h-22zm-43 43h22v24H75zm43 0h22v24h-22z" fill="#8f9ad0"/><path d="M159 194V55h76v139Z" fill="#fff" stroke="#7c86b7" stroke-width="2"/><path d="M174 73h17v22h-17zm29 0h17v22h-17zm-29 38h17v22h-17zm29 0h17v22h-17zm-29 38h17v22h-17zm29 0h17v22h-17z" fill="#8b9bd0"/><path d="M183 194v-27h28v27" fill="#b8eee6" stroke="#7c86b7" stroke-width="2"/><path d="m42 98 68-44 68 44" fill="none" stroke="#7565db" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="247" cy="47" r="15" fill="#fff" opacity=".9"/><path d="m240 47 5 5 9-11" fill="none" stroke="#36a98f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ha-art-caption">PROPERTY • PEOPLE • PLACES</span></div></section><section class="quick-facts ha-quick-facts"><div class="fact"><span class="fact-icon">⌂</span><span><strong>Company directory</strong><small>Choose your agency</small></span></div><div class="fact"><span class="fact-icon">✓</span><span><strong>Agent verification</strong><small>Identity reviewed securely</small></span></div><div class="fact"><span class="fact-icon">↗</span><span><strong>Public profile</strong><small>Share your services</small></span></div></section><section class="panel ha-application-panel"><div class="ha-form-heading"><span class="ha-form-step">01</span><div><h2>Agent application</h2><p>Enter your details to set up your professional account.</p></div></div><form id="applyForm" class="grid"><div class="field full"><label>Country</label><select id="country" name="country_code" required>'+countryOptions()+'</select></div><div class="field full"><label>Choose a property company</label><div id="companyCards" class="company-directory"><p class="note">Select a country to view companies.</p></div><input type="hidden" id="selectedCompany" name="agency_name"></div><div class="field full"><label>Choose company branch in this country</label><select id="branch" name="directory_id" disabled><option value="">Select a company first</option></select><p class="note" id="branchStatus">Branches registered by MyWorld administrators will appear here.</p></div><div class="field full hidden" id="independentFields"><label>Independent agent location</label><input id="independentRegion" placeholder="State / province / region"><input id="independentCity" placeholder="City / locality"></div><div class="field full"><label>Agent display name</label><input name="display_name" maxlength="80" placeholder="Your professional name"></div><div class="field full"><label>Face photograph for identity review <span class="verified">*</span></label><input id="verificationPhoto" type="file" accept="image/jpeg,image/png,image/webp" required><p class="note">Upload a clear, recent photograph of your face. Administrators review it separately. Your verification image is private and is not shown on your public profile.</p></div><div class="field full"><label>Membership</label><div class="plan-options"><label><input type="radio" name="plan" value="free" checked> Free <small>· review within 22 days</small></label><label><input type="radio" name="plan" value="paid" '+(newProfile?'checked disabled':'')+'> Priority <small>· ₦4,900 · priority application processing</small></label></div></div><div class="field full hidden" id="paymentMethodField"><label>Payment method</label><select name="payment_method"><option value="wallet">MyWorld Wallet</option><option value="paystack">Paystack</option></select></div><button class="field full ha-submit-button" id="applyButton">'+(newProfile?'Pay ₦4,900 and request agent profile':'Submit application')+'</button><p class="status field full" id="applyStatus"></p></form></section>'
  const country=$('country'),cards=$('companyCards'),branch=$('branch'),companyInput=$('selectedCompany');
  let countryEntries=[],selectedBranch=null;
  function companyLogo(entry){
@@ -305,7 +430,7 @@ function renderDashboard(properties,applications=[]){
  const a=me,currency=agentCurrency(a.country_code),isAdmin=(session?.user?.email||'').toLowerCase()===ADMIN;
  const roomIcons={properties:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg>',messages:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 6 8 7 8-7"/></svg>',profile:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',performance:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg>',settings:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z"/></svg>',admin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>'};const roomButton=(id,icon,title,desc)=>'<button type="button" class="ha-room-card" data-room="'+id+'"><span class="ha-room-icon">'+(roomIcons[id]||roomIcons.properties)+'</span><strong>'+title+'</strong><small>'+desc+'</small><span class="ha-room-arrow" aria-hidden="true">↗</span></button>';
  $('content').innerHTML=`
- <div class="ha-workspace"><header class="ha-workspace-head"><div><span class="ha-kicker">MYWORLD PROPERTY NETWORK</span><h1>Agent workspace</h1><p>${esc(a.display_name)} · ${esc(a.country_name)} · ${esc(a.agent_code)}</p></div><span class="badge">ACTIVE AGENT</span></header>
+ <div class="ha-workspace"><header class="ha-workspace-head ha-dashboard-hero"><div><span class="ha-kicker">MYWORLD · INTERNATIONAL PROPERTY NETWORK</span><h1>Agent workspace</h1><p>${esc(a.display_name)} · ${esc(a.country_name)} · ${esc(a.agent_code)}</p></div><span class="badge">ACTIVE AGENT</span></header>
  <section class="ha-overview"><div><span>PUBLIC PROFILE</span><strong>Ready to share</strong><small>Your independent property page is live.</small></div><button id="copyLink" class="ha-copy-link">Copy public link</button><input id="profileLink" readonly value="${esc(profileLink(a.slug))}"></section>
  
  <section class="ha-room-view" id="haRoomOverview"><div class="ha-stats-grid"><article><span>LISTINGS</span><strong>${properties.length}</strong><small>Up to 10 active listings</small></article><article><span>MESSAGES</span><strong id="haConversationCount">—</strong><small>Visitor enquiries</small></article><article><span>COUNTRY CURRENCY</span><strong>${currency}</strong><small>Based on ${esc(a.country_name)}</small></article></div><h2>Workspace rooms</h2><div class="ha-room-grid">${roomButton('properties','⌂','Property Manager','Upload and manage property listings')}${roomButton('messages','✉','Messages','Private visitor enquiries and attachments')}${roomButton('profile','◎','Agent Profile','Public details, photo and shareable link')}${roomButton('performance','▥','Performance','Listing and enquiry activity')}${roomButton('settings','⚙','Settings','Agent profiles and session settings')}</div>${applications.length>1?'<div class="ha-switcher"><label>Switch agent profile<select id="agentSwitcher">'+applications.map(x=>'<option value="'+x.id+'" '+(x.id===a.id?'selected':'')+'>'+esc(x.display_name)+' · '+esc(x.country_name)+'</option>').join('')+'</select></label></div>':''}</section>
