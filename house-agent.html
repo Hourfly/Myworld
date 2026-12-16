@@ -428,4 +428,76 @@ body:not(.ha-public-mode) .ha-workspace { width:100%; max-width:none; margin:0; 
  .ha-overview { grid-template-columns:1fr; }
  .ha-copy-link { justify-self:start; }
 }
+</style>
+<style id="house-agent-agency-layout-v3">
+/* Agency-grade layout: use the full available viewport and remove accumulated legacy spacing. */
+html body:not(.ha-public-mode) #app.wrap {
+  display:block !important; width:100% !important; max-width:none !important;
+  min-width:0 !important; margin:0 !important; padding:0 0 calc(76px + env(safe-area-inset-bottom)) !important;
+}
+html body:not(.ha-public-mode) #content {
+  display:block !important; width:100% !important; max-width:none !important;
+  min-width:0 !important; margin:0 !important; padding:0 !important;
+}
+html body:not(.ha-public-mode) .ha-workspace {
+  display:block !important; width:100% !important; max-width:none !important;
+  min-width:0 !important; margin:0 !important;
+  padding:14px clamp(14px,2.2vw,30px) 24px !important;
+}
+html body:not(.ha-public-mode) .mw-topbar {
+  position:sticky !important; top:0 !important;
+  min-height:calc(66px + env(safe-area-inset-top)) !important;
+  padding:calc(9px + env(safe-area-inset-top)) clamp(14px,2.2vw,30px) 9px !important;
+  z-index:40 !important;
+}
+html body:not(.ha-public-mode) .mw-topbar .mw-back {
+  width:42px !important; height:42px !important; min-width:42px !important;
+  border-radius:14px !important; padding:0 !important;
+  background:var(--mw-shell-card) !important; color:var(--mw-shell-text) !important;
+  border:1px solid var(--mw-shell-line) !important;
+}
+html body:not(.ha-public-mode) .mw-topbar .mw-back svg { width:20px !important; height:20px !important; }
+.ha-workspace-head { display:flex !important; align-items:center !important; justify-content:space-between !important; gap:10px !important; padding:2px 0 12px !important; }
+.ha-workspace-head h1 { font-size:clamp(29px,4.3vw,42px) !important; line-height:1.08 !important; margin:5px 0 !important; letter-spacing:-1.3px !important; }
+.ha-workspace-head p { font-size:13px !important; line-height:1.4 !important; margin:3px 0 !important; }
+.ha-overview { grid-template-columns:minmax(0,1fr) auto !important; gap:7px 12px !important; padding:13px 15px !important; margin:0 0 12px !important; border-radius:17px !important; }
+.ha-overview div { gap:2px !important; }
+.ha-overview div strong { font-size:18px !important; }
+.ha-overview div small { font-size:11px !important; line-height:1.35 !important; }
+.ha-overview input { grid-column:1/-1 !important; min-height:39px !important; padding:9px 12px !important; font-size:12px !important; }
+.ha-copy-link { min-height:42px !important; padding:10px 14px !important; white-space:nowrap !important; font-size:12px !important; }
+.ha-room-nav { display:none !important; }
+.ha-room-view { min-width:0 !important; padding:0 !important; }
+.ha-stats-grid { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:10px !important; margin:0 0 16px !important; }
+.ha-stats-grid article { min-width:0 !important; min-height:92px !important; padding:13px !important; gap:5px !important; border-radius:16px !important; }
+.ha-stats-grid article span { font-size:9px !important; letter-spacing:.8px !important; }
+.ha-stats-grid article strong { font-size:clamp(21px,3vw,28px) !important; line-height:1.05 !important; }
+.ha-stats-grid article small { font-size:10px !important; line-height:1.3 !important; }
+.ha-room-view h2 { font-size:23px !important; margin:0 !important; letter-spacing:-.6px !important; }
+.ha-room-grid { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:12px !important; margin-top:12px !important; }
+.ha-room-card { min-width:0 !important; min-height:132px !important; padding:16px !important; gap:9px !important; border-radius:18px !important; }
+.ha-room-icon { width:43px !important; height:43px !important; border-radius:14px !important; }
+.ha-room-icon svg { width:22px !important; height:22px !important; }
+.ha-room-card strong { font-size:14px !important; }
+.ha-room-card small { font-size:11px !important; line-height:1.4 !important; }
+.ha-room-arrow { top:15px !important; right:15px !important; }
+.ha-room-title { margin:2px 0 13px !important; }
+@media(max-width:760px) {
+ html body:not(.ha-public-mode) .ha-workspace { padding:12px 13px 20px !important; }
+ .ha-room-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
+ .ha-room-card { min-height:124px !important; padding:14px !important; }
+ .ha-stats-grid { gap:8px !important; }
+ .ha-stats-grid article { min-height:88px !important; padding:11px 9px !important; }
+}
+@media(max-width:420px) {
+ .ha-workspace-head { align-items:flex-start !important; }
+ .ha-workspace-head h1 { font-size:29px !important; }
+ .ha-overview { grid-template-columns:minmax(0,1fr) auto !important; padding:12px !important; }
+ .ha-copy-link { padding:9px 10px !important; font-size:11px !important; }
+ .ha-stats-grid article span { font-size:8px !important; letter-spacing:.45px !important; }
+ .ha-stats-grid article strong { font-size:20px !important; }
+ .ha-stats-grid article small { font-size:9px !important; }
+ .ha-room-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
+ .ha-room-card { min-height:120px !important; padding:12px !important; }
+}
 </style></body></html>
