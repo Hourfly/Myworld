@@ -96,7 +96,7 @@ async function applyForm(newProfile=false){
  }
  function renderCompanies(){
   const names=[...new Set([...knownCompanies.map(x=>x.name),...countryEntries.map(x=>x.agency_name).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
-  cards.innerHTML=names.map(name=>'<button type="button" class="company-choice '+(companyInput.value===name?'selected':'')+'" data-company="'+esc(name)+'">'+companyLogo(name)+'<span>'+esc(name)+'</span></button>').join('');
+  cards.innerHTML=names.map(name=>'<button type="button" class="company-choice '+(companyInput.value===name?'selected':'')+'" data-company="'+esc(name)+'">'+companyLogo(name)+'<span>'+esc(name)+'</span></button>').join('')+'<button type="button" class="company-choice '+(companyInput.value==='Independent'?'selected':'')+'" data-independent="1"><span class="company-monogram">IA</span><span>Independent Agent / Not Listed</span></button>';
  }
  function renderBranches(name){
   const rows=countryEntries.filter(x=>String(x.agency_name||'').toLowerCase()===name.toLowerCase());
@@ -116,18 +116,14 @@ async function applyForm(newProfile=false){
   renderCompanies();
  }
  cards.addEventListener('click',e=>{
+  const independent=e.target.closest('[data-independent]');if(independent){companyInput.value='Independent';selectedBranch=null;branch.innerHTML='<option value="">Independent agent</option>';branch.disabled=true;$('independentFields').classList.remove('hidden');renderCompanies();return}
   const b=e.target.closest('[data-company]');if(!b)return;
-  companyInput.value=b.dataset.company;renderCompanies();renderBranches(b.dataset.company);
+  companyInput.value=b.dataset.company;$('independentFields').classList.add('hidden');renderCompanies();renderBranches(b.dataset.company);
  });
  branch.addEventListener('change',()=>{
   selectedBranch=countryEntries.find(x=>String(x.id)===branch.value)||null;
  });
  country.addEventListener('change',loadCompanies);
- $('independentFields').insertAdjacentHTML('beforeend','<label style="display:flex;align-items:center;gap:8px"><input id="independentChoice" type="checkbox" style="width:auto"> I am an independent agent / my company is not listed</label>');
- $('independentChoice').addEventListener('change',e=>{
-  if(e.target.checked){companyInput.value='Independent';cards.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));branch.innerHTML='<option value="">Independent agent</option>';branch.disabled=true;selectedBranch=null;$('independentFields').classList.remove('hidden')}
-  else{$('independentFields').classList.add('hidden');companyInput.value='';renderCompanies()}
- });
  document.querySelectorAll('[name=plan]').forEach(r=>r.onchange=()=>{$('paymentMethodField').classList.toggle('hidden',document.querySelector('[name=plan]:checked').value!=='paid');$('applyButton').textContent=document.querySelector('[name=plan]:checked').value==='paid'?'Pay ₦4,900 and continue':'Submit application'});
  if(newProfile)$('paymentMethodField').classList.remove('hidden');
  $('applyForm').onsubmit=async e=>{
