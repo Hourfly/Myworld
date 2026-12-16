@@ -364,7 +364,7 @@ async function mountHouseAgentNative(mountId,query){
  mount.dataset.haLoaded='loading';mount.innerHTML='<div class="panel">Loading House Agent…</div>';
  try{
   if(!haNativeSourcePromise)haNativeSourcePromise=fetch('/house-agent.html',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('House Agent workspace could not be loaded.');return r.text()});
-  const html=await haNativeSourcePromise,parsed=new DOMParser().parseFromString(html,'text/html'),styles=[...parsed.querySelectorAll('style')].map(x=>x.textContent||''),source=parsed.querySelector('script')?.textContent||'';
+  const html=await haNativeSourcePromise,parsed=new DOMParser().parseFromString(html,'text/html'),styles=[...parsed.querySelectorAll('style')].map(x=>x.textContent||''),scripts=[...parsed.querySelectorAll('script')],source=scripts.find(x=>(x.textContent||'').includes('const API='))?.textContent||'';
   if(!source)throw Error('House Agent workspace script is missing.');
   const host=document.createElement('div');host.className='ha-native-root';host.dataset.theme=document.documentElement.dataset.theme||'light';
   const shadow=host.attachShadow({mode:'open'});
