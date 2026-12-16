@@ -79,24 +79,19 @@ if(me.status!=='approved'){ $('content').innerHTML='<section class="hero"><div c
 renderDashboard(d.properties||[],d.applications||[]);
 }
 async function applyForm(newProfile=false){
- const knownCompanies=[
-  {name:'RE/MAX',domain:'remax.com'},{name:'CENTURY 21',domain:'century21.com'},
-  {name:'Keller Williams',domain:'kw.com'},{name:'Coldwell Banker',domain:'coldwellbanker.com'},
-  {name:'Sotheby’s International Realty',domain:'sothebysrealty.com'},
-  {name:'Engel & Völkers',domain:'engelvoelkers.com'},{name:'Savills',domain:'savills.com'},
-  {name:'eXp Realty',domain:'exprealty.com'}
- ];
  $('content').innerHTML='<section class="hero"><div class="eyebrow">MYWORLD · INTERNATIONAL PROPERTY NETWORK</div><h1>'+(newProfile?'Open another agent profile':'Create your professional agent profile')+'</h1><p class="muted">Choose a property company, then select the branch where you work. Your identity photograph is reviewed separately from your membership plan.</p></section><section class="panel"><h2>Agent application</h2><form id="applyForm" class="grid"><div class="field full"><label>Country</label><select id="country" name="country_code" required>'+countryOptions()+'</select></div><div class="field full"><label>Choose a property company</label><div id="companyCards" class="company-directory"><p class="note">Select a country to view companies.</p></div><input type="hidden" id="selectedCompany" name="agency_name"></div><div class="field full"><label>Choose company branch in this country</label><select id="branch" name="directory_id" disabled><option value="">Select a company first</option></select><p class="note" id="branchStatus">Branches registered by MyWorld administrators will appear here.</p></div><div class="field full hidden" id="independentFields"><label>Independent agent location</label><input id="independentRegion" placeholder="State / province / region"><input id="independentCity" placeholder="City / locality"></div><div class="field full"><label>Agent display name</label><input name="display_name" maxlength="80" placeholder="Your professional name"></div><div class="field full"><label>Face photograph for identity review <span class="verified">*</span></label><input id="verificationPhoto" type="file" accept="image/jpeg,image/png,image/webp" required><p class="note">Upload a clear, recent photograph of your face. Administrators review it separately. Your verification image is private and is not shown on your public profile.</p></div><div class="field full"><label>Membership</label><div class="plan-options"><label><input type="radio" name="plan" value="free" checked> Free <small>· review within 22 days</small></label><label><input type="radio" name="plan" value="paid" '+(newProfile?'checked disabled':'')+'> Priority <small>· ₦4,900 · immediate application approval after payment verification</small></label></div></div><div class="field full hidden" id="paymentMethodField"><label>Payment method</label><select name="payment_method"><option value="wallet">MyWorld Wallet</option><option value="paystack">Paystack</option></select></div><button class="field full" id="applyButton">'+(newProfile?'Pay ₦4,900 and request agent profile':'Submit application')+'</button><p class="status field full" id="applyStatus"></p></form></section>';
  const country=$('country'),cards=$('companyCards'),branch=$('branch'),companyInput=$('selectedCompany');
- const domains=Object.fromEntries(knownCompanies.map(x=>[x.name.toLowerCase(),x.domain]));
  let countryEntries=[],selectedBranch=null;
- function companyLogo(name){
-  const domain=domains[name.toLowerCase()];
-  return domain?'<img class="company-logo" src="https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=128" alt="" onerror="this.style.display=\'none\'">':'<span class="company-monogram">'+esc(name.split(/\s+/).map(x=>x[0]).join('').slice(0,3).toUpperCase())+'</span>';
+ function companyLogo(entry){
+  const logo=entry.official_logo_url||entry.logo_url||entry.company_logo_url||'';
+  return logo?'<img class="company-logo" src="'+esc(logo)+'" alt="'+esc(entry.agency_name||'')+' logo" loading="lazy" onerror="this.outerHTML=\'<span class=\\\'company-monogram\\\'>\'+(this.alt||\'AG\').split(/\\s+/).map(x=>x[0]).join(\'\').slice(0,3).toUpperCase()+\'</span>\'">':'<span class="company-monogram">'+esc((entry.agency_name||'AG').split(/\\s+/).map(x=>x[0]).join('').slice(0,3).toUpperCase())+'</span>';
  }
  function renderCompanies(){
-  const names=[...new Set([...knownCompanies.map(x=>x.name),...countryEntries.map(x=>x.agency_name).filter(Boolean)])].sort((a,b)=>a.localeCompare(b));
-  cards.innerHTML=names.map(name=>'<button type="button" class="company-choice '+(companyInput.value===name?'selected':'')+'" data-company="'+esc(name)+'">'+companyLogo(name)+'<span>'+esc(name)+'</span></button>').join('')+'<button type="button" class="company-choice '+(companyInput.value==='Independent'?'selected':'')+'" data-independent="1"><span class="company-monogram">IA</span><span>Independent Agent / Not Listed</span></button>';
+  const byName=new Map();
+  countryEntries.forEach(entry=>{if(entry.agency_name&&!byName.has(entry.agency_name.toLowerCase()))byName.set(entry.agency_name.toLowerCase(),entry)});
+  const entries=[...byName.values()].sort((a,b)=>a.agency_name.localeCompare(b.agency_name));
+  cards.innerHTML=entries.map(entry=>'<button type="button" class="company-choice '+(companyInput.value===entry.agency_name?'selected':'')+'" data-company="'+esc(entry.agency_name)+'">'+companyLogo(entry)+'<span>'+esc(entry.agency_name)+'</span></button>').join('')+'<button type="button" class="company-choice '+(companyInput.value==='Independent'?'selected':'')+'" data-independent="1"><span class="company-monogram">IA</span><span>Independent Agent / Not Listed</span></button>';
+  if(!entries.length)cards.insertAdjacentHTML('afterbegin','<p class="note">No registered companies are available for this country yet. MyWorld must add verified companies and their branches to the directory.</p>');
  }
  function renderBranches(name){
   const rows=countryEntries.filter(x=>String(x.agency_name||'').toLowerCase()===name.toLowerCase());
