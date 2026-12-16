@@ -115,81 +115,7 @@ body.ha-modal-open{overflow:hidden}
 @media(max-width:760px){.ha-workspace{padding:15px 12px 45px}.ha-room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ha-inbox-layout{grid-template-columns:1fr}.ha-inbox-list{max-height:250px}.ha-thread-messages{max-height:48vh}.ha-room-nav{margin:12px -2px}.ha-room-title{align-items:flex-start}.ha-stats-grid article{padding:13px}.ha-stats-grid article strong{font-size:21px}}
 @media(max-width:460px){.ha-workspace-head{align-items:flex-start;flex-direction:column}.ha-overview{grid-template-columns:1fr}.ha-copy-link{justify-self:start}.ha-stats-grid{grid-template-columns:1fr 1fr}.ha-stats-grid article:last-child{grid-column:1/-1}.ha-room-grid{gap:9px}.ha-room-card{min-height:125px;padding:13px}.ha-editor-grid{grid-template-columns:1fr;padding:14px}.ha-wide{grid-column:auto}.ha-room-title{flex-direction:column}.ha-room-title button{align-self:flex-start}}
 </style><script>try{const p=new URLSearchParams(location.search);if(p.has('profile')||p.has('conversation')||p.get('visitor-inbox')==='1')document.documentElement.classList.add('ha-public-route')}catch(e){}</script>
-<style id="house-agent-modern-refresh">
-/* House Agent 2027 workspace refresh — scoped to the agent workspace only */
-html { scroll-behavior:smooth; }
-body:not(.ha-public-mode) { background:var(--bg); }
-body:not(.ha-public-mode) #app.wrap { width:100%; max-width:none; margin:0; padding:0 0 calc(92px + env(safe-area-inset-bottom)); }
-body:not(.ha-public-mode) #content { width:100%; max-width:1560px; margin:0 auto; }
-body:not(.ha-public-mode) .mw-topbar { padding-inline:clamp(16px,3.2vw,48px); }
-.ha-workspace { width:100%; max-width:1560px; margin:0 auto; padding:clamp(20px,3.6vw,48px) clamp(16px,3.2vw,48px) 64px; }
-.ha-workspace-head { align-items:center; padding:8px 2px 28px; }
-.ha-workspace-head h1 { font-size:clamp(32px,4.5vw,48px); letter-spacing:-1.7px; }
-.ha-workspace-head p,.ha-room-title p { max-width:720px; font-size:14px; }
-.ha-kicker { font-size:10px; letter-spacing:2px; }
-.ha-overview { grid-template-columns:minmax(0,1fr) auto; padding:clamp(20px,2.5vw,30px); border-radius:24px; box-shadow:0 16px 42px #0000000b; }
-.ha-overview div strong { font-size:22px; letter-spacing:-.5px; }
-.ha-copy-link,.ha-primary { min-height:46px; border-radius:14px; box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 22%,transparent); }
-.ha-room-nav { display:flex; flex-wrap:wrap; gap:8px; overflow:visible; padding:8px; margin:22px 0 28px; border-radius:18px; background:var(--card); box-shadow:0 8px 28px #00000008; }
-.ha-room-nav button { min-height:42px; padding:11px 17px; border-radius:12px; font-size:13px; font-weight:750; transition:background .18s,color .18s,transform .18s; }
-.ha-room-nav button.active { box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 24%,transparent); }
-.ha-room-view { min-width:0; }
-.ha-room-view h2 { font-size:clamp(22px,3vw,28px); letter-spacing:-.7px; }
-.ha-stats-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:18px 0 34px; }
-.ha-stats-grid article { min-height:142px; align-content:center; gap:10px; padding:22px; border-radius:21px; box-shadow:0 10px 30px #00000008; transition:transform .2s,border-color .2s; }
-.ha-stats-grid article:hover { transform:translateY(-2px); border-color:color-mix(in srgb,var(--accent) 45%,var(--line)); }
-.ha-stats-grid article span { font-size:10px; letter-spacing:1.3px; }
-.ha-stats-grid article strong { font-size:clamp(27px,3vw,34px); }
-.ha-stats-grid article small { font-size:12px; }
-.ha-room-grid { grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:20px; }
-.ha-room-card { min-height:164px; padding:22px; gap:12px; border-radius:21px; box-shadow:0 10px 28px #00000008; transition:transform .2s,border-color .2s,box-shadow .2s; }
-.ha-room-card:hover { transform:translateY(-3px); border-color:color-mix(in srgb,var(--accent) 48%,var(--line)); box-shadow:0 16px 34px #00000012; }
-.ha-room-icon { width:48px; height:48px; border-radius:15px; font-size:0; }
-.ha-room-icon svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-.ha-room-card strong { font-size:15px; letter-spacing:-.2px; }
-.ha-room-card small { max-width:34ch; font-size:12px; line-height:1.55; }
-.ha-room-arrow { right:19px; top:20px; font-size:18px; }
-.ha-room-title { align-items:center; margin:12px 0 22px; }
-.ha-editor-grid { padding:clamp(18px,2.5vw,28px); gap:18px; border-radius:22px; }
-.ha-editor-grid input,.ha-editor-grid textarea,.ha-editor-grid select { min-height:46px; border-radius:13px; }
-.ha-inbox-layout { gap:16px; }
-.ha-inbox-list,.ha-inbox-thread { border-radius:20px; }
-.ha-thread-messages { padding:18px; }
-.ha-thread-compose { border-radius:16px; }
-@media (max-width:760px) {
- body:not(.ha-public-mode) #app.wrap { padding-bottom:calc(88px + env(safe-area-inset-bottom)); }
- .ha-workspace { padding:22px 16px 46px; }
- .ha-workspace-head { align-items:flex-start; }
- .ha-overview { gap:12px; }
- .ha-room-nav { flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x proximity; padding:7px; margin:18px 0 24px; -webkit-overflow-scrolling:touch; }
- .ha-room-nav button { flex:0 0 auto; scroll-snap-align:start; }
- .ha-stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; margin-bottom:26px; }
- .ha-stats-grid article { min-height:122px; padding:17px; border-radius:18px; }
- .ha-stats-grid article:last-child:nth-child(odd) { grid-column:1/-1; }
- .ha-room-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
- .ha-room-card { min-height:148px; padding:16px; border-radius:18px; }
- .ha-room-icon { width:42px; height:42px; }
-}
-@media (max-width:460px) {
- .ha-workspace { padding:18px 14px 38px; }
- .ha-workspace-head { gap:10px; padding-bottom:20px; }
- .ha-workspace-head h1 { font-size:32px; }
- .ha-overview { padding:17px; border-radius:19px; }
- .ha-room-nav { margin:15px 0 21px; }
- .ha-room-nav button { min-height:40px; padding:10px 13px; font-size:12px; }
- .ha-stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
- .ha-stats-grid article { min-height:112px; padding:14px; }
- .ha-stats-grid article strong { font-size:25px; }
- .ha-room-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
- .ha-room-card { min-height:142px; padding:14px 12px; gap:9px; }
- .ha-room-icon { width:39px; height:39px; border-radius:12px; }
- .ha-room-card strong { font-size:13px; }
- .ha-room-card small { font-size:10px; }
- .ha-room-arrow { right:12px; top:14px; }
- .ha-room-title { align-items:flex-start; }
-}
-@media (prefers-reduced-motion:reduce) { .ha-room-card,.ha-stats-grid article,.ha-room-nav button { transition:none; } }
-</style>
+
 <style id="house-agent-design-system-2027">
 /* House Agent follows the MyWorld room shell and 2ND Identity design language. */
 html body:not(.ha-public-mode) #app.wrap{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0 0 calc(86px + env(safe-area-inset-bottom))!important}
@@ -364,7 +290,7 @@ if(me.status!=='approved'){if((session?.user?.email||'').toLowerCase()===ADMIN){
 renderDashboard(d.properties||[],d.applications||[]);
 }
 async function applyForm(newProfile=false){
- $('content').innerHTML='<section class="hero ha-application-hero"><div class="hero-copy"><div class="eyebrow">MYWORLD · INTERNATIONAL PROPERTY NETWORK</div><h1>'+(newProfile?'Open another agent profile':'Build your professional agent profile')+'</h1><p class="muted">Join a connected property network. Choose your country, select a property company and create a trusted professional presence.</p><div class="ha-hero-tags"><span>Global property network</span><span>Verified agent identity</span></div></div><div class="ha-property-art" aria-hidden="true"><svg viewBox="0 0 300 230" role="presentation"><defs><linearGradient id="haSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8b0ff"/><stop offset="1" stop-color="#b8eee6"/></linearGradient><linearGradient id="haTower" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6fa"/></linearGradient></defs><circle cx="165" cy="108" r="103" fill="url(#haSky)" opacity=".72"/><path d="M22 196h255" stroke="#7182a5" stroke-width="3" stroke-linecap="round" opacity=".35"/><path d="M55 194V99l55-35 55 35v95Z" fill="url(#haTower)" stroke="#7c86b7" stroke-width="2"/><path d="M75 113h22v24H75zm43 0h22v24h-22zm-43 43h22v24H75zm43 0h22v24h-22z" fill="#8f9ad0"/><path d="M159 194V55h76v139Z" fill="#fff" stroke="#7c86b7" stroke-width="2"/><path d="M174 73h17v22h-17zm29 0h17v22h-17zm-29 38h17v22h-17zm29 0h17v22h-17zm-29 38h17v22h-17zm29 0h17v22h-17z" fill="#8b9bd0"/><path d="M183 194v-27h28v27" fill="#b8eee6" stroke="#7c86b7" stroke-width="2"/><path d="m42 98 68-44 68 44" fill="none" stroke="#7565db" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="247" cy="47" r="15" fill="#fff" opacity=".9"/><path d="m240 47 5 5 9-11" fill="none" stroke="#36a98f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ha-art-caption">PROPERTY • PEOPLE • PLACES</span></div></section><section class="quick-facts ha-quick-facts"><div class="fact"><span class="fact-icon">⌂</span><span><strong>Company directory</strong><small>Choose your agency</small></span></div><div class="fact"><span class="fact-icon">✓</span><span><strong>Agent verification</strong><small>Identity reviewed securely</small></span></div><div class="fact"><span class="fact-icon">↗</span><span><strong>Public profile</strong><small>Share your services</small></span></div></section><section class="panel ha-application-panel"><div class="ha-form-heading"><span class="ha-form-step">01</span><div><h2>Agent application</h2><p>Enter your details to set up your professional account.</p></div></div><form id="applyForm" class="grid"><div class="field full"><label>Country</label><select id="country" name="country_code" required>'+countryOptions()+'</select></div><div class="field full"><label>Choose a property company</label><div id="companyCards" class="company-directory"><p class="note">Select a country to view companies.</p></div><input type="hidden" id="selectedCompany" name="agency_name"></div><div class="field full"><label>Choose company branch in this country</label><select id="branch" name="directory_id" disabled><option value="">Select a company first</option></select><p class="note" id="branchStatus">Branches registered by MyWorld administrators will appear here.</p></div><div class="field full hidden" id="independentFields"><label>Independent agent location</label><input id="independentRegion" placeholder="State / province / region"><input id="independentCity" placeholder="City / locality"></div><div class="field full"><label>Agent display name</label><input name="display_name" maxlength="80" placeholder="Your professional name"></div><div class="field full"><label>Face photograph for identity review <span class="verified">*</span></label><input id="verificationPhoto" type="file" accept="image/jpeg,image/png,image/webp" required><p class="note">Upload a clear, recent photograph of your face. Administrators review it separately. Your verification image is private and is not shown on your public profile.</p></div><div class="field full"><label>Membership</label><div class="plan-options"><label><input type="radio" name="plan" value="free" checked> Free <small>· review within 22 days</small></label><label><input type="radio" name="plan" value="paid" '+(newProfile?'checked disabled':'')+'> Priority <small>· ₦4,900 · priority application processing</small></label></div></div><div class="field full hidden" id="paymentMethodField"><label>Payment method</label><select name="payment_method"><option value="wallet">MyWorld Wallet</option><option value="paystack">Paystack</option></select></div><button class="field full ha-submit-button" id="applyButton">'+(newProfile?'Pay ₦4,900 and request agent profile':'Submit application')+'</button><p class="status field full" id="applyStatus"></p></form></section>'
+ $('content').innerHTML='<section class="hero ha-application-hero"><div class="hero-copy"><div class="eyebrow">MYWORLD · INTERNATIONAL PROPERTY NETWORK</div><h1>'+(newProfile?'Open another agent profile':'Build your professional agent profile')+'</h1><p class="muted">Join a connected property network. Choose your country, select a property company and create a trusted professional presence.</p><div class="ha-hero-tags"><span>Global property network</span><span>Verified agent identity</span></div></div><div class="ha-property-art" aria-hidden="true"><svg viewBox="0 0 300 230" role="presentation"><defs><linearGradient id="haSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8b0ff"/><stop offset="1" stop-color="#b8eee6"/></linearGradient><linearGradient id="haTower" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6fa"/></linearGradient></defs><circle cx="165" cy="108" r="103" fill="url(#haSky)" opacity=".72"/><path d="M22 196h255" stroke="#7182a5" stroke-width="3" stroke-linecap="round" opacity=".35"/><path d="M55 194V99l55-35 55 35v95Z" fill="url(#haTower)" stroke="#7c86b7" stroke-width="2"/><path d="M75 113h22v24H75zm43 0h22v24h-22zm-43 43h22v24H75zm43 0h22v24h-22z" fill="#8f9ad0"/><path d="M159 194V55h76v139Z" fill="#fff" stroke="#7c86b7" stroke-width="2"/><path d="M174 73h17v22h-17zm29 0h17v22h-17zm-29 38h17v22h-17zm29 0h17v22h-17zm-29 38h17v22h-17zm29 0h17v22h-17z" fill="#8b9bd0"/><path d="M183 194v-27h28v27" fill="#b8eee6" stroke="#7c86b7" stroke-width="2"/><path d="m42 98 68-44 68 44" fill="none" stroke="#7565db" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="247" cy="47" r="15" fill="#fff" opacity=".9"/><path d="m240 47 5 5 9-11" fill="none" stroke="#36a98f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ha-art-caption">PROPERTY • PEOPLE • PLACES</span></div></section><section class="quick-facts ha-quick-facts"><div class="fact"><span class="fact-icon">⌂</span><span><strong>Company directory</strong><small>Choose your agency</small></span></div><div class="fact"><span class="fact-icon">✓</span><span><strong>Agent verification</strong><small>Identity reviewed securely</small></span></div><div class="fact"><span class="fact-icon">↗</span><span><strong>Public profile</strong><small>Share your services</small></span></div></section><section class="panel ha-application-panel"><div class="ha-form-heading"><span class="ha-form-step">01</span><div><h2>Agent application</h2><p>Enter your details to set up your professional account.</p></div></div><form id="applyForm" class="grid"><div class="field full"><label>Country</label><select id="country" name="country_code" required>'+countryOptions()+'</select></div><div class="field full"><label>Choose a property company</label><div id="companyCards" class="company-directory"><p class="note">Select a country to view companies.</p></div><input type="hidden" id="selectedCompany" name="agency_name"></div><div class="field full"><label>Choose company branch in this country</label><select id="branch" name="directory_id" disabled><option value="">Select a company first</option></select><p class="note" id="branchStatus">Branches registered by MyWorld administrators will appear here.</p></div><div class="field full hidden" id="independentFields"><label>Independent agent location</label><input id="independentRegion" placeholder="State / province / region"><input id="independentCity" placeholder="City / locality"></div><div class="field full"><label>Agent display name</label><input name="display_name" maxlength="80" placeholder="Your professional name"></div><div class="field full"><label>Face photograph for identity review <span class="verified">*</span></label><input id="verificationPhoto" type="file" accept="image/jpeg,image/png,image/webp" required><p class="note">Upload a clear, recent photograph of your face. Administrators review it separately. Your verification image is private and is not shown on your public profile.</p></div><div class="field full"><label>Membership</label><div class="plan-options"><label><input type="radio" name="plan" value="free" checked> Free <small>· review within 22 days</small></label><label><input type="radio" name="plan" value="paid" '+(newProfile?'checked disabled':'')+'> Priority <small>· ₦4,900 · priority application processing</small></label></div></div><div class="field full hidden" id="paymentMethodField"><label>Payment method</label><select name="payment_method"><option value="wallet">MyWorld Wallet</option><option value="paystack">Paystack</option></select></div><button class="field full ha-submit-button" id="applyButton">'+(newProfile?'Pay ₦4,900 and request agent profile':'Submit application')+'</button><p class="status field full" id="applyStatus"></p></form></section>';
  const country=$('country'),cards=$('companyCards'),branch=$('branch'),companyInput=$('selectedCompany');
  let countryEntries=[],selectedBranch=null;
  function companyLogo(entry){
@@ -505,124 +431,5 @@ async function inboxPage(){if(!access())throw Error('Sign in to view House Agent
 <a class="tab" href="/index.html#marketplace" data-route="marketplace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18l-1.5-5h-15L3 9Z"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg><span>LoveBox</span></a>
 <a class="tab" href="/index.html#settings" data-route="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 1-14 0 7 7 0 0 1 14 0"/></svg><span>Settings</span></a>
 </nav><script>(function(){const back=document.getElementById('mwBack'),open=document.getElementById('mwMenuButton'),backdrop=document.getElementById('menuBackdrop'),drawer=document.getElementById('menuDrawer'),close=document.getElementById('menuClose');back?.addEventListener('click',()=>{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1)history.back();else location.href='/index.html#home'});function show(){drawer?.classList.add('open');backdrop?.classList.add('open');drawer?.setAttribute('aria-hidden','false');open?.setAttribute('aria-expanded','true');document.body.classList.add('menu-open')}function hide(){drawer?.classList.remove('open');backdrop?.classList.remove('open');drawer?.setAttribute('aria-hidden','true');open?.setAttribute('aria-expanded','false');document.body.classList.remove('menu-open')}open?.addEventListener('click',show);close?.addEventListener('click',hide);backdrop?.addEventListener('click',hide);document.querySelectorAll('[data-menu-route]').forEach(item=>item.addEventListener('click',()=>location.href='/index.html#menu-'+item.dataset.menuRoute));const syncTheme=()=>{const t=localStorage.getItem('myworld-theme');if(t)document.documentElement.dataset.theme=t};syncTheme();window.addEventListener('storage',e=>{if(e.key==='myworld-theme')syncTheme()});})();</script>
-<style id="house-agent-compact-workspace">
-/* Full-width, compact agent workspace. Administrative controls stay in the MyWorld admin dashboard. */
-body:not(.ha-public-mode) .wrap { width:100%; max-width:none; margin:0; padding:0 0 calc(82px + env(safe-area-inset-bottom)); }
-body:not(.ha-public-mode) #content { width:100%; max-width:none; margin:0; }
-body:not(.ha-public-mode) .ha-workspace { width:100%; max-width:none; margin:0; padding:clamp(14px,2.2vw,26px) clamp(14px,2.5vw,34px) 28px; }
-.ha-workspace-head { padding:4px 0 14px; gap:10px; }
-.ha-workspace-head h1 { font-size:clamp(27px,4vw,38px); margin:5px 0; letter-spacing:-1.2px; }
-.ha-workspace-head p { margin:3px 0; font-size:13px; }
-.ha-overview { margin:0 0 14px; padding:14px 16px; gap:8px 12px; border-radius:16px; }
-.ha-overview div { gap:2px; }
-.ha-overview div strong { font-size:17px; }
-.ha-overview div small { font-size:11px; }
-.ha-overview input { min-height:38px; padding:9px 11px; }
-.ha-copy-link { min-height:40px; padding:9px 13px; font-size:12px; }
-.ha-room-nav { display:none !important; }
-.ha-room-view { padding:0; }
-.ha-stats-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 0 18px; }
-.ha-stats-grid article { min-height:98px; padding:13px 14px; gap:5px; border-radius:15px; }
-.ha-stats-grid article span { font-size:9px; }
-.ha-stats-grid article strong { font-size:24px; }
-.ha-stats-grid article small { font-size:10px; line-height:1.35; }
-.ha-room-view h2 { margin:0 0 5px; font-size:21px; }
-.ha-room-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:11px; margin-top:12px; }
-.ha-room-card { min-height:112px; padding:14px; gap:6px; border-radius:15px; }
-.ha-room-icon { width:36px; height:36px; border-radius:11px; }
-.ha-room-icon svg { width:20px; height:20px; }
-.ha-room-card strong { font-size:13px; }
-.ha-room-card small { font-size:10px; line-height:1.35; }
-.ha-room-arrow { right:13px; top:13px; }
-.ha-room-title { margin:2px 0 14px; }
-@media(max-width:600px) {
- body:not(.ha-public-mode) .ha-workspace { padding:14px 13px 24px; }
- .ha-workspace-head { align-items:flex-start; }
- .ha-overview { grid-template-columns:minmax(0,1fr) auto; padding:13px; }
- .ha-stats-grid { gap:8px; margin-bottom:15px; }
- .ha-stats-grid article { min-height:88px; padding:11px 10px; }
- .ha-stats-grid article strong { font-size:22px; }
- .ha-stats-grid article small { font-size:9px; }
- .ha-room-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:10px; }
- .ha-room-card { min-height:108px; padding:12px; }
-}
-@media(max-width:360px) {
- .ha-stats-grid article { padding:9px 8px; }
- .ha-stats-grid article span { font-size:8px; letter-spacing:.6px; }
- .ha-stats-grid article strong { font-size:20px; }
- .ha-overview { grid-template-columns:1fr; }
- .ha-copy-link { justify-self:start; }
-}
-</style>
-<style id="house-agent-agency-layout-v3">
-/* Agency-grade layout: use the full available viewport and remove accumulated legacy spacing. */
-html body:not(.ha-public-mode) #app.wrap {
-  display:block !important; width:100% !important; max-width:none !important;
-  min-width:0 !important; margin:0 !important; padding:0 0 calc(76px + env(safe-area-inset-bottom)) !important;
-}
-html body:not(.ha-public-mode) #content {
-  display:block !important; width:100% !important; max-width:none !important;
-  min-width:0 !important; margin:0 !important; padding:0 !important;
-}
-html body:not(.ha-public-mode) .ha-workspace {
-  display:block !important; width:100% !important; max-width:none !important;
-  min-width:0 !important; margin:0 !important;
-  padding:14px clamp(14px,2.2vw,30px) 24px !important;
-}
-html body:not(.ha-public-mode) .mw-topbar {
-  position:sticky !important; top:0 !important;
-  min-height:calc(66px + env(safe-area-inset-top)) !important;
-  padding:calc(9px + env(safe-area-inset-top)) clamp(14px,2.2vw,30px) 9px !important;
-  z-index:40 !important;
-}
-html body:not(.ha-public-mode) .mw-topbar .mw-back {
-  width:42px !important; height:42px !important; min-width:42px !important;
-  border-radius:14px !important; padding:0 !important;
-  background:var(--mw-shell-card) !important; color:var(--mw-shell-text) !important;
-  border:1px solid var(--mw-shell-line) !important;
-}
-html body:not(.ha-public-mode) .mw-topbar .mw-back svg { width:20px !important; height:20px !important; }
-.ha-workspace-head { display:flex !important; align-items:center !important; justify-content:space-between !important; gap:10px !important; padding:2px 0 12px !important; }
-.ha-workspace-head h1 { font-size:clamp(29px,4.3vw,42px) !important; line-height:1.08 !important; margin:5px 0 !important; letter-spacing:-1.3px !important; }
-.ha-workspace-head p { font-size:13px !important; line-height:1.4 !important; margin:3px 0 !important; }
-.ha-overview { grid-template-columns:minmax(0,1fr) auto !important; gap:7px 12px !important; padding:13px 15px !important; margin:0 0 12px !important; border-radius:17px !important; }
-.ha-overview div { gap:2px !important; }
-.ha-overview div strong { font-size:18px !important; }
-.ha-overview div small { font-size:11px !important; line-height:1.35 !important; }
-.ha-overview input { grid-column:1/-1 !important; min-height:39px !important; padding:9px 12px !important; font-size:12px !important; }
-.ha-copy-link { min-height:42px !important; padding:10px 14px !important; white-space:nowrap !important; font-size:12px !important; }
-.ha-room-nav { display:none !important; }
-.ha-room-view { min-width:0 !important; padding:0 !important; }
-.ha-stats-grid { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:10px !important; margin:0 0 16px !important; }
-.ha-stats-grid article { min-width:0 !important; min-height:92px !important; padding:13px !important; gap:5px !important; border-radius:16px !important; }
-.ha-stats-grid article span { font-size:9px !important; letter-spacing:.8px !important; }
-.ha-stats-grid article strong { font-size:clamp(21px,3vw,28px) !important; line-height:1.05 !important; }
-.ha-stats-grid article small { font-size:10px !important; line-height:1.3 !important; }
-.ha-room-view h2 { font-size:23px !important; margin:0 !important; letter-spacing:-.6px !important; }
-.ha-room-grid { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:12px !important; margin-top:12px !important; }
-.ha-room-card { min-width:0 !important; min-height:132px !important; padding:16px !important; gap:9px !important; border-radius:18px !important; }
-.ha-room-icon { width:43px !important; height:43px !important; border-radius:14px !important; }
-.ha-room-icon svg { width:22px !important; height:22px !important; }
-.ha-room-card strong { font-size:14px !important; }
-.ha-room-card small { font-size:11px !important; line-height:1.4 !important; }
-.ha-room-arrow { top:15px !important; right:15px !important; }
-.ha-room-title { margin:2px 0 13px !important; }
-@media(max-width:760px) {
- html body:not(.ha-public-mode) .ha-workspace { padding:12px 13px 20px !important; }
- .ha-room-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; }
- .ha-room-card { min-height:124px !important; padding:14px !important; }
- .ha-stats-grid { gap:8px !important; }
- .ha-stats-grid article { min-height:88px !important; padding:11px 9px !important; }
-}
-@media(max-width:420px) {
- .ha-workspace-head { align-items:flex-start !important; }
- .ha-workspace-head h1 { font-size:29px !important; }
- .ha-overview { grid-template-columns:minmax(0,1fr) auto !important; padding:12px !important; }
- .ha-copy-link { padding:9px 10px !important; font-size:11px !important; }
- .ha-stats-grid article span { font-size:8px !important; letter-spacing:.45px !important; }
- .ha-stats-grid article strong { font-size:20px !important; }
- .ha-stats-grid article small { font-size:9px !important; }
- .ha-room-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
- .ha-room-card { min-height:120px !important; padding:12px !important; }
-}
-</style></body></html>
+
+</body></html>
