@@ -38,6 +38,20 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
 #applicantPortal .status.error{color:#c83e58}
 @media(max-width:480px){.portal-shell{padding:8px 0 28px}.portal-card{padding:16px;border-radius:17px}.avatar-wrap{width:78px;height:78px;flex-basis:78px}.portal-person h1{font-size:17px}}
 
+/* Professional applicant portal additions */
+.application-details{margin-top:16px;padding:17px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.application-details h2{font-size:16px;margin:0 0 9px}
+.app-detail{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid var(--line);font-size:12px;line-height:1.45}
+.app-detail span{color:var(--muted);flex:0 0 42%}.app-detail b{text-align:right;overflow-wrap:anywhere;max-width:58%}
+.verification-note{padding:11px;border-radius:12px;background:#fff8e8;color:#6b5725;font-size:10px;line-height:1.55;margin:12px 0 0}
+.consent-check{display:flex;gap:9px;align-items:flex-start;text-align:left}.consent-check input{margin-top:3px;flex:0 0 auto}
+.camera-frame{width:min(68vw,245px);aspect-ratio:.72;border-radius:50%;border:3px solid #32b7ff;box-shadow:0 0 0 7px #32b7ff20,0 0 26px #32b7ff50}
+.camera-frame:after{content:"";position:absolute;z-index:3;left:8%;right:8%;height:2px;top:18%;background:#42d8ff;box-shadow:0 0 12px 4px #42d8ff99;animation:faceSweep 2.2s ease-in-out infinite alternate;pointer-events:none}
+.camera-frame:before{content:"";position:absolute;z-index:2;inset:9% 13%;border:1px dashed #8deaff;border-radius:50%;pointer-events:none}
+@keyframes faceSweep{from{top:15%;opacity:.45}to{top:83%;opacity:1}}
+.hold-progress{height:7px;border-radius:20px;background:var(--line);overflow:hidden;margin:11px 0}.hold-progress>i{display:block;width:0;height:100%;background:linear-gradient(90deg,#168BEB,#36c6f4)}
+.whatsapp-continue{display:flex;justify-content:center;align-items:center;margin:16px 0;padding:17px 20px;border-radius:16px;background:#08a84d;color:#fff;font-weight:850;text-align:center;text-decoration:none;box-shadow:0 8px 22px #08a84d33}
+@media(max-width:480px){.application-details{padding:14px}.app-detail{font-size:11px}.app-detail span{flex-basis:40%}}
 </style></head><body><main class="wrap">
 <div id="dashboard"><div class="brand"><img src="/assets/myworld-logo.svg" alt="MyWorld" style="width:176px;max-height:54px;object-fit:contain"><div><strong>Link Scan</strong><small>Employer verification workspace</small></div></div>
 <section class="hero"><div class="eyebrow">IDENTITY REVIEW</div><h1>Link Scan</h1><p>Create a secure applicant verification link using an existing approved employer profile. Applicants submit their details and photograph for manual review by a MyWorld administrator.</p></section>
@@ -48,7 +62,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
 <div class="field"><label>Age (18+)</label><input id="age" type="number" min="18" max="110" placeholder="Age"></div>
 <div class="field full"><label>Employer reference photograph (JPEG, PNG or WebP · max 5 MB)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
 <div class="field"><label>Company registration number (employer-submitted)</label><input id="registration" maxlength="120" placeholder="Registration number"></div>
-<div class="field"><label>Company licence number (employer-submitted)</label><input id="licence" maxlength="120" placeholder="Licence number"></div>
+<div class="field"><label>Company licence number (employer-submitted)</label><input id="licence" maxlength="120" placeholder="Licence number"></div><div class="field"><label>Position applied for</label><input id="applicationPosition" maxlength="160" placeholder="e.g. Customer Support Agent" required></div><div class="field full"><label>Employer WhatsApp number (include country code)</label><input id="employerWhatsapp" type="tel" inputmode="tel" maxlength="24" placeholder="e.g. +1 416 555 0123" required><small class="muted">Shown to the applicant only after approval.</small></div>
 </div><button class="btn" id="create">Generate secure link</button><div class="status" id="createStatus" aria-live="polite"></div></section>
 <section class="panel"><h2>Applicant links</h2><p class="sub">Track applicant submissions, review status and revoke access.</p><div id="cases"><div class="empty">Loading your verification records…</div></div><button class="btn secondary" id="refresh" style="margin-top:12px">Refresh records</button></section></div>
 <p class="footer">Link Scan uses existing MyWorld employer profiles. Employer-submitted company identifiers are not independently verified. Applicant photos are stored in private storage; access is limited to the verification workflow. Do not use this process as a substitute for official identity, immigration, employment or government checks.</p></div>
@@ -65,9 +79,10 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
       </div>
       <div class="portal-person"><h1 id="applicantName">Applicant</h1><span id="profileStatus" class="profile-status">Awaiting face scan</span></div>
     </div>
+    <section class="application-details"><h2>Application details</h2><div class="app-detail"><span>Position applied for</span><b id="portalPosition">Not provided</b></div><div class="app-detail"><span>Applicant country</span><b id="portalCountry">—</b></div><div class="app-detail"><span>Employer / hiring contact</span><b id="portalHiringManager">—</b></div><div class="app-detail"><span>Work location</span><b id="portalLocation">—</b></div><div class="app-detail"><span>Application reference</span><b id="portalReference">—</b></div></section>
     <div id="scanArea" class="scan-area">
       <h2>Face scan</h2>
-      <p class="scan-copy">Position your face inside the camera frame, capture a clear image, then submit it for review.</p>
+      <p class="scan-copy">Use a well-lit room with even indoor lighting, away from direct sunlight or strong backlighting. Remove sunglasses and keep your face centred inside the oval. Your image is submitted for manual review; this is not an automated identity match.</p>
       <div class="camera-frame">
         <video id="faceVideo" autoplay playsinline muted class="hidden"></video>
         <img id="capturePreview" class="hidden" alt="Captured face preview">
@@ -76,19 +91,21 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
       <canvas id="faceCanvas" class="hidden"></canvas>
       <div class="scan-actions">
         <button class="btn" id="startCamera" type="button">Open camera</button>
-        <button class="btn hidden" id="captureFace" type="button">Capture face</button>
+        <button class="btn hidden" id="captureFace" type="button">Tap and hold to scan · 10 seconds</button>
         <button class="btn secondary hidden" id="retakeFace" type="button">Retake</button>
         <button class="btn hidden" id="submitFace" type="button" disabled>Submit face scan</button>
       </div>
       <p id="portalStatus" class="status" aria-live="polite"></p>
-      <p class="scan-consent">By submitting, you agree to share this camera image for a manual identity review.</p>
+      <label class="scan-consent consent-check"><input id="faceConsent" type="checkbox"><span>I consent to securely sharing this face image with the employer/reviewer for this application review. I understand this is a manual review, not an official identity or biometric authentication result.</span></label>
     </div>
     <div id="pendingState" class="pending-state hidden" aria-live="polite">
       <div class="pending-spinner"></div>
       <strong>Waiting for approval</strong>
       <span>Your face scan has been received. Please keep this link; the review status will update here.</span>
     </div>
-    <div id="approvedState" class="approved-state hidden"><strong>Identity approved</strong><span>Your profile has been approved.</span></div>
+    <div id="approvedState" class="approved-state hidden"><strong>Verification review approved</strong><span>Your submitted details have been approved by the reviewer. Continue with the employer using the contact below.</span></div>
+  <section id="verificationSummary" class="application-details verification-summary"><h2>Verification summary</h2><div class="app-detail"><span>Verification date & time</span><b id="portalVerifiedAt">Pending submission</b></div><div class="app-detail"><span>Company registration</span><b id="portalRegistration">Not supplied</b></div><div class="app-detail"><span>Company licence</span><b id="portalLicence">Not supplied</b></div><div class="app-detail"><span>Review status</span><b id="portalReviewStatus">Pending</b></div><div class="app-detail"><span>Applicant request</span><b>Please review my submitted details and face photograph for this application.</b></div><p class="verification-note">Company identifiers are supplied by the employer who created this link. MyWorld does not certify company registration or licensing through this page. Confirm these details with the relevant official registry before relying on them.</p></section>
+  <a id="continueWhatsapp" class="whatsapp-continue hidden" target="_blank" rel="noopener noreferrer">Continue application on WhatsApp</a>
     <div id="rejectedState" class="rejected-state hidden"><strong>Review not approved</strong><span id="rejectedMessage">Please contact the hiring organisation for next steps.</span></div>
   </section>
 </div>
@@ -108,7 +125,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
 
  host.querySelectorAll("[data-revoke]").forEach(b=>b.onclick=async()=>{if(!confirm("Revoke this applicant link?"))return;try{await invoke("revoke",{case_id:b.dataset.revoke});await loadCases()}catch(e){status("createStatus",e.message,true)}});
  }catch(e){host.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}
- $("create").onclick=async()=>{const b=$("create");b.disabled=true;try{const f=$("photo").files[0];if(!f)throw new Error("Applicant photograph is required.");if(f.size>5*1024*1024)throw new Error("Photo must be 5 MB or smaller.");if(!["image/jpeg","image/png","image/webp"].includes(f.type))throw new Error("Use JPEG, PNG or WebP.");const base64=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=reject;r.readAsDataURL(f)});const option=$("company").selectedOptions[0];const d=await invoke("create",{company_id:$("company").value,source_profile_id:option?.dataset.profile||null,applicant_full_name:$("applicant").value,applicant_country:$("country").value,applicant_age:Number($("age").value),company_registration_number:$("registration").value,company_licence_number:$("licence").value,applicant_photo_data:base64,applicant_photo_mime:f.type});const url=location.origin+"/link-scan.html?token="+encodeURIComponent(d.token);await navigator.clipboard.writeText(url).catch(()=>{});status("createStatus","Link created. It has been copied to your clipboard. Save it now; the raw link is only returned once. Expires in 7 days.");$("createStatus").dataset.link=url;const copy=document.createElement("button");copy.className="btn secondary";copy.textContent="Copy applicant link";copy.onclick=()=>navigator.clipboard.writeText(url);$("createStatus").append(" ");$("createStatus").append(copy);$("applicant").value="";$("country").value="";$("age").value="";$("photo").value="";await loadCases()}catch(e){status("createStatus",e.message,true)}finally{b.disabled=false}};
+ $("create").onclick=async()=>{const b=$("create");b.disabled=true;try{const f=$("photo").files[0];if(!f)throw new Error("Applicant photograph is required.");if(!$("employerWhatsapp").value.trim())throw new Error("Enter the employer WhatsApp number with country code.");if(!$("applicationPosition").value.trim())throw new Error("Enter the position applied for.");if(f.size>5*1024*1024)throw new Error("Photo must be 5 MB or smaller.");if(!["image/jpeg","image/png","image/webp"].includes(f.type))throw new Error("Use JPEG, PNG or WebP.");const base64=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(",")[1]);r.onerror=reject;r.readAsDataURL(f)});const option=$("company").selectedOptions[0];const d=await invoke("create",{company_id:$("company").value,source_profile_id:option?.dataset.profile||null,applicant_full_name:$("applicant").value,applicant_country:$("country").value,applicant_age:Number($("age").value),company_registration_number:$("registration").value,company_licence_number:$("licence").value,application_position:$("applicationPosition").value,employer_whatsapp:$("employerWhatsapp").value,applicant_photo_data:base64,applicant_photo_mime:f.type});const url=location.origin+"/link-scan.html?token="+encodeURIComponent(d.token);await navigator.clipboard.writeText(url).catch(()=>{});status("createStatus","Link created. It has been copied to your clipboard. Save it now; the raw link is only returned once. Expires in 7 days.");$("createStatus").dataset.link=url;const copy=document.createElement("button");copy.className="btn secondary";copy.textContent="Copy applicant link";copy.onclick=()=>navigator.clipboard.writeText(url);$("createStatus").append(" ");$("createStatus").append(copy);$("applicant").value="";$("country").value="";$("age").value="";$("photo").value="";$("applicationPosition").value="";$("employerWhatsapp").value="";await loadCases()}catch(e){status("createStatus",e.message,true)}finally{b.disabled=false}};
  $("refresh").onclick=loadCases;
  async function applicant(){
   $("dashboard").classList.add("hidden");$("applicantPortal").classList.remove("hidden");
@@ -117,6 +134,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
     $("portalCompany").textContent=c.company_name||"Identity review";
     if(c.company_logo_url){$("portalCompanyLogo").src=c.company_logo_url;$("portalCompanyLogo").classList.remove("hidden")}
     $("applicantName").textContent=c.applicant_full_name||"Applicant";
+    $("portalPosition").textContent=c.hiring_position||"Not provided";$("portalCountry").textContent=c.applicant_country||"—";$("portalHiringManager").textContent=c.hiring_manager||"—";$("portalLocation").textContent=c.company_city||"—";$("portalReference").textContent=String(c.reference||c.id||"—").slice(0,18).toUpperCase();$("portalRegistration").textContent=c.company_registration_number||"Not supplied";$("portalLicence").textContent=c.company_licence_number||"Not supplied";$("portalVerifiedAt").textContent=c.face_scan_submitted_at?new Date(c.face_scan_submitted_at).toLocaleString():"Pending submission";$("portalReviewStatus").textContent=c.review_status||"PENDING";
     const avatar=c.face_scan_photo_url||c.applicant_photo_url;
     if(avatar){$("applicantPhoto").src=avatar;$("applicantPhoto").classList.remove("hidden")}
     const approved=String(c.review_status||"PENDING").toUpperCase()==="APPROVED";
@@ -129,6 +147,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
     $("approvedState").classList.toggle("hidden",!approved);
     $("rejectedState").classList.toggle("hidden",!rejected);
     if(rejected)$("rejectedMessage").textContent=c.review_note||"Please contact the hiring organisation for next steps.";
+    const wa=String(c.employer_whatsapp||"").replace(/[^0-9]/g,"");const waButton=$("continueWhatsapp");if(approved&&wa.length>=8){const message="Hello, my application verification has been approved. My application reference is "+String(c.reference||c.id||"")+". Please guide me on the next application steps.";waButton.href="https://wa.me/"+wa+"?text="+encodeURIComponent(message);waButton.classList.remove("hidden")}else{waButton.classList.add("hidden");waButton.removeAttribute("href")}
     if(submitted||approved||rejected)stopCamera();
   }catch(e){$("applicantPortal").innerHTML='<section class="portal-card"><h2>Link unavailable</h2><p class="sub">'+esc(e.message)+'</p></section>'}
  }
@@ -142,6 +161,11 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
    await $("faceVideo").play();$("startCamera").classList.add("hidden");$("captureFace").classList.remove("hidden");status("portalStatus","Centre your face and look directly at the camera.");
   }catch(e){stopCamera();status("portalStatus",e.message,true)}
  };
+ let holdTimer=null,holdTick=null,holdStart=0;
+ const holdProgress=document.createElement("div");holdProgress.className="hold-progress";holdProgress.innerHTML="<i></i>";$("captureFace").after(holdProgress);const holdFill=holdProgress.firstElementChild;
+ function resetHold(){if(holdTimer)clearTimeout(holdTimer);if(holdTick)clearInterval(holdTick);holdTimer=null;holdTick=null;holdFill.style.width="0%";$("captureFace").textContent="Tap and hold to scan · 10 seconds"}
+ $("captureFace").addEventListener("pointerdown",e=>{e.preventDefault();if(!$("faceVideo").videoWidth)return;holdStart=Date.now();$("captureFace").textContent="Keep holding…";holdTimer=setTimeout(()=>{$("captureFace").textContent="Scan complete";resetHold();$("captureFace").onclick()},10000);holdTick=setInterval(()=>{holdFill.style.width=Math.min(100,(Date.now()-holdStart)/10000*100)+"%"},80)});
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>$("captureFace").addEventListener(ev,()=>{if(holdTimer){resetHold();status("portalStatus","Keep holding the scan button for the full 10 seconds.")}}));
  $("captureFace").onclick=()=>{
   const video=$("faceVideo");if(!video.videoWidth||!video.videoHeight){status("portalStatus","Camera is still starting. Please try again.",true);return}
   const canvas=$("faceCanvas");const max=1100,scale=Math.min(1,max/video.videoWidth);canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);
@@ -149,7 +173,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
   capturedFace=canvas.toDataURL("image/jpeg",.86).split(",")[1];$("capturePreview").src=canvas.toDataURL("image/jpeg",.86);
   $("capturePreview").classList.remove("hidden");video.classList.add("hidden");stopCamera();
   $("captureFace").classList.add("hidden");$("retakeFace").classList.remove("hidden");$("submitFace").classList.remove("hidden");$("submitFace").disabled=false;
-  status("portalStatus","Face captured. Review the image, then submit it.");
+  status("portalStatus","Face capture complete. Review the image, accept the consent and submit it.");
  };
  $("retakeFace").onclick=()=>{
   capturedFace=null;$("capturePreview").classList.add("hidden");$("retakeFace").classList.add("hidden");$("submitFace").classList.add("hidden");$("startCamera").classList.remove("hidden");status("portalStatus","You can open the camera and scan again.");
@@ -157,7 +181,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
  $("submitFace").onclick=async()=>{
   if(!capturedFace){status("portalStatus","Please capture your face first.",true);return}
   const b=$("submitFace");b.disabled=true;b.textContent="Submitting…";
-  try{await invoke("face-submit",{token,face_photo_data:capturedFace,face_photo_mime:"image/jpeg"});capturedFace=null;await applicant();}
+  try{if(!$("faceConsent").checked)throw new Error("Please accept the face-image consent before submitting.");await invoke("face-submit",{token,face_photo_data:capturedFace,face_photo_mime:"image/jpeg",consent_confirmed:true});capturedFace=null;await applicant();}
   catch(e){status("portalStatus",e.message,true);b.disabled=false;b.textContent="Submit face scan"}
  };
  if(token){applicant();setInterval(()=>{const pending=$("pendingState");if(pending&&!pending.classList.contains("hidden"))applicant()},12000)}else{loadCompanies().then(loadCases)}
