@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><title>Link Scan | Biometric Verification</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><title>Applicant Verification Review | MyWorld</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:light;--bg:var(--page,#F3F5FB);--panel:var(--card,#fff);--line:var(--line,#DCE2EF);--text:var(--text,#172033);--muted:var(--muted,#65718A);--mint:#168f88;--violet:#6557c8;--danger:#c83e58}
@@ -73,7 +73,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
     <div class="portal-profile">
       <div class="avatar-wrap" id="avatarWrap">
         <img id="applicantPhoto" alt="Applicant portrait">
-        <span id="verifiedBadge" class="verified-badge hidden" aria-label="Verified">
+        <span id="verifiedBadge" class="verified-badge hidden" aria-label="Review approved">
           <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path fill="#168BEB" d="M12 1.7 14.5 3l2.8-.1 1.4 2.4 2.4 1.4-.1 2.8 1.3 2.5-1.3 2.5.1 2.8-2.4 1.4-1.4 2.4-2.8-.1-2.5 1.3-2.5-1.3-2.8.1-1.4-2.4-2.4-1.4.1-2.8L1.7 12l1.3-2.5-.1-2.8 2.4-1.4 1.4-2.4 2.8.1L12 1.7Z"/><path d="m7.3 12.2 3.1 3.1 6.4-6.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </span>
       </div>
@@ -141,7 +141,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
     const rejected=String(c.review_status||"PENDING").toUpperCase()==="REJECTED";
     const submitted=!!c.face_scan_submitted_at||!!c.face_scan_photo_url;
     $("verifiedBadge").classList.toggle("hidden",!approved);
-    $("profileStatus").textContent=approved?"Verified":rejected?"Review not approved":submitted?"Waiting for approval":"Face scan required";
+    $("profileStatus").textContent=approved?"Review approved":rejected?"Review not approved":submitted?"Waiting for approval":"Face scan required";
     $("scanArea").classList.toggle("hidden",submitted||approved||rejected);
     $("pendingState").classList.toggle("hidden",!submitted||approved||rejected);
     $("approvedState").classList.toggle("hidden",!approved);
