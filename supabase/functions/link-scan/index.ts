@@ -13,6 +13,29 @@ const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
 
+async function approvePaidCase(caseId: string, ownerId: string, provider: string, reference: string) {
+  const { data: row, error } = await admin.from("link_scan_cases")
+    .select("id,owner_id,face_scan_photo_path,face_scan_submitted_at,admin_review_status")
+    .eq("id", caseId).eq("owner_id", ownerId).maybeSingle();
+  if (error) throw error;
+  if (!row || !row.face_scan_photo_path || !row.face_scan_submitted_at) throw new Error("Applicant scan record could not be confirmed.");
+  if (row.admin_review_status === "REJECTED") throw new Error("This applicant link was rejected and cannot be auto-approved.");
+  if (row.admin_review_status !== "APPROVED") {
+    const approvedAt = new Date().toISOString();
+    const { error: updateError } = await admin.from("link_scan_cases").update({
+      admin_review_status: "APPROVED", admin_reviewed_at: approvedAt, admin_reviewed_by: null,
+      admin_review_note: "Employer-paid automatic link approval. Biometric identity match has not been independently verified.",
+      updated_at: approvedAt
+    }).eq("id", caseId).eq("owner_id", ownerId);
+    if (updateError) throw updateError;
+    const { error: auditError } = await admin.from("link_scan_audit").insert({
+      case_id: caseId, owner_id: ownerId, event_type: "EMPLOYER_PAID_AUTO_APPROVED",
+      event_detail: { provider, reference, amount_kobo: 70000, biometric_identity_verified: false }
+    });
+    if (auditError) console.error("Link Scan paid approval audit failed:", auditError.message);
+  }
+}
+
 async function tokenHash(token: string) {
   const bytes = new TextEncoder().encode(token);
   const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -285,7 +308,7 @@ Deno.serve(async (req: Request) => {
           payment.currency !== "NGN" || payment.metadata?.purpose !== "link_scan_review_fee") {
         return json({ error: "Payment reference does not match this Link Scan service." }, 403);
       }
-      if (payment.status === "success") return json({ success: true, paid: true, already_paid: true, reference });
+      if (payment.status === "success") {\n        await approvePaidCase(String(payment.metadata?.case_id || ""), user.id, "paystack", reference);\n        return json({ success: true, paid: true, already_paid: true, reference, review_status: "APPROVED", approval_method: "EMPLOYER_PAID" });\n      }
       const secret = Deno.env.get("PAYSTACK_SECRET_KEY");
       if (!secret) return json({ error: "Paystack verification is unavailable." }, 503);
       const verifyResponse = await fetch("https://api.paystack.co/transaction/verify/" + encodeURIComponent(reference), {
@@ -300,7 +323,7 @@ Deno.serve(async (req: Request) => {
         .select("id,face_scan_photo_path,admin_review_status")
         .eq("id", payment.metadata.case_id).eq("owner_id", user.id).maybeSingle();
       if (caseError) throw caseError;
-      if (!caseRow || !caseRow.face_scan_photo_path) return json({ error: "Applicant scan record could not be confirmed." }, 404);
+      if (!caseRow || !caseRow.face_scan_photo_path) return json({ error: "Applicant scan record could not be confirmed." }, 404);\n      if (caseRow.admin_review_status === "REJECTED") return json({ error: "This applicant link was rejected and cannot be auto-approved." }, 409);
       const { error: updateError } = await admin.from("payment_transactions").update({
         status: "success", channel: verification.data.channel || null,
         gateway_response: verification.data.gateway_response || "Paystack payment verified",
