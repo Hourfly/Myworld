@@ -61,13 +61,13 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
 <button class="room-tab" type="button" data-room-tab="links">Applicant Links</button>
 <button class="room-tab" type="button" data-room-tab="scans">Biometric Scans</button>
 <button class="room-tab" type="button" data-room-tab="payments">Payments & History</button></nav>
-<section class="room-section active" data-room-section="overview"><div class="grid overview-grid">
+<section class="room-section" data-room-section="overview"><div class="grid overview-grid">
 <article class="panel"><h2>Total applicant links</h2><strong class="overview-number" id="overviewTotal">—</strong><p class="sub">All links created by your employer account.</p></article>
 <article class="panel"><h2>Face scans completed</h2><strong class="overview-number" id="overviewScans">—</strong><p class="sub">Applicants who submitted a face image.</p></article>
 <article class="panel"><h2>Awaiting review</h2><strong class="overview-number" id="overviewPending">—</strong><p class="sub">Submissions not yet reviewed.</p></article>
 <article class="panel"><h2>Approved reviews</h2><strong class="overview-number" id="overviewApproved">—</strong><p class="sub">Records approved by an administrator.</p></article></div>
 <section class="panel"><h2>Recent scan activity</h2><p class="sub">Live status is updated when applicants submit their face scan.</p><div id="overviewRecent" class="empty">Loading activity…</div><button class="btn secondary" type="button" data-go-tab="scans">View biometric scans</button></section></section>
-<div class="grid room-section" data-room-section="create"><section class="panel"><h2>Create verification link</h2><p class="sub">Applicant information is stored privately. Links can be revoked at any time.</p>
+<div class="grid"><section class="panel room-section" data-room-section="create"><h2>Create verification link</h2><p class="sub">Applicant information is stored privately. Links can be revoked at any time.</p>
 <div class="form-grid"><div class="field full"><label>Approved employer profile</label><select id="company"><option value="">Loading employer profiles…</option></select></div>
 <div class="field full"><label>Applicant full name</label><input id="applicant" maxlength="160" placeholder="Full legal name"></div>
 <div class="field"><label>Country</label><input id="country" maxlength="100" placeholder="Country"></div>
@@ -143,7 +143,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  const $=id=>document.getElementById(id);
  function showRoomSection(name){document.querySelectorAll("[data-room-section]").forEach(el=>el.classList.toggle("active",el.dataset.roomSection===name));document.querySelectorAll("[data-room-tab]").forEach(el=>el.classList.toggle("active",el.dataset.roomTab===name));}
- document.querySelectorAll("[data-room-tab]").forEach(b=>b.addEventListener("click",()=>showRoomSection(b.dataset.roomTab)));document.querySelectorAll("[data-go-tab]").forEach(b=>b.addEventListener("click",()=>showRoomSection(b.dataset.goTab)));
+ document.querySelectorAll("[data-room-tab]").forEach(b=>b.addEventListener("click",()=>showRoomSection(b.dataset.roomTab)));document.querySelectorAll("[data-go-tab]").forEach(b=>b.addEventListener("click",()=>showRoomSection(b.dataset.goTab)));showRoomSection("overview");
  const params=new URLSearchParams(location.search);const token=params.get("token");if(params.get("embedded")==="1")document.documentElement.classList.add("embedded");document.documentElement.dataset.theme=localStorage.getItem("myworld-theme")||"light";window.addEventListener("storage",e=>{if(e.key==="myworld-theme")document.documentElement.dataset.theme=e.newValue||"light"});
  async function invoke(action,payload={}){const {data,error}=await client.functions.invoke("link-scan",{body:{action,...payload}});if(error)throw error;if(data?.error)throw new Error(data.message||data.error);return data}
  function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
