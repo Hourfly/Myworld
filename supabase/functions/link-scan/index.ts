@@ -236,6 +236,15 @@ Deno.serve(async (req: Request) => {
         .eq("metadata->>case_id", caseId).eq("status", "success").limit(1);
       if (paidError) throw paidError;
       if (paidRows?.length) return json({ success: true, already_paid: true, paid: true });
+      const { data: pendingRows, error: pendingError } = await admin.from("payment_transactions")
+        .select("reference,metadata").eq("user_id", user.id).eq("metadata->>purpose", "link_scan_review_fee")
+        .eq("metadata->>case_id", caseId).eq("status", "pending").order("created_at", { ascending: false }).limit(1);
+      if (pendingError) throw pendingError;
+      if (pendingRows?.length) {
+        const existingUrl = String(pendingRows[0].metadata?.authorization_url || "");
+        if (existingUrl) return json({ authorization_url: existingUrl, reference: pendingRows[0].reference, amount_kobo: 70000, currency: "NGN", resumed: true });
+        return json({ error: "A Paystack checkout is already being prepared for this applicant. Please try again shortly." }, 409);
+      }
       const secret = Deno.env.get("PAYSTACK_SECRET_KEY");
       if (!secret) return json({ error: "Paystack is not configured. Please use MyWorld Wallet." }, 503);
       const reference = "LSRP_" + crypto.randomUUID().replaceAll("-", "");
@@ -258,6 +267,10 @@ Deno.serve(async (req: Request) => {
         await admin.from("payment_transactions").update({ status: "failed", gateway_response: String(gateway.message || "Paystack initialization failed") }).eq("reference", reference);
         return json({ error: gateway.message || "Paystack could not start this payment." }, 502);
       }
+      const { error: saveUrlError } = await admin.from("payment_transactions").update({
+        metadata: { purpose: "link_scan_review_fee", case_id: caseId, authorization_url: gateway.data.authorization_url }
+      }).eq("reference", reference).eq("user_id", user.id);
+      if (saveUrlError) throw saveUrlError;
       return json({ authorization_url: gateway.data.authorization_url, reference, amount_kobo: 70000, currency: "NGN" });
     }
 
