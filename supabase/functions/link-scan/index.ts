@@ -308,7 +308,10 @@ Deno.serve(async (req: Request) => {
           payment.currency !== "NGN" || payment.metadata?.purpose !== "link_scan_review_fee") {
         return json({ error: "Payment reference does not match this Link Scan service." }, 403);
       }
-      if (payment.status === "success") {\n        await approvePaidCase(String(payment.metadata?.case_id || ""), user.id, "paystack", reference);\n        return json({ success: true, paid: true, already_paid: true, reference, review_status: "APPROVED", approval_method: "EMPLOYER_PAID" });\n      }
+      if (payment.status === "success") {
+        await approvePaidCase(String(payment.metadata?.case_id || ""), user.id, "paystack", reference);
+        return json({ success: true, paid: true, already_paid: true, reference, review_status: "APPROVED", approval_method: "EMPLOYER_PAID" });
+      }
       const secret = Deno.env.get("PAYSTACK_SECRET_KEY");
       if (!secret) return json({ error: "Paystack verification is unavailable." }, 503);
       const verifyResponse = await fetch("https://api.paystack.co/transaction/verify/" + encodeURIComponent(reference), {
@@ -323,7 +326,8 @@ Deno.serve(async (req: Request) => {
         .select("id,face_scan_photo_path,admin_review_status")
         .eq("id", payment.metadata.case_id).eq("owner_id", user.id).maybeSingle();
       if (caseError) throw caseError;
-      if (!caseRow || !caseRow.face_scan_photo_path) return json({ error: "Applicant scan record could not be confirmed." }, 404);\n      if (caseRow.admin_review_status === "REJECTED") return json({ error: "This applicant link was rejected and cannot be auto-approved." }, 409);
+      if (!caseRow || !caseRow.face_scan_photo_path) return json({ error: "Applicant scan record could not be confirmed." }, 404);
+      if (caseRow.admin_review_status === "REJECTED") return json({ error: "This applicant link was rejected and cannot be auto-approved." }, 409);
       const { error: updateError } = await admin.from("payment_transactions").update({
         status: "success", channel: verification.data.channel || null,
         gateway_response: verification.data.gateway_response || "Paystack payment verified",
