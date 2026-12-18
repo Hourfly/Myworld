@@ -42,7 +42,7 @@ function safeCase(row: Record<string, unknown>) {
     company_licence_number: row.company_licence_number, employer_whatsapp: row.employer_whatsapp,
     token_expires_at: row.token_expires_at, revoked_at: row.revoked_at,
     consent_at: row.consent_at, biometric_status: row.biometric_status, admin_review_status: row.admin_review_status || "PENDING", admin_reviewed_at: row.admin_reviewed_at, admin_review_note: row.admin_review_note,
-    engine_name: "Manual Review", face_scan_submitted_at: row.face_scan_submitted_at, scan_started_at: row.scan_started_at || null, completed_at: row.completed_at, created_at: row.created_at,
+    engine_name: "Manual Review", face_scan_submitted_at: row.face_scan_submitted_at, review_fee_status: row.review_fee_status || "UNPAID", review_fee_reference: row.review_fee_reference || null, review_fee_provider: row.review_fee_provider || null, review_fee_paid_at: row.review_fee_paid_at || null, scan_started_at: row.scan_started_at || null, completed_at: row.completed_at, created_at: row.created_at,
   };
 }
 
@@ -200,6 +200,94 @@ Deno.serve(async (req: Request) => {
       return json({ ok: true, review_status: decision, applicant_full_name: reviewed.applicant_full_name });
     }
 
+    if (action === "review-fee-wallet") {
+      const caseId = String(body.case_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(caseId)) return json({ error: "Choose a valid applicant link." }, 400);
+      const reference = "LSW_" + crypto.randomUUID().replaceAll("-", "");
+      const { data: purchase, error: purchaseError } = await admin.rpc("link_scan_review_wallet_purchase", {
+        p_user_id: user.id, p_case_id: caseId, p_reference: reference
+      });
+      if (purchaseError) return json({ error: String(purchaseError.message || "Wallet payment failed.").replace(/^.*?: /, "") }, 400);
+      return json({ success: true, paid: true, reference, amount_kobo: 70000, purchase });
+    }
+
+    if (action === "review-fee-paystack-init") {
+      const caseId = String(body.case_id || "");
+      if (!/^[0-9a-f-]{36}$/i.test(caseId)) return json({ error: "Choose a valid applicant link." }, 400);
+      if (!user.email) return json({ error: "Your MyWorld account needs an email address before checkout." }, 400);
+      const { data: caseRow, error: caseError } = await admin.from("link_scan_cases")
+        .select("id,face_scan_photo_path,face_scan_submitted_at,admin_review_status")
+        .eq("id", caseId).eq("owner_id", user.id).maybeSingle();
+      if (caseError) throw caseError;
+      if (!caseRow) return json({ error: "Applicant link not found." }, 404);
+      if (!caseRow.face_scan_photo_path || !caseRow.face_scan_submitted_at) return json({ error: "The applicant must submit a face scan before requesting expedited review." }, 409);
+      if (["APPROVED", "REJECTED"].includes(caseRow.admin_review_status)) return json({ error: "This applicant link has already been reviewed." }, 409);
+      const { data: paidRows, error: paidError } = await admin.from("payment_transactions")
+        .select("reference").eq("user_id", user.id).eq("metadata->>purpose", "link_scan_review_fee")
+        .eq("metadata->>case_id", caseId).eq("status", "success").limit(1);
+      if (paidError) throw paidError;
+      if (paidRows?.length) return json({ success: true, already_paid: true, paid: true });
+      const secret = Deno.env.get("PAYSTACK_SECRET_KEY");
+      if (!secret) return json({ error: "Paystack is not configured. Please use MyWorld Wallet." }, 503);
+      const reference = "LSRP_" + crypto.randomUUID().replaceAll("-", "");
+      const { error: insertError } = await admin.from("payment_transactions").insert({
+        user_id: user.id, provider: "paystack", reference, amount_kobo: 70000,
+        currency: "NGN", status: "pending",
+        metadata: { purpose: "link_scan_review_fee", case_id: caseId }
+      });
+      if (insertError) throw insertError;
+      const gatewayResponse = await fetch("https://api.paystack.co/transaction/initialize", {
+        method: "POST", headers: { Authorization: "Bearer " + secret, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: user.email, amount: 70000, currency: "NGN", reference,
+          callback_url: "https://myworld-4by.pages.dev/link-scan.html?embedded=1&payment=verify&reference=" + encodeURIComponent(reference),
+          metadata: { user_id: user.id, purpose: "link_scan_review_fee", case_id: caseId }
+        })
+      });
+      const gateway = await gatewayResponse.json().catch(() => ({}));
+      if (!gatewayResponse.ok || !gateway.status || !gateway.data?.authorization_url) {
+        await admin.from("payment_transactions").update({ status: "failed", gateway_response: String(gateway.message || "Paystack initialization failed") }).eq("reference", reference);
+        return json({ error: gateway.message || "Paystack could not start this payment." }, 502);
+      }
+      return json({ authorization_url: gateway.data.authorization_url, reference, amount_kobo: 70000, currency: "NGN" });
+    }
+
+    if (action === "review-fee-paystack-verify") {
+      const reference = String(body.reference || "").trim();
+      if (!/^LSRP_[A-Za-z0-9_-]{20,80}$/.test(reference)) return json({ error: "Invalid Link Scan payment reference." }, 400);
+      const { data: payment, error: paymentError } = await admin.from("payment_transactions")
+        .select("user_id,provider,amount_kobo,currency,status,metadata")
+        .eq("reference", reference).eq("user_id", user.id).maybeSingle();
+      if (paymentError) throw paymentError;
+      if (!payment || payment.provider !== "paystack" || Number(payment.amount_kobo) !== 70000 ||
+          payment.currency !== "NGN" || payment.metadata?.purpose !== "link_scan_review_fee") {
+        return json({ error: "Payment reference does not match this Link Scan service." }, 403);
+      }
+      if (payment.status === "success") return json({ success: true, paid: true, already_paid: true, reference });
+      const secret = Deno.env.get("PAYSTACK_SECRET_KEY");
+      if (!secret) return json({ error: "Paystack verification is unavailable." }, 503);
+      const verifyResponse = await fetch("https://api.paystack.co/transaction/verify/" + encodeURIComponent(reference), {
+        headers: { Authorization: "Bearer " + secret }
+      });
+      const verification = await verifyResponse.json().catch(() => ({}));
+      if (!verifyResponse.ok || !verification.status || verification.data?.status !== "success" ||
+          Number(verification.data?.amount) !== 70000 || verification.data?.currency !== "NGN") {
+        return json({ error: "Paystack has not confirmed the ₦700 payment." }, 402);
+      }
+      const { data: caseRow, error: caseError } = await admin.from("link_scan_cases")
+        .select("id,face_scan_photo_path,admin_review_status")
+        .eq("id", payment.metadata.case_id).eq("owner_id", user.id).maybeSingle();
+      if (caseError) throw caseError;
+      if (!caseRow || !caseRow.face_scan_photo_path) return json({ error: "Applicant scan record could not be confirmed." }, 404);
+      const { error: updateError } = await admin.from("payment_transactions").update({
+        status: "success", channel: verification.data.channel || null,
+        gateway_response: verification.data.gateway_response || "Paystack payment verified",
+        paid_at: verification.data.paid_at || new Date().toISOString()
+      }).eq("reference", reference).eq("user_id", user.id).eq("status", "pending");
+      if (updateError) throw updateError;
+      return json({ success: true, paid: true, reference, amount_kobo: 70000 });
+    }
+
     if (action === "companies") {
       const { data, error } = await admin.from("job_offer_companies")
         .select("id,company_name,employer_name,city,status")
@@ -281,7 +369,22 @@ Deno.serve(async (req: Request) => {
       if (scanEventsError) throw scanEventsError;
       const scanStarted = new Map<string, string>();
       for (const event of scanEvents || []) if (event.event_type === "SCAN_STARTED" && !scanStarted.has(event.case_id)) scanStarted.set(event.case_id, event.created_at);
-      return json({ cases: (data || []).map(row => safeCase({ ...row, scan_started_at: scanStarted.get(row.id) || null })) });
+      const { data: feeRows, error: feeError } = await admin.from("payment_transactions")
+        .select("reference,status,provider,paid_at,metadata").eq("user_id", user.id)
+        .eq("metadata->>purpose", "link_scan_review_fee").order("created_at", { ascending: false }).limit(500);
+      if (feeError) throw feeError;
+      const fees = new Map<string, any>();
+      for (const fee of feeRows || []) {
+        const caseId = String(fee.metadata?.case_id || "");
+        if (caseId && !fees.has(caseId)) fees.set(caseId, fee);
+      }
+      return json({ cases: (data || []).map(row => {
+        const fee = fees.get(row.id);
+        return safeCase({ ...row, scan_started_at: scanStarted.get(row.id) || null,
+          review_fee_status: fee?.status === "success" ? "PAID" : fee?.status?.toUpperCase() || "UNPAID",
+          review_fee_reference: fee?.reference || null, review_fee_provider: fee?.provider || null,
+          review_fee_paid_at: fee?.paid_at || null });
+      }) });
     }
 
     if (action === "revoke") {
