@@ -32,7 +32,7 @@ async function ownerFrom(req: Request) {
 }
 function safeCase(row: Record<string, unknown>) {
   return {
-    id: row.id, applicant_full_name: row.applicant_full_name,
+    id: row.id, verification_code: "LS-" + String(row.id || "").replace(/-/g, "").slice(0, 8).toUpperCase(), applicant_full_name: row.applicant_full_name,
     applicant_country: row.applicant_country, applicant_age: row.applicant_age,
     company_name_snapshot: row.company_name_snapshot,
     company_logo_snapshot: row.company_logo_snapshot,
@@ -145,8 +145,17 @@ Deno.serve(async (req: Request) => {
 
     const ADMIN_EMAIL = "ugohjeremiah16@gmail.com";
     const isAdmin = String(user.email || "").toLowerCase() === ADMIN_EMAIL;
-    if (action === "admin-list" || action === "admin-review") {
+    if (action === "admin-list" || action === "admin-review" || action === "admin-find-report") {
       if (!isAdmin) return json({ error: "Administrator access required." }, 403);
+      if (action === "admin-find-report") {
+        const code = String(body.verification_code || "").trim().toUpperCase();
+        if (!/^LS-[A-F0-9]{8}$/.test(code)) return json({ error: "Enter a valid Link Scan report code." }, 400);
+        const { data: matches, error: findError } = await admin.from("link_scan_cases").select("*").limit(5000);
+        if (findError) throw findError;
+        const match = (matches || []).find(row => ("LS-" + String(row.id || "").replace(/-/g, "").slice(0, 8).toUpperCase()) === code);
+        if (!match) return json({ error: "No applicant link matches this report code." }, 404);
+        return json({ case: safeCase(match) });
+      }
       if (action === "admin-list") {
         const { data, error } = await admin.from("link_scan_cases").select("id,applicant_full_name,applicant_country,applicant_age,company_name_snapshot,hiring_manager_snapshot,hiring_position_snapshot,company_registration_number,company_licence_number,applicant_photo_path,face_scan_photo_path,face_scan_submitted_at,admin_review_status,admin_reviewed_at,admin_review_note,consent_at,created_at,token_expires_at,revoked_at")
           .not("face_scan_submitted_at", "is", null).order("created_at", { ascending: false }).limit(200);
