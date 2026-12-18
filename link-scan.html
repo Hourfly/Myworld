@@ -10,7 +10,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
 /* Minimal, unbranded applicant portal */
 .portal-shell{width:min(100%,620px);margin:0 auto;padding:18px 0 36px}
 .portal-company{display:flex;align-items:center;gap:10px;margin:0 0 18px;color:var(--text);font-size:14px}
-.portal-company-logo{width:34px;height:34px;object-fit:contain;border-radius:9px;background:#fff;padding:3px}
+.portal-company-logo{width:46px;height:46px;object-fit:contain;border-radius:12px;background:#fff;padding:4px;border:1px solid var(--line)}.portal-company-meta{display:flex;flex-direction:column;gap:4px}.company-trust-line{display:inline-flex;align-items:center;gap:5px;color:#168BEB;font-size:11px;font-weight:750}.company-trust-line svg{width:15px;height:15px;flex:none}
 .portal-card{padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--panel);box-shadow:0 10px 34px #101a2a0d}
 .portal-profile{display:flex;align-items:center;gap:14px;margin-bottom:22px}
 .avatar-wrap{position:relative;width:88px;height:88px;flex:0 0 88px;border-radius:50%;background:var(--bg);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line);overflow:visible}
@@ -68,7 +68,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
 <p class="footer">Link Scan uses existing MyWorld employer profiles. Employer-submitted company identifiers are not independently verified. Applicant photos are stored in private storage; access is limited to the verification workflow. Do not use this process as a substitute for official identity, immigration, employment or government checks.</p></div>
 
 <div id="applicantPortal" class="hidden portal-shell">
-  <div class="portal-company"><img id="portalCompanyLogo" class="portal-company-logo hidden" alt=""><strong id="portalCompany">Identity review</strong></div>
+  <div class="portal-company"><img id="portalCompanyLogo" class="portal-company-logo hidden" alt="Employer company logo"><div class="portal-company-meta"><strong id="portalCompany">Employer profile</strong><span class="company-trust-line"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#168BEB" d="M12 1.7 14.5 3l2.8-.1 1.4 2.4 2.4 1.4-.1 2.8 1.3 2.5-1.3 2.5.1 2.8-2.4 1.4-1.4 2.4-2.8-.1-2.5 1.3-2.5-1.3-2.8.1-1.4-2.4-2.4-1.4.1-2.8L1.7 12l1.3-2.5-.1-2.8 2.4-1.4 1.4-2.4 2.8.1L12 1.7Z"/><path d="m7.3 12.2 3.1 3.1 6.4-6.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Verified employer profile</span></div></div>
   <section class="portal-card">
     <div class="portal-profile">
       <div class="avatar-wrap" id="avatarWrap">
@@ -107,7 +107,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
   <section id="verificationSummary" class="application-details verification-summary"><h2>Verification summary</h2><div class="app-detail"><span>Face image submitted</span><b id="portalSubmittedAt">Not submitted</b></div><div class="app-detail"><span>Review decision date & time</span><b id="portalVerifiedAt">Pending review</b></div><div class="app-detail"><span>Company registration</span><b id="portalRegistration">Not supplied</b></div><div class="app-detail"><span>Company licence</span><b id="portalLicence">Not supplied</b></div><div class="app-detail"><span>Review status</span><b id="portalReviewStatus">Pending</b></div><div class="app-detail"><span>Applicant request</span><b>Please review my submitted details and face photograph for this application.</b></div></section>
   <a id="continueWhatsapp" class="whatsapp-continue hidden" target="_blank" rel="noopener noreferrer">Continue application on WhatsApp</a>
   <section id="applicantReviewPanel" class="application-details applicant-review-panel hidden">
-  <div class="review-heading"><h2>Applicant reviews</h2><span class="review-kicker">Your experience matters</span></div>
+  <div class="review-heading"><h2>Leave a review</h2><span class="review-kicker">Share your experience</span></div>
   <div id="reviewAlreadySent" class="review-thanks hidden">Thank you for sharing your verification experience.</div>
   <form id="applicantReviewForm">
     <label for="reviewRating">How would you rate your verification experience?</label>
