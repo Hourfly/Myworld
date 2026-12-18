@@ -32,7 +32,7 @@ async function ownerFrom(req: Request) {
 }
 function safeCase(row: Record<string, unknown>) {
   return {
-    id: row.id, verification_code: "LS-" + String(row.id || "").replace(/-/g, "").slice(0, 8).toUpperCase(), applicant_full_name: row.applicant_full_name,
+    id: row.id, verification_code: "LS-" + String(row.id || "").replace(/-/g, "").toUpperCase(), applicant_full_name: row.applicant_full_name,
     applicant_country: row.applicant_country, applicant_age: row.applicant_age,
     company_name_snapshot: row.company_name_snapshot,
     company_logo_snapshot: row.company_logo_snapshot,
@@ -149,10 +149,10 @@ Deno.serve(async (req: Request) => {
       if (!isAdmin) return json({ error: "Administrator access required." }, 403);
       if (action === "admin-find-report") {
         const code = String(body.verification_code || "").trim().toUpperCase();
-        if (!/^LS-[A-F0-9]{8}$/.test(code)) return json({ error: "Enter a valid Link Scan report code." }, 400);
-        const { data: matches, error: findError } = await admin.from("link_scan_cases").select("*").limit(5000);
+        if (!/^LS-[A-F0-9]{32}$/.test(code)) return json({ error: "Enter a valid Link Scan report code." }, 400);
+        const caseId = code.slice(3).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+        const { data: match, error: findError } = await admin.from("link_scan_cases").select("*").eq("id", caseId).maybeSingle();
         if (findError) throw findError;
-        const match = (matches || []).find(row => ("LS-" + String(row.id || "").replace(/-/g, "").slice(0, 8).toUpperCase()) === code);
         if (!match) return json({ error: "No applicant link matches this report code." }, 404);
         return json({ case: safeCase(match) });
       }
