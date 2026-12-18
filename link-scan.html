@@ -219,6 +219,6 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
   catch(e){status("portalStatus",e.message,true);b.disabled=false;b.textContent="Submit face scan"}
  };
  async function verifyReviewPayment(){if(params.get("payment")!=="verify"||!params.get("reference"))return;try{await invoke("review-fee-paystack-verify",{reference:params.get("reference")});status("createStatus","₦700 Paystack payment confirmed. Expedited administrative review requested; this is not an identity approval.");await loadCases();history.replaceState({}, "", location.pathname+"?embedded=1")}catch(e){status("createStatus",e.message,true)}}
- if(token){applicant();setInterval(()=>{const pending=$("pendingState");if(pending&&!pending.classList.contains("hidden"))applicant()},12000)}else{loadCompanies().then(loadCases).then(verifyReviewPayment)}
+ if(token){applicant();setInterval(()=>{const pending=$("pendingState");if(pending&&!pending.classList.contains("hidden"))applicant()},12000)}else{loadCompanies().then(loadCases).then(verifyReviewPayment);setInterval(loadCases,15000)}
 })();
 </script></body></html>
