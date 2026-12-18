@@ -42,7 +42,7 @@ function safeCase(row: Record<string, unknown>) {
     company_licence_number: row.company_licence_number, employer_whatsapp: row.employer_whatsapp,
     token_expires_at: row.token_expires_at, revoked_at: row.revoked_at,
     consent_at: row.consent_at, biometric_status: row.biometric_status, admin_review_status: row.admin_review_status || "PENDING", admin_reviewed_at: row.admin_reviewed_at, admin_review_note: row.admin_review_note,
-    engine_name: "Manual Review", face_scan_submitted_at: row.face_scan_submitted_at, completed_at: row.completed_at, created_at: row.created_at,
+    engine_name: "Manual Review", face_scan_submitted_at: row.face_scan_submitted_at, scan_started_at: row.scan_started_at || null, completed_at: row.completed_at, created_at: row.created_at,
   };
 }
 
@@ -53,7 +53,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const action = String(body.action || "");
 
-    if (action === "public-case" || action === "face-submit" || action === "review-submit") {
+    if (action === "public-case" || action === "face-submit" || action === "review-submit" || action === "scan-started") {
       const token = String(body.token || "");
       if (token.length < 32 || token.length > 128) return json({ error: "This link is unavailable." }, 404);
       const hash = await tokenHash(token);
@@ -61,6 +61,16 @@ Deno.serve(async (req: Request) => {
         .eq("token_hash", hash).is("revoked_at", null).maybeSingle();
       if (error || !row || (new Date(row.token_expires_at).getTime() <= Date.now() && !row.face_scan_submitted_at)) {
         return json({ error: "This link is unavailable or has expired." }, 404);
+      }
+
+      if (action === "scan-started") {
+        if (row.face_scan_submitted_at) return json({ ok: true, already_completed: true });
+        const { error: scanStartError } = await admin.from("link_scan_audit").insert({
+          case_id: row.id, owner_id: row.owner_id, event_type: "SCAN_STARTED",
+          event_detail: { source: "applicant_camera" }
+        });
+        if (scanStartError) throw scanStartError;
+        return json({ ok: true, scan_started_at: new Date().toISOString() });
       }
 
       if (action === "review-submit") {
@@ -99,14 +109,14 @@ Deno.serve(async (req: Request) => {
         const submittedAt = new Date().toISOString();
         const { error: updateError } = await admin.from("link_scan_cases").update({
           face_scan_photo_path: scanPath, face_scan_submitted_at: submittedAt,
-          consent_at: submittedAt, admin_review_status: "PENDING", admin_reviewed_at: null,
+          consent_at: submittedAt, completed_at: submittedAt, admin_review_status: "PENDING", admin_reviewed_at: null,
           admin_reviewed_by: null, admin_review_note: null, biometric_status: "PENDING",
           engine_name: "Manual Review", updated_at: submittedAt
         }).eq("id", row.id).is("face_scan_photo_path", null);
         if (updateError) throw updateError;
         await admin.from("link_scan_audit").insert({
-          case_id: row.id, owner_id: row.owner_id, event_type: "FACE_SCAN_SUBMITTED",
-          event_detail: { capture: "applicant_camera", review: "manual" }
+          case_id: row.id, owner_id: row.owner_id, event_type: "SCAN_COMPLETED",
+          event_detail: { capture: "applicant_camera", review: "manual", submitted_at: submittedAt }
         });
         return json({ ok: true, review_status: "PENDING", face_scan_submitted_at: submittedAt });
       }
@@ -265,7 +275,13 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await admin.from("link_scan_cases").select("*")
         .eq("owner_id", user.id).order("created_at", { ascending: false }).limit(100);
       if (error) throw error;
-      return json({ cases: (data || []).map(safeCase) });
+      const { data: scanEvents, error: scanEventsError } = await admin.from("link_scan_audit")
+        .select("case_id,event_type,created_at").eq("owner_id", user.id)
+        .in("event_type", ["SCAN_STARTED", "SCAN_COMPLETED"]).order("created_at", { ascending: false }).limit(1000);
+      if (scanEventsError) throw scanEventsError;
+      const scanStarted = new Map<string, string>();
+      for (const event of scanEvents || []) if (event.event_type === "SCAN_STARTED" && !scanStarted.has(event.case_id)) scanStarted.set(event.case_id, event.created_at);
+      return json({ cases: (data || []).map(row => safeCase({ ...row, scan_started_at: scanStarted.get(row.id) || null })) });
     }
 
     if (action === "revoke") {
