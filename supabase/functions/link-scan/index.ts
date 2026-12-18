@@ -170,11 +170,20 @@ Deno.serve(async (req: Request) => {
         const { data, error } = await admin.from("link_scan_cases").select("id,applicant_full_name,applicant_country,applicant_age,company_name_snapshot,hiring_manager_snapshot,hiring_position_snapshot,company_registration_number,company_licence_number,applicant_photo_path,face_scan_photo_path,face_scan_submitted_at,admin_review_status,admin_reviewed_at,admin_review_note,consent_at,created_at,token_expires_at,revoked_at")
           .not("face_scan_submitted_at", "is", null).order("created_at", { ascending: false }).limit(200);
         if (error) throw error;
+        const { data: feeRows, error: feeError } = await admin.from("payment_transactions")
+          .select("reference,status,provider,paid_at,metadata").eq("metadata->>purpose", "link_scan_review_fee")
+          .eq("status", "success").limit(2000);
+        if (feeError) throw feeError;
+        const fees = new Map<string, any>();
+        for (const fee of feeRows || []) if (fee.metadata?.case_id) fees.set(String(fee.metadata.case_id), fee);
         const cases = [];
         for (const row of data || []) {
           const reference = row.applicant_photo_path ? await admin.storage.from("link-scan-private").createSignedUrl(row.applicant_photo_path, 180) : null;
           const face = row.face_scan_photo_path ? await admin.storage.from("link-scan-private").createSignedUrl(row.face_scan_photo_path, 180) : null;
+          const fee = fees.get(row.id);
           cases.push({ ...row, applicant_photo_path: undefined, face_scan_photo_path: undefined,
+            review_fee_status: fee ? "PAID" : "UNPAID", review_fee_provider: fee?.provider || null,
+            review_fee_reference: fee?.reference || null, review_fee_paid_at: fee?.paid_at || null,
             applicant_photo_url: reference?.data?.signedUrl || null, face_scan_photo_url: face?.data?.signedUrl || null });
         }
         return json({ cases });
