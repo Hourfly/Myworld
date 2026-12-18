@@ -147,7 +147,7 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
     $("approvedState").classList.toggle("hidden",!approved);
     $("rejectedState").classList.toggle("hidden",!rejected);
     if(rejected)$("rejectedMessage").textContent=c.review_note||"Please contact the hiring organisation for next steps.";
-    const wa=String(c.employer_whatsapp||"").replace(/[^0-9]/g,"");const waButton=$("continueWhatsapp");if(approved&&wa.length>=8){const message="Hello, my application verification has been approved. My application reference is "+String(c.reference||c.id||"")+". Please guide me on the next application steps.";waButton.href="https://wa.me/"+wa+"?text="+encodeURIComponent(message);waButton.classList.remove("hidden")}else{waButton.classList.add("hidden");waButton.removeAttribute("href")}
+    const wa=String(c.employer_whatsapp||"").replace(/[^0-9]/g,"");const waButton=$("continueWhatsapp");if(approved&&wa.length>=8){const message="Hello, my application verification review has been approved.\nApplicant: "+(c.applicant_full_name||"")+".\nCompany: "+(c.company_name||"")+".\nPosition applied for: "+(c.hiring_position||"")+".\nApplication reference: "+String(c.reference||c.id||"")+".\nReview date: "+(c.admin_reviewed_at?new Date(c.admin_reviewed_at).toLocaleString():"Not available")+".\nPlease guide me on the next application steps.";waButton.href="https://wa.me/"+wa+"?text="+encodeURIComponent(message);waButton.classList.remove("hidden")}else{waButton.classList.add("hidden");waButton.removeAttribute("href")}
     if(submitted||approved||rejected)stopCamera();
   }catch(e){$("applicantPortal").innerHTML='<section class="portal-card"><h2>Link unavailable</h2><p class="sub">'+esc(e.message)+'</p></section>'}
  }
