@@ -41,12 +41,12 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
 </style></head><body><main class="wrap">
 <div id="dashboard"><div class="brand"><img src="/assets/myworld-logo.svg" alt="MyWorld" style="width:176px;max-height:54px;object-fit:contain"><div><strong>Link Scan</strong><small>Employer verification workspace</small></div></div>
 <section class="hero"><div class="eyebrow">IDENTITY REVIEW</div><h1>Link Scan</h1><p>Create a secure applicant verification link using an existing approved employer profile. Applicants submit their details and photograph for manual review by a MyWorld administrator.</p></section>
-<div class="grid"><section class="panel"><h2>Create verification link</h2><p class="sub">Applicant information is stored privately. Links expire after seven days and can be revoked.</p>
+<div class="grid"><section class="panel"><h2>Create verification link</h2><p class="sub">Applicant information is stored privately. Links can be revoked at any time.</p>
 <div class="form-grid"><div class="field full"><label>Approved employer profile</label><select id="company"><option value="">Loading employer profiles…</option></select></div>
 <div class="field full"><label>Applicant full name</label><input id="applicant" maxlength="160" placeholder="Full legal name"></div>
 <div class="field"><label>Country</label><input id="country" maxlength="100" placeholder="Country"></div>
 <div class="field"><label>Age (18+)</label><input id="age" type="number" min="18" max="110" placeholder="Age"></div>
-<div class="field full"><label>Applicant photograph (JPEG, PNG or WebP · max 5 MB)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div class="field full"><label>Employer reference photograph (JPEG, PNG or WebP · max 5 MB)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
 <div class="field"><label>Company registration number (employer-submitted)</label><input id="registration" maxlength="120" placeholder="Registration number"></div>
 <div class="field"><label>Company licence number (employer-submitted)</label><input id="licence" maxlength="120" placeholder="Licence number"></div>
 </div><button class="btn" id="create">Generate secure link</button><div class="status" id="createStatus" aria-live="polite"></div></section>
