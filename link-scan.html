@@ -160,6 +160,6 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
   try{await invoke("face-submit",{token,face_photo_data:capturedFace,face_photo_mime:"image/jpeg"});capturedFace=null;await applicant();}
   catch(e){status("portalStatus",e.message,true);b.disabled=false;b.textContent="Submit face scan"}
  };
- if(token){applicant();setInterval(()=>{if(!$("pendingState").classList.contains("hidden"))applicant()},12000)}else{loadCompanies().then(loadCases)}
+ if(token){applicant();setInterval(()=>{const pending=$("pendingState");if(pending&&!pending.classList.contains("hidden"))applicant()},12000)}else{loadCompanies().then(loadCases)}
 })();
 </script></body></html>
