@@ -53,7 +53,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const action = String(body.action || "");
 
-    if (action === "public-case" || action === "face-submit") {
+    if (action === "public-case" || action === "face-submit" || action === "review-submit") {
       const token = String(body.token || "");
       if (token.length < 32 || token.length > 128) return json({ error: "This link is unavailable." }, 404);
       const hash = await tokenHash(token);
@@ -61,6 +61,21 @@ Deno.serve(async (req: Request) => {
         .eq("token_hash", hash).is("revoked_at", null).maybeSingle();
       if (error || !row || (new Date(row.token_expires_at).getTime() <= Date.now() && !row.face_scan_submitted_at)) {
         return json({ error: "This link is unavailable or has expired." }, 404);
+      }
+
+      if (action === "review-submit") {
+        if (row.admin_review_status !== "APPROVED") return json({ error: "You can leave a review after the verification review is approved." }, 409);
+        const rating = Number(body.rating);
+        const reviewText = String(body.review_text || "").trim();
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5 || reviewText.length < 5 || reviewText.length > 1200) {
+          return json({ error: "Choose a rating and write a review between 5 and 1,200 characters." }, 400);
+        }
+        const { error: reviewError } = await admin.from("link_scan_applicant_reviews").insert({
+          case_id: row.id, rating, review_text: reviewText
+        });
+        if (reviewError?.code === "23505") return json({ error: "A review has already been submitted for this application." }, 409);
+        if (reviewError) throw reviewError;
+        return json({ ok: true, message: "Thank you. Your review has been submitted." });
       }
 
       if (action === "face-submit") {
@@ -99,7 +114,9 @@ Deno.serve(async (req: Request) => {
       const sign = async (path: string | null) => path
         ? (await admin.storage.from("link-scan-private").createSignedUrl(path, 180)).data?.signedUrl || null
         : null;
+      const { data: applicantReview } = await admin.from("link_scan_applicant_reviews").select("rating,review_text,created_at").eq("case_id", row.id).maybeSingle();
       return json({ case: {
+        applicant_review: applicantReview || null,
         applicant_full_name: row.applicant_full_name,
         applicant_country: row.applicant_country,
         applicant_age: row.applicant_age,
