@@ -161,10 +161,11 @@ html[data-theme="dark"]{color-scheme:dark;--bg:#0A0D1A;--panel:#141A2E;--line:#2
    await $("faceVideo").play();$("startCamera").classList.add("hidden");$("captureFace").classList.remove("hidden");status("portalStatus","Centre your face and look directly at the camera.");
   }catch(e){stopCamera();status("portalStatus",e.message,true)}
  };
- let holdTimer=null,holdTick=null,holdStart=0;
+ let holdTimer=null,holdTick=null,holdStart=0,holdCompleted=false;
  const holdProgress=document.createElement("div");holdProgress.className="hold-progress";holdProgress.innerHTML="<i></i>";$("captureFace").after(holdProgress);const holdFill=holdProgress.firstElementChild;
  function resetHold(){if(holdTimer)clearTimeout(holdTimer);if(holdTick)clearInterval(holdTick);holdTimer=null;holdTick=null;holdFill.style.width="0%";$("captureFace").textContent="Tap and hold to scan · 10 seconds"}
- $("captureFace").addEventListener("pointerdown",e=>{e.preventDefault();if(!$("faceVideo").videoWidth)return;holdStart=Date.now();$("captureFace").textContent="Keep holding…";holdTimer=setTimeout(()=>{$("captureFace").textContent="Scan complete";resetHold();$("captureFace").onclick()},10000);holdTick=setInterval(()=>{holdFill.style.width=Math.min(100,(Date.now()-holdStart)/10000*100)+"%"},80)});
+ $("captureFace").addEventListener("click",e=>{if(!holdCompleted){e.preventDefault();e.stopImmediatePropagation();return}holdCompleted=false},true);
+ $("captureFace").addEventListener("pointerdown",e=>{e.preventDefault();if(!$("faceVideo").videoWidth)return;holdStart=Date.now();holdCompleted=false;$("captureFace").textContent="Keep holding…";holdTimer=setTimeout(()=>{holdCompleted=true;resetHold();$("captureFace").click()},10000);holdTick=setInterval(()=>{holdFill.style.width=Math.min(100,(Date.now()-holdStart)/10000*100)+"%"},80)});
  ["pointerup","pointercancel","pointerleave"].forEach(ev=>$("captureFace").addEventListener(ev,()=>{if(holdTimer){resetHold();status("portalStatus","Keep holding the scan button for the full 10 seconds.")}}));
  $("captureFace").onclick=()=>{
   const video=$("faceVideo");if(!video.videoWidth||!video.videoHeight){status("portalStatus","Camera is still starting. Please try again.",true);return}
