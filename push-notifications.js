@@ -31,7 +31,7 @@ async function call(action,extra={}){
   const renewed=await refresh.json().catch(()=>({}));
   if(refresh.ok&&renewed.access_token){s={...s,...renewed,expires_at:renewed.expires_at||Math.floor(Date.now()/1000)+(renewed.expires_in||3600)};localStorage.setItem(STORE,JSON.stringify(s));r=await send();d=await r.json().catch(()=>({}));}
  }
- if(!r.ok)throw Error(d.error||d.message||(r.status===401?'Session expired. Sign in again.':'MyWorld could not save this notification setting (HTTP '+r.status+').'));
+ if(!r.ok)throw Error((d.stage?'Stage: '+d.stage+' — ':'')+(d.error||d.message||'Request failed')+(d.details?' — '+d.details:'')+' (HTTP '+r.status+').');
  return d;
 }
 function decodeKey(value){const s=value.replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(s.padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0))}
