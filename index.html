@@ -1171,7 +1171,7 @@ async function loadVerifyId(){
   if(!front||!selfie){msg.textContent='Upload the identity document and a clear face photo before submitting.';return}
   for(const [label,f] of [['Identity document',front],['Face photo',selfie]]){if(f.size>8*1024*1024){msg.textContent=label+' must be 8 MB or smaller.';return}if(!validMime.includes(f.type)||(label==='Face photo'&&f.type==='application/pdf')){msg.textContent=label+' must be a JPG, PNG or WEBP image'+(label==='Face photo'?'':' or PDF')+'.';return}}
   const age=Number($('vidAge').value),expiry=$('vidExpiry').value;if(age<1||age>120){msg.textContent='Enter a valid age.';return}if(!expiry){msg.textContent='Please enter the expiry date.';return}
-  button.disabled=true;msg.textContent='Uploading your three images securely…';
+  button.disabled=true;msg.textContent='Uploading your ID, face photo and any attached inheritance records securely…';
   try{
    const sessionNow=getStoredSession(),uid=sessionNow?.user?.id||JSON.parse(localStorage.getItem(STORE)||'{}')?.user?.id;if(!uid)throw Error('Your signed-in account could not be identified. Please sign in again.');
    const uploadOne=async f=>{const objectPath=uid+'/'+crypto.randomUUID()+'-'+f.name.replace(/[^a-zA-Z0-9._-]/g,'_');const upload=await fetch(API+'/storage/v1/object/verify-id-private/'+objectPath,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':f.type,'x-upsert':'false'},body:f});const up=await upload.json().catch(()=>({}));if(!upload.ok)throw Error(up.message||up.error||'Secure image upload failed.');return objectPath};
@@ -1180,7 +1180,7 @@ async function loadVerifyId(){
    const insert=await fetch(API+'/rest/v1/verify_id_submissions',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(payload)});
    const saved=await insert.json().catch(()=>({}));if(!insert.ok)throw Error(saved.message||saved.details||'Submission could not be saved.');
    const row=saved[0];row.document_url=await signPath(row.document_path);row.selfie_url=await signPath(row.selfie_path);for(const item of (row.inheritance_records||[])){if(item.file_path)item.file_url=await signPath(item.file_path)}showStatus(row);
-   msg.textContent='Your identity documents and face photo have been submitted securely. You can still submit a corrected request if needed.';form.reset();[preview,selfiePreview].forEach(x=>{if(x)x.innerHTML=''});
+   msg.textContent='Your identity documents and face photo have been submitted securely. You can still submit a corrected request if needed.';form.reset();[preview,selfiePreview].forEach(x=>{if(x)x.innerHTML=''});if(inheritanceList)inheritanceList.innerHTML='';if(bankChoices)bankChoices.textContent='Choose a country to see available banks.';
   }catch(err){msg.textContent=err.message;button.disabled=false}
  };
 }
