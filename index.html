@@ -1210,7 +1210,7 @@ function renderAdminDashboard(){
   ['Money & payments','💳',['wallet','withdrawals','affiliates','memberships']],
   ['Marketplace & logistics','📦',['tracking','gift-cards','gift-rates','gift-submissions']],
   ['Platform & products','🧩',['features','api','fly-abroad','identify','hail-ai','business-chat','social','spiderweb','nextotp','lovebox','auto-reporter']],
-  ['Security & oversight','🛡️',['link-scan','audit']]
+  ['Security & oversight','🛡️',['link-scan','verify-id','audit']]
  ];
  const directory=$('mwAdminDirectory');
  directory.innerHTML=groups.map((g,i)=>'<section class="mw-admin-category" style="margin-top:13px"><div class="mw-admin-section-head"><div><h3>'+g[0]+'</h3><p>Choose a workspace</p></div></div><div class="mw-admin-tiles">'+g[2].map(id=>{const r=adminRooms.find(x=>x[0]===id);return r?'<button class="mw-admin-tile" type="button" data-admin-jump="'+r[0]+'"><span class="mw-admin-tile-icon">'+r[2]+'</span><span><b>'+walletEsc(r[1])+'</b><small>'+walletEsc(r[3])+'</small></span></button>':''}).join('')+'</div></section>').join('');
