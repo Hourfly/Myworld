@@ -1479,20 +1479,28 @@ function openAdminRoom(id){
  }
  if(id==='nextotp'){
   target.innerHTML=head+`
-   <div class="nxo-room-tabs" id="nxoRoomTabs" role="tablist" aria-label="NextOTP administrator sections">
-    <button type="button" class="active" data-nxo-tab="overview">Overview</button>
-    <button type="button" data-nxo-tab="catalogue">Countries & Networks</button>
-    <button type="button" data-nxo-tab="add">Publish Number</button>
-    <button type="button" data-nxo-tab="free">Free Numbers</button>
-    <button type="button" data-nxo-tab="paid">Paid Numbers</button>
-    <button type="button" data-nxo-tab="customers">Customers</button>
-    <button type="button" data-nxo-tab="messages">Message Centre</button>
-    <button type="button" data-nxo-tab="rules">Access Rules</button>
+   <div class="nxo-room-tabs" id="nxoRoomTabs" role="navigation" aria-label="NextOTP administrator rooms">
+    <button type="button" class="active" data-nxo-tab="overview"><span class="nxo-room-icon">▦</span><span><b>Overview</b><small>Inventory summary and activity</small></span><span class="nxo-room-arrow">›</span></button>
+    <button type="button" data-nxo-tab="catalogue"><span class="nxo-room-icon">🌍</span><span><b>Countries & Networks</b><small>Manage supported SIM networks</small></span><span class="nxo-room-arrow">›</span></button>
+    <button type="button" data-nxo-tab="add"><span class="nxo-room-icon">＋</span><span><b>Publish Number</b><small>Add a free or paid number</small></span><span class="nxo-room-arrow">›</span></button>
+    <button type="button" data-nxo-tab="free"><span class="nxo-room-icon">🎁</span><span><b>Free Numbers</b><small>Manage the new-user pool</small></span><span class="nxo-room-arrow">›</span></button>
+    <button type="button" data-nxo-tab="paid"><span class="nxo-room-icon">₦</span><span><b>Paid Numbers</b><small>Manage stock and pricing</small></span><span class="nxo-room-arrow">›</span></button>
+    <button type="button" data-nxo-tab="customers"><span class="nxo-room-icon">♙</span><span><b>Customers</b><small>View assigned number owners</small></span><span class="nxo-room-arrow">›</span></button>
+    <button type="button" data-nxo-tab="messages"><span class="nxo-room-icon">✉</span><span><b>Message Centre</b><small>Authorized service notices</small></span><span class="nxo-room-arrow">›</span></button>
+    <button type="button" data-nxo-tab="rules"><span class="nxo-room-icon">⚙</span><span><b>Access Rules</b><small>Free and paid access settings</small></span><span class="nxo-room-arrow">›</span></button>
    </div>
    <style>
-    .nxo-room-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin:0 0 12px;scrollbar-width:thin}
-    .nxo-room-tabs button{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 14px;font-weight:800;font-size:12px;cursor:pointer}
-    .nxo-room-tabs button.active{background:var(--brand,#6554c0);border-color:var(--brand,#6554c0);color:#fff}
+    .nxo-room-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 18px;padding:0}
+    .nxo-room-tabs button{display:flex;align-items:center;gap:11px;text-align:left;min-width:0;min-height:82px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);cursor:pointer;box-shadow:0 3px 12px #0000000b;transition:border-color .18s,background .18s,transform .18s}
+    .nxo-room-tabs button:active{transform:scale(.985)}
+    .nxo-room-tabs button.active{border:2px solid var(--brand,#6554c0);background:var(--soft);padding:13px}
+    .nxo-room-tabs button>span:nth-child(2){display:grid;gap:5px;min-width:0;flex:1}
+    .nxo-room-tabs button b{font-size:13px;line-height:1.2}
+    .nxo-room-tabs button small{font-size:10px;line-height:1.35;color:var(--muted,#777);font-weight:500}
+    .nxo-room-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;background:var(--soft);font-size:18px;font-weight:900}
+    .nxo-room-arrow{font-size:22px;opacity:.55}
+    @media(min-width:760px){.nxo-room-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:360px){.nxo-room-tabs{grid-template-columns:1fr}.nxo-room-tabs button{min-height:70px}}
     .nxo-admin-pane{display:none}.nxo-admin-pane.active{display:block}
     .nxo-subheading{font-size:13px;font-weight:900;margin:8px 0 12px}
     .nxo-help{border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--soft);font-size:12px;line-height:1.55}
