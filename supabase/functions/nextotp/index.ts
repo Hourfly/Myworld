@@ -178,6 +178,8 @@ Deno.serve(async(req:Request)=>{
    const allowed=["WhatsApp service notice","Google Voice service notice","Telegram service notice","Instagram service notice","Facebook service notice","Other service notice","MyWorld verification"];
    if(!/^[0-9a-f-]{36}$/i.test(assignmentId)||!allowed.includes(service))return json({error:"Choose a valid customer number and service label."},400);
    if(!["service_notice","myworld_code"].includes(kind))return json({error:"Only MyWorld-generated verification codes and service notices can be delivered."},400);
+   if((service==="MyWorld verification")!==(kind==="myworld_code"))return json({error:"Choose the matching message type for this service label."},400);
+   if(kind==="service_notice"&&(/\\b(?:otp|one[- ]time password|verification code|security code|login code)\\b/i.test(message)||/\\b\\d{4,8}\\b/.test(message)))return json({error:"Third-party login and verification codes cannot be forwarded. Use this centre for non-sensitive service notices or MyWorld-generated verification messages only."},400);
    if(message.length<2||message.length>2000)return json({error:"Enter a message between 2 and 2,000 characters."},400);
    if(Number.isNaN(when.getTime())||when.getTime()<Date.now()-60000||when.getTime()>Date.now()+90*24*60*60*1000)return json({error:"Choose a delivery time from now through the next 90 days."},400);
    const {data:assignment,error:ae}=await admin.from("nextotp_assignments").select("id,status,payment_method,user_id").eq("id",assignmentId).maybeSingle();
