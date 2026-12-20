@@ -1229,6 +1229,7 @@ const adminRooms=[
  ['business-chat','Business Chat','💬','Business messaging tools'],
  ['social','My Social','🌐','Community and social tools'],
  ['spiderweb','SpiderWEB','🕸️','Web and creator tools'],
+ ['projects','Projects Publisher','🗂️','Unlimited admin publishing and Pinterest import approvals'],
  ['nextotp','NextOTP','📲','Manage number inventory, customer assignments and administrator message delivery'],
  ['fundsflash','FundsFlash','⚡','Review simulated bank and Bitcoin payment experiences'],
  ['lovebox','LoveBox','💝','Import Etsy gifts, manage the gift catalogue and fulfil customer orders'],
@@ -1269,7 +1270,7 @@ function renderAdminDashboard(){
   ['Customer care & people','🎧',[ 'support-queue','users','admin-applications','notifications']],
   ['Money & payments','💳',['wallet','withdrawals','affiliates','memberships']],
   ['Marketplace & logistics','📦',['tracking','gift-cards','gift-rates','gift-submissions']],
-  ['Platform & products','🧩',['features','api','fly-abroad','identify','hail-ai','business-chat','social','spiderweb','nextotp','lovebox','auto-reporter']],
+  ['Platform & products','🧩',['features','api','fly-abroad','identify','hail-ai','business-chat','social','spiderweb','projects','nextotp','lovebox','auto-reporter']],
   ['Security & oversight','🛡️',['link-scan','verify-id','audit']]
  ];
  const directory=$('mwAdminDirectory');
@@ -1298,6 +1299,7 @@ function openAdminRoom(id){
  document.querySelectorAll('[data-admin-room]').forEach(b=>b.classList.toggle('active',b.dataset.adminRoom===id));
  const room=adminRooms.find(r=>r[0]===id),target=$('adminRoomContent');
  if(!target||!room)return;
+ if(id==='projects'){location.hash='#projects';return;}
  if(mwAdminLiveTimer){clearInterval(mwAdminLiveTimer);mwAdminLiveTimer=null;}
  target.onclick=e=>{if(e.target.closest('#mwAdminBack'))openAdminRoom('overview')};
  const roomDesign=`<style id="mwAdminRoomDesign">
