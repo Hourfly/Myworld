@@ -10,3 +10,25 @@
 #prjImportPreview .prj-section-head{margin-top:18px}
 #prjImportPreview .prj-btn{width:100%;margin-top:10px}
 @media(min-width:640px){.prj-import-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.prj-import-tile img{height:190px}}
+
+
+/* Social source picker and live fetch indicator */
+.prj-source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}
+.prj-source{display:flex;align-items:center;gap:7px;min-width:0;padding:9px 7px;border:1px solid var(--border,#dce2ea);border-radius:12px;background:var(--card,#fff);color:var(--text,#18202d);font-size:12px;font-weight:700;cursor:pointer}
+.prj-source.active{border:2px solid #078a78;background:rgba(7,138,120,.08)}
+.prj-source .logo{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:8px;background:#edf0f4;color:#18202d;font-size:17px;font-weight:900;font-style:normal}
+.prj-source .logo.instagram{background:linear-gradient(135deg,#7654d6,#ed4c83,#ffb34b);color:#fff}
+.prj-source .logo.facebook{background:#1877f2;color:#fff;font-family:Arial}
+.prj-source .logo.pinterest{background:#bd081c;color:#fff}
+.prj-source .logo.xbrand{background:#111;color:#fff}
+.prj-source .logo.tiktok{background:#111;color:#fff}
+.prj-source .logo.reddit{background:#ff4500;color:#fff}
+.prj-source .logo.tumblr{background:#35465c;color:#fff}
+.prj-source .logo.flickr{background:#fff;color:#176be8}
+.prj-source .logo.imgur{background:#1bb76e;color:#fff}
+.prj-source .logo.unsplash{background:#111;color:#fff}
+.prj-source .logo.pexels{background:#05a081;color:#fff}
+.prj-source .logo.other{background:#e9edf3;color:#344054}
+.prj-loading-dot{display:inline-block;width:13px;height:13px;border:2px solid rgba(7,138,120,.2);border-top-color:#078a78;border-radius:50%;animation:prjspin .7s linear infinite;vertical-align:-2px;margin-right:7px}
+@keyframes prjspin{to{transform:rotate(360deg)}}
+@media(min-width:640px){.prj-source-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
