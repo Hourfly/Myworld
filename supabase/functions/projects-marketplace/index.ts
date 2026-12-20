@@ -27,12 +27,7 @@ Deno.serve(async(req:Request)=>{
    if(!purchase?.paid)return json({error:"Wallet payment has not been confirmed."},409);
    return json({paid:true,already_paid:!!purchase.already_paid,post_id:post.id,reference:purchase.reference||null,balance_kobo:purchase.balance_kobo??null});
   }
-  if(!isAdmin||user.id===post.poster_id){
-   if(post.is_paid){
-    const {data:purchase,error}=await admin.from("projects_downloads").select("id").eq("post_id",post.id).eq("buyer_id",user.id).eq("payment_status","paid").limit(1).maybeSingle();
-    if(error)throw error;if(!purchase)return json({error:"Payment is required to download this collection.",payment_required:true,amount_kobo:post.price_kobo},402);
-   }
-  }
+  const requiresPaidDownload=post.is_paid&&(!isAdmin||user.id===post.poster_id);
   const media=Array.isArray(post.media)?post.media:[];
   if(media.length<1||media.length>20)return json({error:"This collection has no downloadable files."},409);
   const result=[];
@@ -44,6 +39,14 @@ Deno.serve(async(req:Request)=>{
    result.push({url:signed.signedUrl,name:String(item?.name||"file"),mime:String(item?.mime||"application/octet-stream")});
   }
   if(!result.length)return json({error:"The files could not be prepared for download."},409);
+  if(requiresPaidDownload){
+   const {data:consumed,error:consumeError}=await admin.from("projects_downloads")
+    .update({download_consumed:true})
+    .eq("post_id",post.id).eq("buyer_id",user.id).eq("payment_status","paid").eq("download_consumed",false)
+    .select("id").maybeSingle();
+   if(consumeError)throw consumeError;
+   if(!consumed)return json({error:"Payment is required for every download. Please pay again to unlock this download.",payment_required:true,amount_kobo:post.price_kobo},402);
+  }
   return json({success:true,title:post.title,files:result});
  }catch(e){console.error("Projects download authorization failed:",e);return json({error:e instanceof Error?e.message:"Download could not be authorized."},500)}
 });
