@@ -424,7 +424,7 @@ var originalFetch=window.fetch;window.fetch=function(){var args=arguments;return
 <div class="menu-notice">MyWorld Cards are checked and credited automatically when redeemed. Other financial services follow their own secure payment and approval workflows. Trading practice uses virtual funds only.</div></aside>
 <nav class="bottom-nav" aria-label="Main navigation">
 <a class="tab active" href="#home" data-route="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Home</span></a>
-<a class="tab" href="#projects" data-route="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>Projects</span></a>
+<a class="tab" href="#projects" data-route="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>PINSDOWN</span></a>
 <a class="tab" href="#inbox" data-route="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m4 6 8 7 8-7"/></svg><span>Inbox</span></a>
 <a class="tab" href="#marketplace" data-route="marketplace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18l-1.5-5h-15L3 9Z"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg><span>LoveBox</span></a>
 <a class="tab" href="#settings" data-route="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 1-14 0 7 7 0 0 1 14 0"/></svg><span>Settings</span></a>
@@ -1229,7 +1229,7 @@ const adminRooms=[
  ['business-chat','Business Chat','💬','Business messaging tools'],
  ['social','My Social','🌐','Community and social tools'],
  ['spiderweb','SpiderWEB','🕸️','Web and creator tools'],
- ['projects','Projects Management Centre','🗂️','Private admin publishing, Pinterest imports, poster approvals, collections and settlements'],
+ ['projects','PINSDOWN','🗂️','Private PINSDOWN administration: publishing, imports, poster approvals, collections and settlements'],
  ['nextotp','NextOTP','📲','Manage number inventory, customer assignments and administrator message delivery'],
  ['fundsflash','FundsFlash','⚡','Review simulated bank and Bitcoin payment experiences'],
  ['lovebox','LoveBox','💝','Import Etsy gifts, manage the gift catalogue and fulfil customer orders'],
@@ -1304,7 +1304,7 @@ function openAdminRoom(id){
   if(mwAdminLiveTimer){clearInterval(mwAdminLiveTimer);mwAdminLiveTimer=null;}
   const ps=getStoredSession(),pa=ps?.access_token||token,pu=ps?.user;
   if(!pa||((pu?.email||'').toLowerCase()!=='ugohjeremiah16@gmail.com')){
-   target.innerHTML=head+'<section class="panel"><h3>Administrator verification required</h3><p class="admin-hint">Sign in with the authorised MyWorld administrator account to access Projects Management.</p></section>';return;
+   target.innerHTML='<div class="admin-room-head"><small>MYWORLD ADMINISTRATION · PRIVATE OWNER ACCESS</small><h2>PINSDOWN</h2></div><section class="panel"><h3>Administrator verification required</h3><p class="admin-hint">Sign in with the authorised MyWorld administrator account to access PINSDOWN management.</p></section>';return;
   }
   const pBase=API+'/rest/v1/',pHeaders=()=>({apikey:KEY,Authorization:'Bearer '+pa,'Content-Type':'application/json'});
   const pReq=async(table,query='',opts={})=>{const r=await fetch(pBase+table+(query?'?'+query:''),{method:opts.method||'GET',headers:{...pHeaders(),...(opts.prefer?{Prefer:opts.prefer}:{})},body:opts.body?JSON.stringify(opts.body):undefined});const d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.message||d?.error||'Projects request failed ('+r.status+').');return d};
@@ -1347,8 +1347,8 @@ function openAdminRoom(id){
     @media(min-width:650px){#adminRoomContent .pm-nav{grid-template-columns:repeat(6,minmax(0,1fr))}#adminRoomContent .pm-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
    </style>
    <div class="pm-shell">
-    <section class="pm-hero"><small>MYWORLD · OWNER CONTROL ONLY</small><h2>Projects Management Centre 👑</h2><p>Manage content publishing, imports, poster permissions, collections, revenue and marketplace settings without opening the public Projects room.</p></section>
-    <nav class="pm-nav" aria-label="Projects administration">
+    <section class="pm-hero"><small>MYWORLD · OWNER CONTROL ONLY</small><h2>PINSDOWN Management Centre 👑</h2><p>Manage publishing, Pinterest imports, poster permissions, collections, revenue and marketplace settings in this private administrator workspace. The public PINSDOWN discovery room stays separate.</p></section>
+    <nav class="pm-nav" aria-label="PINSDOWN administration">
      <button data-pmod="overview"><span>📊</span>Overview</button><button data-pmod="publish"><span>✍️</span>Admin Publisher</button><button data-pmod="imports"><span>📥</span>Import Review</button><button data-pmod="posters"><span>👥</span>Poster Approvals</button><button data-pmod="collections"><span>🗂️</span>Collections</button><button data-pmod="sales"><span>💳</span>Sales & Settlements</button><button data-pmod="settings"><span>⚙️</span>Settings</button>
     </nav>
     <div id="pmModule" aria-live="polite"><div class="admin-module-note">Loading Projects administration…</div></div>
