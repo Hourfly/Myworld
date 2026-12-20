@@ -21,13 +21,13 @@ Deno.serve(async(req:Request)=>{
   if(postError)throw postError;if(!post||post.status!=="published")return json({error:"This collection is no longer available."},404);
   const isAdmin=(user.email||"").toLowerCase()==="ugohjeremiah16@gmail.com";
   if(action==="download-wallet"){
-   if(isAdmin)return json({paid:true,free:true,post_id:post.id});
+   if(isAdmin&&user.id!==post.poster_id)return json({paid:true,free:true,post_id:post.id});
    const {data:purchase,error:purchaseError}=await admin.rpc("projects_pay_with_wallet",{p_user_id:user.id,p_post_id:post.id});
    if(purchaseError)return json({error:purchaseError.message||"Wallet payment could not be completed."},409);
    if(!purchase?.paid)return json({error:"Wallet payment has not been confirmed."},409);
    return json({paid:true,already_paid:!!purchase.already_paid,post_id:post.id,reference:purchase.reference||null,balance_kobo:purchase.balance_kobo??null});
   }
-  if(!isAdmin){
+  if(!isAdmin||user.id===post.poster_id){
    if(post.is_paid){
     const {data:purchase,error}=await admin.from("projects_downloads").select("id").eq("post_id",post.id).eq("buyer_id",user.id).eq("payment_status","paid").limit(1).maybeSingle();
     if(error)throw error;if(!purchase)return json({error:"Payment is required to download this collection.",payment_required:true,amount_kobo:post.price_kobo},402);
