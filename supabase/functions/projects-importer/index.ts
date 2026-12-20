@@ -6,8 +6,8 @@ const ADMIN="ugohjeremiah16@gmail.com";
 const PAGE_HOSTS=["pinterest.com","pin.it","instagram.com","facebook.com","fb.watch","x.com","twitter.com","t.co","tiktok.com","vm.tiktok.com","reddit.com","redd.it","tumblr.com","flickr.com","imgur.com","unsplash.com","pexels.com"];
 const CDN_HOSTS=["pinimg.com","cdninstagram.com","fbcdn.net","fbsbx.com","twimg.com","tiktokcdn.com","tiktokcdn-us.com","redd.it","redditmedia.com","tumblr.com","flickr.com","staticflickr.com","imgur.com","unsplash.com","images.pexels.com","pexels.com"];
 const matches=(h:string,d:string)=>h===d||h.endsWith("."+d);
-function checked(raw:string,kind:"page"|"image"="page"){const u=new URL(raw);const h=u.hostname.toLowerCase();if(u.protocol!=="https:"||u.username||u.password||!h||h==="localhost"||/^\d/.test(h)||h.endsWith(".local"))throw new Error("Only public HTTPS links are supported.");const list=kind==="page"?[...PAGE_HOSTS,...CDN_HOSTS]:CDN_HOSTS;if(!list.some(d=>matches(h,d)))throw new Error(kind==="page"?"Choose a supported public social-media link.":"The source image is hosted on an unsupported media domain.");return u;}
-async function fetchSafe(raw:string,kind:"page"|"image",max:number){let u=checked(raw,kind);for(let i=0;i<5;i++){const r=await fetch(u,{redirect:"manual",headers:{"User-Agent":"Mozilla/5.0 (compatible; MyWorldMediaPreview/1.0)","Accept":"text/html,image/avif,image/webp,image/png,image/jpeg,*/*;q=0.7"}});if([301,302,303,307,308].includes(r.status)){const loc=r.headers.get("location");if(!loc)throw new Error("The source returned an invalid redirect.");u=checked(new URL(loc,u).toString(),kind);continue;}if(!r.ok)throw new Error("The public link could not be fetched (HTTP "+r.status+"). It may be private or block automated previews.");const len=Number(r.headers.get("content-length")||0);if(len>max)throw new Error("The linked content is too large to preview.");return {response:r,url:u};}throw new Error("Too many redirects from the source.");}
+function checked(raw:string,kind:"page"|"image"|"video"="page"){const u=new URL(raw);const h=u.hostname.toLowerCase();if(u.protocol!=="https:"||u.username||u.password||!h||h==="localhost"||/^\d/.test(h)||h.endsWith(".local"))throw new Error("Only public HTTPS links are supported.");const list=kind==="page"?[...PAGE_HOSTS,...CDN_HOSTS]:CDN_HOSTS;if(!list.some(d=>matches(h,d)))throw new Error(kind==="page"?"Choose a supported public social-media link.":"The source image is hosted on an unsupported media domain.");return u;}
+async function fetchSafe(raw:string,kind:"page"|"image"|"video",max:number){let u=checked(raw,kind);for(let i=0;i<5;i++){const r=await fetch(u,{redirect:"manual",headers:{"User-Agent":"Mozilla/5.0 (compatible; MyWorldMediaPreview/1.0)","Accept":"text/html,image/avif,image/webp,image/png,image/jpeg,*/*;q=0.7"}});if([301,302,303,307,308].includes(r.status)){const loc=r.headers.get("location");if(!loc)throw new Error("The source returned an invalid redirect.");u=checked(new URL(loc,u).toString(),kind);continue;}if(!r.ok)throw new Error("The public link could not be fetched (HTTP "+r.status+"). It may be private or block automated previews.");const len=Number(r.headers.get("content-length")||0);if(len>max)throw new Error("The linked content is too large to preview.");return {response:r,url:u};}throw new Error("Too many redirects from the source.");}
 function decode(s:string){return s.replace(/&amp;/g,"&").replace(/&#x2F;/gi,"/").replace(/\\u002F/g,"/").replace(/\\\//g,"/").replace(/&quot;/g,'"').replace(/&#39;/g,"'");}
 function extract(html:string,base:URL){const out:string[]=[];const add=(raw:string)=>{try{const value=decode(raw.trim()).replace(/\\u0026/g,"&").replace(/\\\//g,"/");const u=new URL(value,base);if(u.protocol==="https:"&&CDN_HOSTS.some(d=>matches(u.hostname.toLowerCase(),d))&&!out.includes(u.toString()))out.push(u.toString());}catch{}};const metas=/<meta\b[^>]*>/gi;for(const m of html.matchAll(metas)){const tag=m[0];if(/(?:og:image|twitter:image)/i.test(tag)){const c=tag.match(/content=["']([^"']+)["']/i);if(c)add(c[1]);}}const imgs=/<img\b[^>]*>/gi;for(const m of html.matchAll(imgs)){const tag=m[0];const attrs=/\b(?:src|data-src|data-original|data-lazy-src)=["']([^"']+)["']/gi;for(const a of tag.matchAll(attrs))add(a[1]);const set=tag.match(/srcset=["']([^"']+)["']/i);if(set)for(const part of set[1].split(","))add(part.trim().split(/\s+/)[0]);}const decoded=decode(html).replace(/\\u002F/gi,"/").replace(/\\\//g,"/").replace(/\\u003A/gi,":").replace(/\\u0026/gi,"&");const urls=decoded.match(/https?:[^\s"'<>\\]+/gi)||[];for(const raw of urls)add(raw.replace(/[),;]+$/,""));return out.slice(0,60);}
 Deno.serve(async(req:Request)=>{
@@ -26,8 +26,9 @@ Deno.serve(async(req:Request)=>{
   if(!isAdmin&&!isApprovedPoster)return json({error:"Approved PINSDOWN poster access is required."},403);
   if(action==="preview-link"){
    const source=String(body.url||"").trim();if(source.length>2048)throw new Error("The link is too long.");
-   const page=checked(source,"page"),{response,url:pageUrl}=await fetchSafe(source,"page",5*1024*1024);
+   const page=checked(source,"page"),{response,url:pageUrl}=await fetchSafe(source,"page",100*1024*1024);
    const ct=(response.headers.get("content-type")||"").split(";")[0].toLowerCase();
+   if(ct.startsWith("video/")){if(!["video/mp4","video/webm","video/quicktime","video/ogg"].includes(ct))throw new Error("This direct video format is not supported.");return json({success:true,title:decode(String(body.title||"Video post")).slice(0,100),source_type:page.hostname.replace(/^www\./,""),source_url:pageUrl.toString(),media_type:"video",images:[{id:"0",video_url:pageUrl.toString(),alt:"Video preview"}]});}
    if(ct.startsWith("image/")){if(!["image/jpeg","image/png","image/webp","image/gif"].includes(ct))throw new Error("This direct image format is not supported.");return json({success:true,title:decode(String(body.title||"Social media image")).slice(0,100),source_type:page.hostname.replace(/^www\./,""),source_url:pageUrl.toString(),images:[{id:"0",image_url:pageUrl.toString(),alt:"Image 1"}]});}
    if(!ct.includes("text/html"))throw new Error("Paste a public social post or direct image link.");
    const html=await response.text();if(html.length>5*1024*1024)throw new Error("The page is too large to inspect.");
@@ -49,12 +50,23 @@ Deno.serve(async(req:Request)=>{
    if(!selected.length)throw new Error("Select at least one preview image.");
    const postId=crypto.randomUUID(),media=[],mediaBucket=db.storage.from("projects-media"),previewBucket=db.storage.from("projects-previews");let total=0;
    for(let i=0;i<selected.length;i++){
-    const imageUrl=String(selected[i]||"");checked(imageUrl,"image");
-    const {response}=await fetchSafe(imageUrl,"image",12*1024*1024);
+    const item=selected[i],imageUrl=String(typeof item==="string"?item:item?.url||""),kind=item?.kind==="video"?"video":"image";checked(imageUrl,kind);
+    const {response}=await fetchSafe(imageUrl,kind,kind==="video"?100*1024*1024:12*1024*1024);
     const type=(response.headers.get("content-type")||"").split(";")[0].toLowerCase();
+    const isVideo=type.startsWith("video/");
+    if(isVideo){
+     if(!["video/mp4","video/webm","video/quicktime","video/ogg"].includes(type))continue;
+     const bytes=new Uint8Array(await response.arrayBuffer());if(!bytes.length||bytes.length>100*1024*1024)continue;
+     total+=bytes.length;if(total>500*1024*1024)throw new Error("Selected media exceeds the 500 MB publishing limit.");
+     const ext=type==="video/webm"?"webm":type==="video/quicktime"?"mov":type==="video/ogg"?"ogv":"mp4";
+     const path=user.id+"/"+postId+"/"+crypto.randomUUID()+"."+ext;
+     const up=await mediaBucket.upload(path,bytes,{contentType:type,upsert:false});if(up.error)throw up.error;
+     media.push({path,name:"video-"+(media.length+1)+"."+ext,mime:type,size:bytes.length,preview_url:null,source_url:imageUrl});
+     continue;
+    }
     if(!["image/jpeg","image/png","image/webp","image/gif"].includes(type))continue;
     const bytes=new Uint8Array(await response.arrayBuffer());if(!bytes.length||bytes.length>12*1024*1024)continue;
-    total+=bytes.length;if(total>80*1024*1024)throw new Error("Selected images exceed the 80 MB publishing limit.");
+    total+=bytes.length;if(total>500*1024*1024)throw new Error("Selected media exceeds the 500 MB publishing limit.");
     const ext=type==="image/png"?"png":type==="image/webp"?"webp":type==="image/gif"?"gif":"jpg";
     const path=user.id+"/"+postId+"/"+crypto.randomUUID()+"."+ext,prevPath=user.id+"/"+postId+"/"+i+".jpg";
     const up=await mediaBucket.upload(path,bytes,{contentType:type,upsert:false});if(up.error)throw up.error;
@@ -62,8 +74,9 @@ Deno.serve(async(req:Request)=>{
     const previewUrl=pv.error?null:previewBucket.getPublicUrl(prevPath).data.publicUrl;
     media.push({path,name:"image-"+(media.length+1)+"."+ext,mime:type,size:bytes.length,preview_url:previewUrl,source_url:imageUrl});
    }
-   if(!media.length)throw new Error("The selected links did not return supported image files.");
-   const post={id:postId,poster_id:user.id,title,category,description,tags:[],is_paid:paid,price_kobo:price,status:"published",media,preview_url:media.find(x=>x.preview_url)?.preview_url||null,published_at:new Date().toISOString()};
+   if(!media.length)throw new Error("The selected links did not return supported photo or video files.");
+   const tags=[...new Set((title+" "+category+" "+description+" "+sourceUrl.hostname+" "+media.map(x=>x.name).join(" ")).toLowerCase().match(/[a-z0-9]{2,}/g)||[])].filter(x=>!["the","and","for","with","from","this","that","your","you","are","was","has","have","into","about","their","all","new","free","post","image","video","link"].includes(x)).slice(0,40);
+   const post={id:postId,poster_id:user.id,title,category,description,tags,is_paid:paid,price_kobo:price,status:"published",media,preview_url:media.find(x=>x.preview_url)?.preview_url||null,published_at:new Date().toISOString()};
    const publicKey=Deno.env.get("SUPABASE_ANON_KEY")||Deno.env.get("SUPABASE_PUBLISHABLE_KEY");if(!publicKey)throw new Error("Missing Supabase public API key.");
    const userDb=createClient(url,publicKey,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:"Bearer "+access}}});
    const {error:pe}=await userDb.from("projects_posts").insert(post);if(pe)throw pe;
@@ -84,7 +97,7 @@ Deno.serve(async(req:Request)=>{
    const id=String(body.import_id||"");const {data:item,error}=await db.from("projects_imports").select("*").eq("id",id).eq("status","pending_review").maybeSingle();if(error)throw error;if(!item)return json({error:"Import not found or already reviewed."},404);
    const postId=crypto.randomUUID(),media=[],previewBucket=db.storage.from("projects-previews"),mediaBucket=db.storage.from("projects-media");
    for(let i=0;i<(item.media||[]).length;i++){const m=item.media[i],got=await mediaBucket.download(m.path);if(got.error)throw got.error;const ext=(m.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"");const path=user.id+"/"+postId+"/"+crypto.randomUUID()+"."+ext;const up=await mediaBucket.upload(path,got.data,{contentType:m.mime||"image/jpeg",upsert:false});if(up.error)throw up.error;const prevPath=user.id+"/"+postId+"/"+i+".jpg";let previewUrl=null;const prev=await previewBucket.upload(prevPath,got.data,{contentType:m.mime||"image/jpeg",upsert:true});if(!prev.error)previewUrl=previewBucket.getPublicUrl(prevPath).data.publicUrl;media.push({path,name:m.name,mime:m.mime,size:m.size,preview_url:previewUrl,source_url:m.source_url});}
-   const post={id:postId,poster_id:user.id,title:String(body.title||item.title).slice(0,100),category:String(body.category||item.category).slice(0,60),description:"Imported from a public social-media link and published after administrator review.",tags:["social-media","imported"],is_paid:Boolean(body.is_paid),price_kobo:body.is_paid?Math.max(10000,Number(body.price_kobo)||10000):0,status:"published",media,preview_url:media.find(x=>x.preview_url)?.preview_url||null,published_at:new Date().toISOString()};
+   const post={id:postId,poster_id:user.id,title:String(body.title||item.title).slice(0,100),category:String(body.category||item.category).slice(0,60),description:"Imported from a public social-media link and published after administrator review.",tags:[...new Set((String(body.title||item.title)+" "+String(body.category||item.category)+" "+sourceUrl.hostname+" social media imported").toLowerCase().match(/[a-z0-9]{2,}/g)||[])].slice(0,40),is_paid:Boolean(body.is_paid),price_kobo:body.is_paid?Math.max(10000,Number(body.price_kobo)||10000):0,status:"published",media,preview_url:media.find(x=>x.preview_url)?.preview_url||null,published_at:new Date().toISOString()};
    const publicKey=Deno.env.get("SUPABASE_ANON_KEY")||Deno.env.get("SUPABASE_PUBLISHABLE_KEY");if(!publicKey)throw new Error("Missing Supabase public API key for administrator publishing.");const userDb=createClient(url,publicKey,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:"Bearer "+access}}});const {error:pe}=await userDb.from("projects_posts").insert(post);if(pe)throw pe;
    await db.from("projects_imports").update({status:"approved",reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq("id",id);
    return json({success:true,post_id:postId,message:"Approved and published."});
