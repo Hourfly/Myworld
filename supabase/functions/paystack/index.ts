@@ -153,7 +153,7 @@ async function applyProjectsPayment(admin: any, payment: any, transaction: any) 
   }
   if (purpose === "projects_download") {
     const {data:purchase,error}=await admin.from("projects_downloads").update({
-      payment_status:"paid"
+      payment_status:"paid",download_consumed:false
     }).eq("payment_reference",payment.reference).eq("buyer_id",payment.user_id).eq("payment_status","pending")
       .select("id,post_id,poster_id").maybeSingle();
     if(error)throw error;
@@ -413,8 +413,6 @@ Deno.serve(async (req: Request) => {
       const {data:post,error:postError}=await admin.from("projects_posts").select("id,poster_id,title,is_paid,price_kobo,status").eq("id",postId).eq("status","published").maybeSingle();
       if(postError)throw postError;if(!post)return json({error:"This collection is not available."},404);
       if(!post.is_paid)return json({free:true,post_id:post.id});
-      const {data:existing,error:existingError}=await admin.from("projects_downloads").select("id").eq("post_id",post.id).eq("buyer_id",user.id).eq("payment_status","paid").limit(1).maybeSingle();
-      if(existingError)throw existingError;if(existing)return json({already_purchased:true,post_id:post.id});
       const amountKobo=Number(post.price_kobo);if(!Number.isSafeInteger(amountKobo)||amountKobo<100)return json({error:"This collection has an invalid price."},409);
       const reference=randomRef();
       const {error:insertError}=await admin.from("payment_transactions").insert({user_id:user.id,provider:"paystack",reference,amount_kobo:amountKobo,currency:"NGN",status:"pending",metadata:{purpose:"projects_download",post_id:post.id,poster_id:post.poster_id,amount_kobo:amountKobo,environment:publicKey.startsWith("pk_test_")?"test":"live"}});
@@ -423,7 +421,7 @@ Deno.serve(async (req: Request) => {
       if(pendingError)throw pendingError;
       if(pendingPurchase){
         if(pendingPurchase.payment_status==="pending"&&pendingPurchase.payment_reference)await admin.from("payment_transactions").update({status:"failed",gateway_response:"Replaced by a newer Projects download checkout."}).eq("reference",pendingPurchase.payment_reference).eq("status","pending");
-        const {error:replaceError}=await admin.from("projects_downloads").update({payment_reference:reference,amount_kobo:amountKobo,poster_id:post.poster_id,payment_status:"pending",settlement_status:"pending"}).eq("id",pendingPurchase.id);
+        const {error:replaceError}=await admin.from("projects_downloads").update({payment_reference:reference,amount_kobo:amountKobo,poster_id:post.poster_id,payment_status:"pending",settlement_status:"pending",download_consumed:false}).eq("id",pendingPurchase.id);
         if(replaceError)throw replaceError;
       }else{
         const {error:purchaseError}=await admin.from("projects_downloads").insert({post_id:post.id,buyer_id:user.id,poster_id:post.poster_id,amount_kobo:amountKobo,payment_reference:reference,payment_status:"pending",settlement_status:"pending"});
