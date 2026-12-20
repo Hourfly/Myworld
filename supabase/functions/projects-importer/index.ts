@@ -74,7 +74,7 @@ Deno.serve(async(req:Request)=>{
     const previewUrl=pv.error?null:previewBucket.getPublicUrl(prevPath).data.publicUrl;
     media.push({path,name:"image-"+(media.length+1)+"."+ext,mime:type,size:bytes.length,preview_url:previewUrl,source_url:imageUrl});
    }
-   if(!media.length)throw new Error("The selected links did not return supported image files.");
+   if(!media.length)throw new Error("The selected links did not return supported photo or video files.");
    const tags=[...new Set((title+" "+category+" "+description+" "+sourceUrl.hostname+" "+media.map(x=>x.name).join(" ")).toLowerCase().match(/[a-z0-9]{2,}/g)||[])].filter(x=>!["the","and","for","with","from","this","that","your","you","are","was","has","have","into","about","their","all","new","free","post","image","video","link"].includes(x)).slice(0,40);
    const post={id:postId,poster_id:user.id,title,category,description,tags,is_paid:paid,price_kobo:price,status:"published",media,preview_url:media.find(x=>x.preview_url)?.preview_url||null,published_at:new Date().toISOString()};
    const publicKey=Deno.env.get("SUPABASE_ANON_KEY")||Deno.env.get("SUPABASE_PUBLISHABLE_KEY");if(!publicKey)throw new Error("Missing Supabase public API key.");
