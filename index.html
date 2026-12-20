@@ -241,6 +241,7 @@ var originalFetch=window.fetch;window.fetch=function(){var args=arguments;return
 #pushNotificationsStatus[data-state="error"]{color:#dc2626;font-weight:650}
 #pushNotificationsStatus[data-state="success"]{color:#15803d;font-weight:650}
 </style>
+<link rel="stylesheet" href="/projects.css">
 </head>
 <body>
 <div class="app">
@@ -359,7 +360,7 @@ var originalFetch=window.fetch;window.fetch=function(){var args=arguments;return
  <div class="vid-card"><h2 style="font-size:16px;margin:0 0 10px">Your verification status</h2><div id="vidCurrentStatus" class="vid-status">Sign in to view your Verify ID status.</div><div class="vid-history-wrap"><h3>Recent verification activity</h3><div id="vidRecentHistory"><p class="muted">Your recent approved, declined and pending requests will appear here.</p></div></div><div id="vidScanAnimation" class="vid-scan" hidden style="margin-top:10px"><div class="vid-machine" aria-hidden="true"></div><div><b>Document received</b><p class="muted" style="margin:3px 0;font-size:11px">Your card is in the review queue. This animation is a status indicator; an administrator performs the actual document review.</p></div></div><a id="vidWhatsApp" class="action secondary" href="#" target="_blank" rel="noopener noreferrer" style="display:none;margin-top:12px;text-align:center">Contact Admin on WhatsApp</a></div>
 </div>
 </section>
-<section class="view" id="view-projects"><p class="eyebrow">YOUR WORKSPACE</p><h1>Projects</h1><p class="muted">Your MyWorld projects will live here, within the same app shell.</p><div class="panel"><h2>Projects workspace</h2><p class="muted">The Projects page is now part of the unified navigation. Project creation and saved project data still need their own feature implementation.</p></div></section>
+<section class="view" id="view-projects"><p class="eyebrow">YOUR WORKSPACE</p></section>
 <section class="view" id="view-inbox"><p class="eyebrow">MESSAGES</p><h1>MyWorld Chat</h1><p class="muted">One messaging room, with two separate conversation portals. Each portal keeps its own conversations and message history.</p><div class="mw-chat-portals" role="tablist" aria-label="Message categories"><button type="button" class="mw-chat-portal active" id="portalJobOffer" role="tab" aria-selected="true" aria-controls="portalJobOfferPanel"><span class="portal-symbol">💼</span><span><strong>Job Offer messages</strong><small>Employees and hiring companies</small></span></button><button type="button" class="mw-chat-portal" id="portalTracking" role="tab" aria-selected="false" aria-controls="portalTrackingPanel"><span class="portal-symbol">📦</span><span><strong>Tracking link messages</strong><small>Shipment recipients and carriers</small></span></button></div><section class="mw-chat-portal-panel active" id="portalJobOfferPanel" role="tabpanel" aria-labelledby="portalJobOffer"><div id="jobOfferInbox" class="inbox-list"><div class="panel">Loading employer messages…</div></div></section><section class="mw-chat-portal-panel" id="portalTrackingPanel" role="tabpanel" aria-labelledby="portalTracking"><div id="shipmentInbox" class="inbox-list"><div class="panel">Loading tracking conversations…</div></div></section></section></section>
 <section class="view" id="view-notifications"><p class="eyebrow">MYWORLD UPDATES</p><div class="section-heading"><div><h1>Notifications</h1><p class="muted">Your private account activity, requests, payments and shipment updates.</p></div><button class="action secondary" id="markNotificationsRead" type="button">Mark all read</button></div><div id="notificationList" class="notification-list"><div class="panel">Loading notifications…</div></div></section>
 <section class="view" id="view-marketplace">
@@ -2398,4 +2399,6 @@ lbRenderCart();lbLoadProducts();lbLoadOrders();if(lbIsAdmin())lbLoadAdminOrders(
  <script src="/coming-soon-categories.js"></script>
 <script src="/verify-id-enhancement.js"></script>
 <script src="/push-notifications.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="/projects.js"></script>
 </body></html>
