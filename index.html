@@ -1299,7 +1299,116 @@ function openAdminRoom(id){
  document.querySelectorAll('[data-admin-room]').forEach(b=>b.classList.toggle('active',b.dataset.adminRoom===id));
  const room=adminRooms.find(r=>r[0]===id),target=$('adminRoomContent');
  if(!target||!room)return;
- if(id==='projects'){location.hash='#projects';return;}
+
+ if(id==='projects'){
+  if(mwAdminLiveTimer){clearInterval(mwAdminLiveTimer);mwAdminLiveTimer=null;}
+  const ps=getStoredSession(),pa=ps?.access_token||token,pu=ps?.user;
+  if(!pa||((pu?.email||'').toLowerCase()!=='ugohjeremiah16@gmail.com')){
+   target.innerHTML=head+'<section class="panel"><h3>Administrator verification required</h3><p class="admin-hint">Sign in with the authorised MyWorld administrator account to access Projects Management.</p></section>';return;
+  }
+  const pBase=API+'/rest/v1/',pHeaders=()=>({apikey:KEY,Authorization:'Bearer '+pa,'Content-Type':'application/json'});
+  const pReq=async(table,query='',opts={})=>{const r=await fetch(pBase+table+(query?'?'+query:''),{method:opts.method||'GET',headers:{...pHeaders(),...(opts.prefer?{Prefer:opts.prefer}:{})},body:opts.body?JSON.stringify(opts.body):undefined});const d=await r.json().catch(()=>null);if(!r.ok)throw Error(d?.message||d?.error||'Projects request failed ('+r.status+').');return d};
+  const pCall=async(action,data={})=>{const r=await fetch(API+'/functions/v1/projects-importer',{method:'POST',headers:pHeaders(),body:JSON.stringify({action,...data})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Import action failed.');return d};
+  const pEsc=v=>walletEsc(String(v??'')),pMoney=n=>'₦'+(Number(n||0)/100).toLocaleString('en-NG',{maximumFractionDigits:0});
+  let pTab='overview',pCache={};
+  target.innerHTML=head+`
+   <style>
+    #adminRoomContent .pm-shell{display:grid;gap:13px}
+    #adminRoomContent .pm-hero{padding:17px;border-radius:18px;color:#fff;background:radial-gradient(circle at 90% 0,#6ed8ca55,transparent 32%),linear-gradient(125deg,#111a36,#293d73 58%,#087e78)}
+    #adminRoomContent .pm-hero small{font-size:9px;letter-spacing:1.5px;color:#c9d2ff;font-weight:900}
+    #adminRoomContent .pm-hero h2{font-size:22px;margin:7px 0;color:white}
+    #adminRoomContent .pm-hero p{font-size:11px;color:#e0e9ff;margin:0;line-height:1.5}
+    #adminRoomContent .pm-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    #adminRoomContent .pm-nav button{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);padding:10px 6px;text-align:left;font-size:10px;font-weight:800;min-height:55px}
+    #adminRoomContent .pm-nav button.active{background:#087f70;color:white;border-color:#087f70}
+    #adminRoomContent .pm-nav button span{display:block;font-size:16px;margin-bottom:4px}
+    #adminRoomContent .pm-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    #adminRoomContent .pm-stat{padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+    #adminRoomContent .pm-stat small{display:block;color:var(--muted);font-size:10px}
+    #adminRoomContent .pm-stat b{display:block;font-size:20px;margin-top:5px}
+    #adminRoomContent .pm-card{padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--card);display:grid;gap:10px}
+    #adminRoomContent .pm-card h3{margin:0;font-size:14px}
+    #adminRoomContent .pm-card p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+    #adminRoomContent .pm-list{display:grid;gap:9px}
+    #adminRoomContent .pm-row{padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--card);display:grid;gap:8px}
+    #adminRoomContent .pm-row strong{font-size:12px;overflow-wrap:anywhere}
+    #adminRoomContent .pm-row small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+    #adminRoomContent .pm-row img{width:100%;max-width:120px;aspect-ratio:1;object-fit:cover;border-radius:9px}
+    #adminRoomContent .pm-actions{display:flex;gap:7px;flex-wrap:wrap}
+    #adminRoomContent .pm-actions button,#adminRoomContent .pm-btn{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--page);color:var(--text);font-size:10px;font-weight:850}
+    #adminRoomContent .pm-actions .primary,#adminRoomContent .pm-btn.primary{background:#078a68;border-color:#078a68;color:white}
+    #adminRoomContent .pm-actions .danger{background:#8b2e42;color:white;border-color:#8b2e42}
+    #adminRoomContent .pm-form{display:grid;gap:10px}
+    #adminRoomContent .pm-form label{font-size:10px;font-weight:800;display:grid;gap:5px}
+    #adminRoomContent .pm-form input,#adminRoomContent .pm-form textarea,#adminRoomContent .pm-form select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--page);color:var(--text);font:inherit;font-size:12px}
+    #adminRoomContent .pm-form textarea{min-height:75px}
+    #adminRoomContent .pm-hint{padding:10px;border-radius:10px;background:var(--page);color:var(--muted);font-size:10px;line-height:1.5}
+    #adminRoomContent .pm-status{font-size:10px;color:var(--muted);min-height:16px}
+    @media(min-width:650px){#adminRoomContent .pm-nav{grid-template-columns:repeat(6,minmax(0,1fr))}#adminRoomContent .pm-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+   </style>
+   <div class="pm-shell">
+    <section class="pm-hero"><small>MYWORLD · OWNER CONTROL ONLY</small><h2>Projects Management Centre 👑</h2><p>Manage content publishing, imports, poster permissions, collections, revenue and marketplace settings without opening the public Projects room.</p></section>
+    <nav class="pm-nav" aria-label="Projects administration">
+     <button data-pmod="overview"><span>📊</span>Overview</button><button data-pmod="publish"><span>✍️</span>Admin Publisher</button><button data-pmod="imports"><span>📥</span>Import Review</button><button data-pmod="posters"><span>👥</span>Poster Approvals</button><button data-pmod="collections"><span>🗂️</span>Collections</button><button data-pmod="sales"><span>💳</span>Sales & Settlements</button><button data-pmod="settings"><span>⚙️</span>Settings</button>
+    </nav>
+    <div id="pmModule" aria-live="polite"><div class="admin-module-note">Loading Projects administration…</div></div>
+    <p class="pm-status" id="pmStatus" role="status"></p>
+   </div>`;
+  const pm=target.querySelector('#pmModule'),pStatus=target.querySelector('#pmStatus');
+  const pNote=(m,bad=false)=>{pStatus.textContent=m;pStatus.style.color=bad?'#c34b58':'var(--muted)'};
+  const pFileUpload=async(bucket,path,file)=>{const r=await fetch(API+'/storage/v1/object/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+pa,'Content-Type':file.type||'application/octet-stream','x-upsert':'false'},body:file});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.message||'Upload failed for '+file.name)};
+  async function pRender(tab){
+   pTab=tab;target.querySelectorAll('[data-pmod]').forEach(b=>b.classList.toggle('active',b.dataset.pmod===tab));pm.innerHTML='<div class="admin-module-note">Loading '+pEsc(tab)+'…</div>';
+   try{
+    if(tab==='overview'){
+     const [posts,posters,imports,sales]=await Promise.all([pReq('projects_posts','select=id,status,is_paid'),pReq('projects_posters','select=user_id,status'),pReq('projects_imports','select=id,status'),pReq('projects_downloads','select=id,payment_status,settlement_status,amount_kobo')]);
+     const pub=posts.filter(x=>x.status==='published').length,pend=posters.filter(x=>x.status==='pending').length,imp=imports.filter(x=>x.status==='pending_review').length,un=sales.filter(x=>x.payment_status==='paid'&&x.settlement_status==='pending'),revenue=un.reduce((n,x)=>n+Number(x.amount_kobo||0),0);
+     pm.innerHTML='<div class="pm-stats"><div class="pm-stat"><small>Published collections</small><b>'+pub+'</b></div><div class="pm-stat"><small>Pending poster applications</small><b>'+pend+'</b></div><div class="pm-stat"><small>Images awaiting review</small><b>'+imp+'</b></div><div class="pm-stat"><small>Unsettled paid sales</small><b>'+pMoney(revenue)+'</b></div></div><section class="pm-card"><h3>Administrator publishing privileges</h3><p>Unlimited admin publishing is independent of poster tiers. Your admin collections do not consume Gold, Diamond or Platinum posting allowances.</p><div class="pm-actions"><button class="pm-btn primary" data-jump="publish">＋ Create collection</button><button class="pm-btn" data-jump="imports">Review imported images</button></div></section><section class="pm-card"><h3>Separate workspaces</h3><p>Each branch has its own tools and review queue. Public customers never see these controls.</p></section>';
+    }else if(tab==='publish'){
+     pm.innerHTML='<section class="pm-card"><h3>Admin Publisher · Unlimited</h3><p>Publish directly as MyWorld administrator. This form is available only in the owner dashboard.</p><form id="pmPublishForm" class="pm-form"><label>Collection title<input name="title" maxlength="100" required placeholder="e.g. Military aircraft collection"></label><label>Category<input name="category" maxlength="60" required placeholder="Military, Technology, Tools…"></label><label>Description<textarea name="description" maxlength="1000"></textarea></label><label>Search keywords<input name="tags" placeholder="military, aircraft, aviation"></label><label>Photos or videos · 1–20<input name="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple required></label><label><span><input name="paid" type="checkbox" style="width:auto;min-height:0"> Make this collection paid</span></label><label>Download price in NGN<input name="price" type="number" min="100" step="50" value="100"></label><button class="pm-btn primary" type="submit">Publish collection</button></form><div class="pm-hint">Maximum 20 files per collection. Each file up to 100 MB and 500 MB total. Paid downloads are charged through the existing MyWorld Paystack checkout.</div></section>';
+    }else if(tab==='imports'){
+     const rows=await pReq('projects_imports','select=id,title,category,source_url,source_type,media,preview_url,created_at,status&status=eq.pending_review&order=created_at.desc');
+     pm.innerHTML='<section class="pm-card"><h3>Pinterest & image import review</h3><p>Paste a public Pinterest Pin, profile or direct image link. Imported media remains private until you approve it.</p><form id="pmImportForm" class="pm-form"><label>Public Pinterest link<input name="url" type="url" required placeholder="https://www.pinterest.com/..."></label><label>Collection title (optional)<input name="title" maxlength="100"></label><label>Category<input name="category" maxlength="60" value="Imported"></label><label><span><input name="rights" type="checkbox" required style="width:auto;min-height:0"> I own these images or have permission to republish them.</span></label><button class="pm-btn primary" type="submit">Fetch images for review</button></form><div class="pm-hint">No Pinterest API key is used. Only publicly exposed image URLs can be fetched; private, login-gated or dynamically hidden profile images may not be available.</div></section><section class="pm-card"><h3>Pending imports · '+rows.length+'</h3><div class="pm-list">'+(rows.map(x=>'<article class="pm-row"><strong>'+pEsc(x.title)+' · '+(x.media||[]).length+' images</strong><small>'+pEsc(x.source_type)+' · '+pEsc(x.source_url)+'</small><div class="pm-actions">'+(x.media||[]).slice(0,5).map(m=>m.preview_url?'<img src="'+pEsc(m.preview_url)+'" alt="Imported preview">':'').join('')+'</div><label>Collection title<input data-imtitle="'+x.id+'" value="'+pEsc(x.title)+'"></label><label>Category<input data-imcat="'+x.id+'" value="'+pEsc(x.category)+'"></label><label><span><input type="checkbox" data-impay="'+x.id+'" style="width:auto;min-height:0"> Paid collection</span></label><label>Price (NGN)<input type="number" min="100" value="100" data-imprice="'+x.id+'"></label><div class="pm-actions"><button class="pm-btn primary" data-imapprove="'+x.id+'">Approve & publish</button><button class="pm-btn danger" data-imdelete="'+x.id+'">Delete import</button></div></article>').join('')||'<p>No pending imports. Paste a link above to start.</p>')+'</div></section>';
+    }else if(tab==='posters'){
+     const rows=await pReq('projects_posters','select=user_id,display_name,bio,status,tier,applied_at,auto_approved&order=applied_at.desc');
+     pm.innerHTML='<section class="pm-card"><h3>Poster applications · '+rows.filter(x=>x.status==='pending').length+' pending</h3><div class="pm-list">'+(rows.map(x=>'<article class="pm-row"><strong>'+pEsc(x.display_name||'Poster')+' · '+pEsc(x.status)+'</strong><small>'+pEsc(x.bio||'No description')+' · Applied '+(x.applied_at?new Date(x.applied_at).toLocaleString():'—')+'</small><label>Posting tier<select data-ptier="'+x.user_id+'"><option value="gold" '+(x.tier==='gold'?'selected':'')+'>Gold · 2/day</option><option value="diamond" '+(x.tier==='diamond'?'selected':'')+'>Diamond · 7/day</option><option value="platinum" '+(x.tier==='platinum'?'selected':'')+'>Platinum · 30/day</option></select></label><div class="pm-actions">'+(x.status==='pending'?'<button class="pm-btn primary" data-papprove="'+x.user_id+'">Approve poster</button><button class="pm-btn danger" data-preject="'+x.user_id+'">Reject</button>':x.status==='approved'?'<button class="pm-btn" data-psuspend="'+x.user_id+'">Suspend</button>':'<button class="pm-btn" data-preactivate="'+x.user_id+'">Re-activate</button>')+'</div></article>').join('')||'<p>No poster applications yet.</p>')+'</div></section>';
+    }else if(tab==='collections'){
+     const rows=await pReq('projects_posts','select=id,title,category,poster_id,status,is_paid,price_kobo,media,created_at&order=created_at.desc&limit=100');
+     pm.innerHTML='<section class="pm-card"><h3>All collections · '+rows.length+'</h3><div class="pm-list">'+(rows.map(x=>'<article class="pm-row"><strong>'+pEsc(x.title)+'</strong><small>'+pEsc(x.category)+' · '+(x.media||[]).length+' files · '+(x.is_paid?pMoney(x.price_kobo):'Free')+' · '+pEsc(x.status)+'</small><div class="pm-actions">'+(x.status==='published'?'<button class="pm-btn danger" data-phide="'+x.id+'">Unpublish</button>':'<button class="pm-btn primary" data-pshow="'+x.id+'">Publish</button>')+'</div></article>').join('')||'<p>No collections have been published.</p>')+'</div></section>';
+    }else if(tab==='sales'){
+     const rows=await pReq('projects_downloads','select=id,post_id,buyer_id,poster_id,amount_kobo,payment_reference,payment_status,settlement_status,created_at&order=created_at.desc&limit=150');
+     pm.innerHTML='<section class="pm-card"><h3>Sales & manual settlements</h3><p>MyWorld receives customer payments. You settle poster earnings separately and record the settlement here.</p><div class="pm-list">'+(rows.map(x=>'<article class="pm-row"><strong>'+pMoney(x.amount_kobo)+' · '+pEsc(x.payment_status)+'</strong><small>Poster '+pEsc(x.poster_id)+' · '+pEsc(x.payment_reference||'No reference')+' · '+(x.created_at?new Date(x.created_at).toLocaleString():'—')+'</small><span class="pm-hint">Settlement: '+pEsc(x.settlement_status)+'</span>'+(x.payment_status==='paid'&&x.settlement_status==='pending'?'<button class="pm-btn primary" data-psettle="'+x.id+'">Mark manually settled</button>':'')+'</article>').join('')||'<p>No sales recorded yet.</p>')+'</div></section>';
+    }else if(tab==='settings'){
+     const rows=await pReq('projects_settings','select=auto_approval_fee_kobo,gold_daily_limit,diamond_daily_limit,platinum_daily_limit&id=eq.true');
+     const x=rows[0]||{};
+     pm.innerHTML='<section class="pm-card"><h3>Marketplace settings</h3><form id="pmSettingsForm" class="pm-form"><label>Automatic poster approval fee (₦15,000–₦20,000)<input name="fee" type="number" min="15000" max="20000" step="500" value="'+(Number(x.auto_approval_fee_kobo||2000000)/100)+'" required></label><label>Gold posts per day<input name="gold" type="number" min="1" max="50" value="'+(x.gold_daily_limit||2)+'"></label><label>Diamond posts per day<input name="diamond" type="number" min="1" max="100" value="'+(x.diamond_daily_limit||7)+'"></label><label>Platinum posts per day<input name="platinum" type="number" min="1" max="200" value="'+(x.platinum_daily_limit||30)+'"></label><button class="pm-btn primary" type="submit">Save marketplace settings</button></form></section>';
+    }
+   }catch(e){pm.innerHTML='<section class="pm-card"><h3>Unable to load this workspace</h3><p>'+pEsc(e.message)+'</p><button class="pm-btn" data-prefresh>Try again</button></section>'}
+  }
+  target.querySelector('.pm-nav').addEventListener('click',e=>{const b=e.target.closest('[data-pmod]');if(b)pRender(b.dataset.pmod)});
+  pm.addEventListener('click',async e=>{
+   const b=e.target.closest('button');if(!b)return;
+   try{
+    if(b.dataset.jump){pRender(b.dataset.jump);return}
+    if(b.hasAttribute('data-prefresh')){pRender(pTab);return}
+    if(b.dataset.imapprove){const id=b.dataset.imapprove;await pCall('approve-import',{import_id:id,title:pm.querySelector('[data-imtitle="'+id+'"]').value,category:pm.querySelector('[data-imcat="'+id+'"]').value,is_paid:pm.querySelector('[data-impay="'+id+'"]').checked,price_kobo:Math.round(Number(pm.querySelector('[data-imprice="'+id+'"]').value)*100)});pNote('Imported collection approved and published.');await pRender('imports');return}
+    if(b.dataset.imdelete){if(!confirm('Delete this imported image batch?'))return;await pCall('delete-import',{import_id:b.dataset.imdelete});pNote('Import deleted.');await pRender('imports');return}
+    if(b.dataset.papprove||b.dataset.preject||b.dataset.psuspend||b.dataset.preactivate){const uid=b.dataset.papprove||b.dataset.preject||b.dataset.psuspend||b.dataset.preactivate,sel=pm.querySelector('[data-ptier="'+uid+'"]'),decision=b.dataset.papprove?'approved':b.dataset.preject?'rejected':b.dataset.psuspend?'suspended':'approved',patch={status:decision,tier:sel?.value||'gold',updated_at:new Date().toISOString()};if(decision==='approved'){patch.approved_at=new Date().toISOString();patch.approved_by=pu.id}if(decision==='rejected')patch.rejection_note='Application declined by MyWorld administrator.';await pReq('projects_posters','user_id=eq.'+uid,{method:'PATCH',body:patch,prefer:'return=minimal'});pNote('Poster status updated.');await pRender('posters');return}
+    if(b.dataset.phide||b.dataset.pshow){const id=b.dataset.phide||b.dataset.pshow;await pReq('projects_posts','id=eq.'+id,{method:'PATCH',body:{status:b.dataset.phide?'hidden':'published',updated_at:new Date().toISOString(),published_at:b.dataset.pshow?new Date().toISOString():undefined},prefer:'return=minimal'});pNote('Collection visibility updated.');await pRender('collections');return}
+    if(b.dataset.psettle){if(!confirm('Confirm you have already paid this poster outside MyWorld?'))return;await pReq('projects_downloads','id=eq.'+b.dataset.psettle,{method:'PATCH',body:{settlement_status:'settled',settled_at:new Date().toISOString(),settled_by:pu.id,settlement_note:'Manually settled by MyWorld administrator.'},prefer:'return=minimal'});pNote('Settlement recorded.');await pRender('sales');return}
+   }catch(err){pNote(err.message,true)}
+  });
+  pm.addEventListener('submit',async e=>{
+   e.preventDefault();const f=e.target,b=f.querySelector('button[type="submit"]');if(b)b.disabled=true;
+   try{
+    if(f.id==='pmImportForm'){const d=new FormData(f);const out=await pCall('import-link',{url:d.get('url'),title:d.get('title'),category:d.get('category')});pNote(out.message||'Images fetched into private review queue.');await pRender('imports')}
+    if(f.id==='pmPublishForm'){const d=new FormData(f),files=Array.from(d.getAll('files')).filter(x=>x instanceof File&&x.size);if(!files.length||files.length>20)throw Error('Choose between 1 and 20 media files.');if(files.some(x=>x.size>100*1024*1024)||files.reduce((n,x)=>n+x.size,0)>500*1024*1024)throw Error('Each file must be under 100 MB and the collection under 500 MB.');const id=crypto.randomUUID(),media=[];for(let i=0;i<files.length;i++){const file=files[i],ext=(file.name.split('.').pop()||'bin').replace(/[^a-z0-9]/gi,'').slice(0,8),path=pu.id+'/'+id+'/'+crypto.randomUUID()+'.'+ext;await pFileUpload('projects-media',path,file);let preview_url=null;if(file.type.startsWith('image/')){const thumb=await createImageBitmap(file).then(bitmap=>{const c=document.createElement('canvas'),k=Math.min(1,800/Math.max(bitmap.width,bitmap.height));c.width=Math.round(bitmap.width*k);c.height=Math.round(bitmap.height*k);c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();return new Promise(ok=>c.toBlob(ok,'image/jpeg',.75))}).catch(()=>null);if(thumb){const pp=pu.id+'/'+id+'/'+i+'.jpg';await pFileUpload('projects-previews',pp,new File([thumb],i+'.jpg',{type:'image/jpeg'}));preview_url=API+'/storage/v1/object/public/projects-previews/'+pp}}media.push({path,name:file.name,mime:file.type,size:file.size,preview_url});}
+     const paid=d.get('paid')==='on',price=paid?Math.round(Number(d.get('price'))*100):0;if(paid&&price<10000)throw Error('Enter a download price of at least ₦100.');await pReq('projects_posts','',{method:'POST',body:{id,poster_id:pu.id,title:String(d.get('title')).trim(),category:String(d.get('category')).trim(),description:String(d.get('description')||''),tags:String(d.get('tags')||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean).slice(0,20),is_paid:paid,price_kobo:price,status:'published',media,preview_url:media.find(x=>x.preview_url)?.preview_url||null,published_at:new Date().toISOString()},prefer:'return=minimal'});pNote('Your administrator collection is now published.');f.reset();await pRender('collections')}
+    if(f.id==='pmSettingsForm'){const d=new FormData(f),fee=Number(d.get('fee'));if(fee<15000||fee>20000)throw Error('Automatic approval must be between ₦15,000 and ₦20,000.');await pReq('projects_settings','id=eq.true',{method:'PATCH',body:{auto_approval_fee_kobo:Math.round(fee*100),gold_daily_limit:Number(d.get('gold')),diamond_daily_limit:Number(d.get('diamond')),platinum_daily_limit:Number(d.get('platinum')),updated_at:new Date().toISOString()},prefer:'return=minimal'});pNote('Marketplace settings saved.');await pRender('settings')}
+   }catch(err){pNote(err.message,true)}finally{if(b)b.disabled=false}
+  });
+  pRender('overview');return;
+ }
  if(mwAdminLiveTimer){clearInterval(mwAdminLiveTimer);mwAdminLiveTimer=null;}
  target.onclick=e=>{if(e.target.closest('#mwAdminBack'))openAdminRoom('overview')};
  const roomDesign=`<style id="mwAdminRoomDesign">
