@@ -16,7 +16,7 @@ function limit(t){return t==='platinum'?30:t==='diamond'?7:2}
 function tier(t){return({gold:'Gold',diamond:'Diamond',platinum:'Platinum'})[t]||'Gold'}
 function markup(){return `
 <div class="prj-shell">
- <div class="prj-hero"><div class="prj-kicker">MYWORLD CREATOR MARKETPLACE</div><h1>Discover. Create. Collect. ✨</h1><p>Find photos, videos, tools and creative collections shared by approved MyWorld posters. Search by keyword, preview a collection and download all its files together.</p></div>
+ <div class="prj-hero"><div class="prj-kicker">MYWORLD · PINSDOWN</div><h1>PINSDOWN · Discover. Create. Collect. ✨</h1><p>Find photos, videos, tools and creative collections shared by approved PINSDOWN posters. Search by keyword, preview a collection and download all its files together.</p></div>
  <div class="prj-search"><span>⌕</span><input id="prjSearch" type="search" placeholder="Search knives, military, cars, fashion, tools…" autocomplete="off"><button id="prjClear" type="button">Clear</button></div>
  <div id="prjCats" class="prj-categories"></div><div id="prjPosterEntry"></div>
  <div id="prjStudio" class="prj-panel prj-hidden"></div><div id="prjAdmin" class="prj-panel prj-hidden"></div>
