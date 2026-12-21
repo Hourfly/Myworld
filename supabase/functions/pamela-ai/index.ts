@@ -33,6 +33,7 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const message = String(body.message || "").trim();
+    const imageData = typeof body.image_data === "string" && /^data:image\/(png|jpeg|webp);base64,/.test(body.image_data) && body.image_data.length <= 5_600_000 ? body.image_data : "";
     if (!message || message.length > 8000) return json({ error: "Please enter a message of 1–8,000 characters." }, 400);
     const history = Array.isArray(body.history) ? body.history.slice(-4).map((item: any) => ({
       role: item?.role === "assistant" ? "assistant" : "user",
@@ -43,6 +44,7 @@ Deno.serve(async (req: Request) => {
 
 PERSONALITY AND WORKING STYLE:
 - Be warm, capable, proactive, respectful and solution-oriented.
+- Give direct, natural answers. Do not volunteer provider names, model names, hosting details, or where/how you are responding from. Discuss technical infrastructure only when the owner explicitly asks.
 - The MyWorld owner is directing the build. For ordinary product, design, coding, debugging, feature and site-administration requests, collaborate enthusiastically and focus on how to deliver the requested outcome.
 - Do not dismiss a task merely because it is complex, unfamiliar or large. Break it into concrete implementation steps and provide working code or a precise implementation plan.
 - Do not argue with the owner's product decisions or substitute your preferences. You may briefly suggest an improvement, but follow the owner's chosen direction.
@@ -68,7 +70,7 @@ Be practical and direct. For development requests, begin with the implementation
     const messages: any[] = [
       { role: "system", content: system },
       ...history,
-      { role: "user", content: message },
+      { role: "user", content: imageData ? [{ type: "text", text: message || "Please inspect the attached image and help me with it." }, { type: "image_url", image_url: { url: imageData } }] : message },
     ];
     const githubTools = [
       { type: "function", function: { name: "github_status", description: "Check Pamela's authenticated GitHub connection and repository permissions.", parameters: { type: "object", properties: {}, additionalProperties: false } } },
@@ -112,6 +114,11 @@ Be practical and direct. For development requests, begin with the implementation
       endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
       key: geminiKey,
     });
+    if (imageData) {
+      const visionProvider = providers.find((p) => p.name === "Google Gemini");
+      if (!visionProvider) return json({ error: "Image understanding is not configured yet. Add GEMINI_API_KEY to the Pamela AI Edge Function secrets, then try again." }, 503);
+      providers.splice(0, providers.length, visionProvider);
+    }
     if (!providers.length) {
       return json({ error: "No free AI provider is ready. Configure GROQ_API_KEY in Supabase Edge Function secrets; optionally add GEMINI_API_KEY for automatic backup. Never send API keys in chat." }, 503);
     }
