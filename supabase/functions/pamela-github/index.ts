@@ -31,7 +31,8 @@ Deno.serve(async(req:Request)=>{
    const path=String(body.path||""); if(!path||path.startsWith("/")||path.includes(".."))return reply({error:"Provide a valid repository-relative file path."},400);
    const f=await gh("/repos/"+OWNER+"/"+REPO+"/contents/"+path.split("/").map(encodeURIComponent).join("/"),token);
    if(f.type!=="file")return reply({error:"Requested path is not a file."},400);
-   return reply({success:true,path,sha:f.sha,content:f.content,encoding:f.encoding});
+   const encoded=String(f.content||"").replace(/\\s/g,""); const binary=atob(encoded); const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0)); const content=new TextDecoder().decode(bytes);
+   return reply({success:true,path,sha:f.sha,content,encoding:"utf-8"});
   }
   if(action==="create_branch"){
    const branch=String(body.branch||""); if(!validBranch(branch))return reply({error:"Branch must start with pamela/ and use lowercase letters, numbers, dots, underscores or hyphens."},400);
