@@ -89,6 +89,7 @@ Be practical and direct. For development requests, begin with the implementation
     }
     const candidates = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
     let lastError = "Groq could not complete the request.";
+    let lastStatus = 0;
     for (const model of candidates) {
       let providerFailed = false;
       let totalUsage: any = null;
@@ -103,9 +104,9 @@ Be practical and direct. For development requests, begin with the implementation
         let data: any = {};
         try { data = raw ? JSON.parse(raw) : {}; } catch { data = {}; }
         if (!response.ok) {
+          lastStatus = response.status;
           lastError = String(data?.error?.message || data?.message || lastError).slice(0, 500);
           if (response.status === 401) return json({ error: "Groq rejected the saved API key. Check the GROQ_API_KEY Supabase secret." }, 401);
-          if (response.status === 429) return json({ error: "Groq rate limit reached. Please wait briefly and try again." }, 429);
           providerFailed = true;
           break;
         }
@@ -141,7 +142,12 @@ Be practical and direct. For development requests, begin with the implementation
         lastError = "Pamela reached the tool-call limit before completing a response.";
         break;
       }
-      if (![400, 404, 422, 500, 502, 503].some(code => lastError.includes(String(code)))) break;
+      if (lastStatus === 429) {
+        console.warn("Groq model rate-limited; trying next configured model:", model);
+        continue;
+      }
+      if ([400, 404, 422].includes(lastStatus)) continue;
+      break;
     }
     console.error("Pamela provider error:", lastError);
     return json({ error: "Pamela could not complete the request. " + lastError }, 502);
