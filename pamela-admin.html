@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b2d"><title>Pamela AI · MyWorld</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1422;--panel:#121f31;--panel2:#17283d;--line:#263b52;--text:#edf5ff;--muted:#9db0c5;--mint:#45d6b0;--blue:#7fa8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0,#183b4b 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.shell{max-width:1050px;margin:auto;padding:18px;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;gap:14px}
+header{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(120deg,#142a3b,#17223b)}
+.avatar{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:24px;background:linear-gradient(145deg,#36c6a5,#547ef4);box-shadow:0 8px 24px #0004}
+h1{font-size:19px;margin:0;letter-spacing:-.4px}header p{margin:3px 0 0;color:var(--muted);font-size:11px}.online{margin-left:auto;border:1px solid #2b795f;color:#7ce6c2;background:#16433266;border-radius:30px;padding:6px 10px;font-size:10px;font-weight:800}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;min-height:570px}
+aside,.chat{border:1px solid var(--line);border-radius:18px;background:#101c2dcc;min-width:0}
+aside{padding:14px;display:flex;flex-direction:column;gap:9px}aside h2{font-size:11px;letter-spacing:1px;color:var(--muted);margin:4px 0 7px}
+.tool{padding:10px;border:1px solid var(--line);border-radius:11px;color:#dce9f7;font-size:11px;background:#16263a}
+.note{margin-top:auto;padding:10px;border-radius:12px;background:#14283a;color:var(--muted);font-size:10px}
+.chat{display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.chathead{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.chathead strong{font-size:12px}.chathead span{font-size:10px;color:var(--muted)}
+.messages{padding:18px;display:flex;flex-direction:column;gap:13px;overflow:auto;max-height:62vh;min-height:360px}
+.msg{max-width:min(88%,760px);padding:12px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6}
+.msg.ai{align-self:flex-start;background:#1a2b40;border:1px solid #2b4059;border-top-left-radius:4px}
+.msg.user{align-self:flex-end;background:#174b48;border:1px solid #267b6b;border-top-right-radius:4px}
+.msg small{display:block;color:#91a9bf;font-size:9px;margin-bottom:5px;font-weight:800;letter-spacing:.5px}
+.composer{border-top:1px solid var(--line);padding:13px;display:grid;gap:9px;background:#0e1928}
+textarea{width:100%;resize:vertical;min-height:82px;max-height:220px;border:1px solid #34506a;border-radius:13px;background:#101e30;color:var(--text);padding:12px;font:inherit;font-size:13px;outline:none}
+textarea:focus{border-color:var(--mint);box-shadow:0 0 0 3px #45d6b022}
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#1a2b40;color:var(--text);border-radius:10px;padding:10px 14px;font-weight:800;font-size:11px;cursor:pointer}.btn.primary{background:linear-gradient(110deg,#168b79,#2877b8);border:0;color:white}.btn:disabled{opacity:.55;cursor:wait}
+#status{font-size:10px;color:var(--muted);min-height:16px}.welcome{color:#dbe9f8}.welcome b{color:#7be0c3}
+@media(max-width:700px){.shell{padding:10px}.layout{grid-template-columns:1fr}.layout aside{display:none}.messages{max-height:none;min-height:48vh}.online{font-size:9px}}
+</style>
+</head>
+<body><div class="shell">
+<header><div class="avatar">✦</div><div><h1>Pamela <span style="color:#73ddc1">AI</span></h1><p>MyWorld's collaborative AI developer & platform assistant</p></div><span class="online">● READY TO HELP</span></header>
+<div class="layout">
+<aside><h2>PAMELA WORKSPACE</h2><div class="tool">✦ Website development</div><div class="tool">⌘ Code generation & debugging</div><div class="tool">◈ MyWorld feature planning</div><div class="tool">⌕ Diagnostics analysis</div><div class="tool">▤ Technical documentation</div><div class="note">Pamela works from your instructions, explains implementation steps and helps turn ideas into working features. Chat history is saved on this device.</div></aside>
+<section class="chat"><div class="chathead"><strong>Conversation with Pamela</strong><span id="model">Groq AI · Connecting…</span></div><div class="messages" id="messages" aria-live="polite"><div class="msg ai welcome"><small>PAMELA</small>Good day! I'm Pamela, your MyWorld AI developer. 💚<br><br>Tell me what you want to build, improve or fix. I'll work through it with you, explain the code and help you get it implemented.</div></div><form class="composer" id="form"><textarea id="prompt" maxlength="12000" placeholder="Tell Pamela what you want to build or fix…" required></textarea><div class="actions"><button class="btn primary" id="send" type="submit">Send to Pamela ↗</button><button class="btn" id="clear" type="button">Clear chat</button><span id="status" role="status"></span></div></form></section>
+</div>
+</div>
+<script>
+(()=> {
+ const API='https://wjffjcaloydlkcuxychf.supabase.co';
+ const KEY='sb_publishable_sFkmhaGDNPfyyMMs5tiagQ_RBCZAOUB';
+ const STORE='sb-wjffjcaloydlkcuxychf-auth-token', ADMIN='ugohjeremiah16@gmail.com';
+ const $=id=>document.getElementById(id),messages=$('messages'),form=$('form'),prompt=$('prompt'),send=$('send');
+ let history=[];
+ const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function render(){messages.innerHTML=history.map(m=>'<div class="msg '+(m.role==='user'?'user':'ai')+'"><small>'+(m.role==='user'?'YOU':'PAMELA')+'</small>'+escapeHtml(m.content)+'</div>').join('');messages.scrollTop=messages.scrollHeight}
+ try{const saved=JSON.parse(localStorage.getItem('mw-pamela-chat-v1')||'[]');if(Array.isArray(saved))history=saved.slice(-40).filter(x=>x&&['user','assistant'].includes(x.role)&&typeof x.content==='string');}catch{}
+ if(history.length)render();
+ function session(){try{return JSON.parse(localStorage.getItem(STORE)||'null')}catch{return null}}
+ async function init(){const s=session(),token=s?.access_token;if(!token)throw Error('Please sign in to your MyWorld administrator account, then reopen Pamela.');const r=await fetch(API+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+token}});const u=await r.json().catch(()=>({}));if(!r.ok||String(u.email||'').toLowerCase()!==ADMIN)throw Error('Pamela AI is available only to the authorised MyWorld administrator account.');$('model').textContent='Groq AI · Administrator workspace';}
+ function add(role,content){history.push({role,content});history=history.slice(-40);localStorage.setItem('mw-pamela-chat-v1',JSON.stringify(history));render()}
+ form.addEventListener('submit',async e=>{e.preventDefault();const text=prompt.value.trim();if(!text||send.disabled)return;send.disabled=true;$('status').textContent='Pamela is thinking…';add('user',text);prompt.value='';
+  try{const s=session(),token=s?.access_token;if(!token)throw Error('Your session has expired. Sign in again.');const r=await fetch(API+'/functions/v1/pamela-ai',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({message:text,history:history.filter(x=>x.role!=='system').slice(-18)})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Pamela could not complete the request.');add('assistant',d.reply||'I am ready for your next instruction.');$('status').textContent='Ready';}
+  catch(err){add('assistant','I hit a technical issue while processing that request: '+err.message+'\n\nPlease check the connection or configuration and try again.');$('status').textContent='Request failed';}
+  finally{send.disabled=false;prompt.focus()}
+ });
+ $('clear').addEventListener('click',()=>{if(!confirm('Clear Pamela chat history saved on this device?'))return;history=[];localStorage.removeItem('mw-pamela-chat-v1');messages.innerHTML='<div class="msg ai"><small>PAMELA</small>Chat cleared. What shall we build next?</div>';});
+ init().catch(e=>{$('model').textContent='Not connected';$('status').textContent=e.message});
+})();
+</script></body></html>
