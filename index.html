@@ -226,7 +226,7 @@ html[data-theme="light"] .community-link.announcement{background:linear-gradient
 <script id="mw-live-diagnostics">
 (function(){
 if(window.__mwDiagnosticsInstalled)return;window.__mwDiagnosticsInstalled=true;
-var storeKey="myworld-live-diagnostics-v2",issues=[],limit=80,ready=false,toast,panel,adminEmail="ugohjeremiah16@gmail.com",autoOpened=false;
+var storeKey="myworld-live-diagnostics-v3",issues=[],limit=80,ready=false,toast,panel,adminEmail="ugohjeremiah16@gmail.com",autoOpened=false;
 try{issues=JSON.parse(sessionStorage.getItem(storeKey)||"[]");if(!Array.isArray(issues))issues=[];issues=issues.slice(-limit)}catch(_){issues=[]}
 function persist(){try{sessionStorage.setItem(storeKey,JSON.stringify(issues.slice(-limit)))}catch(_){}}
 function safe(v){try{return String(v==null?"":v)}catch(_){return "[unavailable]"}}
