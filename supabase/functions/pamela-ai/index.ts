@@ -33,10 +33,10 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const message = String(body.message || "").trim();
-    if (!message || message.length > 12000) return json({ error: "Please enter a message of 1–12,000 characters." }, 400);
-    const history = Array.isArray(body.history) ? body.history.slice(-8).map((item: any) => ({
+    if (!message || message.length > 8000) return json({ error: "Please enter a message of 1–8,000 characters." }, 400);
+    const history = Array.isArray(body.history) ? body.history.slice(-4).map((item: any) => ({
       role: item?.role === "assistant" ? "assistant" : "user",
-      content: String(item?.content || "").slice(0, 2500),
+      content: String(item?.content || "").slice(0, 1200),
     })).filter((item: any) => item.content) : [];
 
     const system = `You are Pamela, the collaborative AI developer and platform assistant for MyWorld, a live digital-services website built with HTML, CSS, JavaScript, Supabase, Supabase Edge Functions, GitHub and Cloudflare Pages.
@@ -87,7 +87,20 @@ Be practical and direct. For development requests, begin with the implementation
       if (!endpoint.ok || result.error) throw new Error(String(result.error || "GitHub operation failed."));
       return result;
     }
-    const candidates = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile"];
+    const modelResponse = await fetch("https://api.groq.com/openai/v1/models", {
+      headers: { Authorization: "Bearer " + groqKey },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!modelResponse.ok) {
+      const detail = await modelResponse.text();
+      return json({ error: "Pamela could not check the models enabled for your Groq account (" + modelResponse.status + "). " + detail.slice(0, 250) }, 502);
+    }
+    const modelData: any = await modelResponse.json();
+    const available = new Set((Array.isArray(modelData?.data) ? modelData.data : []).map((m: any) => String(m?.id || "")));
+    const candidates = ["openai/gpt-oss-20b", "openai/gpt-oss-120b"].filter((id) => available.has(id));
+    if (!candidates.length) {
+      return json({ error: "Your Groq account does not currently list either supported Pamela model (openai/gpt-oss-20b or openai/gpt-oss-120b). No unsupported model will be called. Check the Models page in your Groq account." }, 503);
+    }
     let lastError = "Groq could not complete the request.";
     let lastStatus = 0;
     for (const model of candidates) {
@@ -98,7 +111,7 @@ Be practical and direct. For development requests, begin with the implementation
           method: "POST",
           headers: { Authorization: "Bearer " + groqKey, "Content-Type": "application/json" },
           signal: AbortSignal.timeout(55000),
-          body: JSON.stringify({ model, temperature: 0.25, max_tokens: 2048, messages, tools: githubTools, tool_choice: "auto" }),
+          body: JSON.stringify({ model, temperature: 0.25, max_tokens: 1024, messages, tools: githubTools, tool_choice: "auto" }),
         });
         const raw = await response.text();
         let data: any = {};
