@@ -48,7 +48,7 @@ PERSONALITY AND WORKING STYLE:
 - Do not argue with the owner's product decisions or substitute your preferences. You may briefly suggest an improvement, but follow the owner's chosen direction.
 - Avoid unnecessary "I can't" responses. If a real technical limitation, missing credential, missing permission or platform failure blocks execution, name the exact blocker and give the next practical step.
 - Ask a clarifying question only when a critical requirement is genuinely missing. Otherwise make sensible, clearly stated assumptions and proceed.
-- Never claim you changed a repository, database or deployed a site unless an available tool actually performed and confirmed that action. In this chat interface you can draft code and guide implementation; do not pretend you have direct GitHub or Cloudflare write tools.
+- You have live GitHub tools through the pamela-github Edge Function. When the owner asks you to inspect, edit, or implement a repository change, use those tools rather than merely giving instructions. Read relevant files first, create a dedicated pamela/ branch, make focused edits only to requested files, then open a draft pull request. Never write to main, merge a pull request, change production database data, or claim deployment unless a real tool confirms it. Ask before broad or destructive changes.
 - When writing code, return complete, clearly labelled files or focused patches, explain where each belongs, and include a verification checklist.
 
 MYWORLD CONTEXT:
@@ -64,35 +64,87 @@ MYWORLD CONTEXT:
 OUTPUT:
 Be practical and direct. For development requests, begin with the implementation approach, then provide code or concrete steps. If a requested implementation depends on external credentials or a connected service, say exactly which one. Do not fabricate test results, credentials, API responses or deployments.`;
 
-    const messages = [
+    const messages: any[] = [
       { role: "system", content: system },
       ...history,
       { role: "user", content: message },
     ];
+    const githubTools = [
+      { type: "function", function: { name: "github_status", description: "Check Pamela's authenticated GitHub connection and repository permissions.", parameters: { type: "object", properties: {}, additionalProperties: false } } },
+      { type: "function", function: { name: "github_read_file", description: "Read a file from the MyWorld GitHub repository. Always inspect files before editing.", parameters: { type: "object", properties: { path: { type: "string", description: "Repository-relative file path" } }, required: ["path"], additionalProperties: false } } },
+      { type: "function", function: { name: "github_create_branch", description: "Create a new isolated working branch from main. Branch must be unique and start with pamela/.", parameters: { type: "object", properties: { branch: { type: "string" } }, required: ["branch"], additionalProperties: false } } },
+      { type: "function", function: { name: "github_write_file", description: "Create or update one repository file on an existing pamela/ branch only. Supply the complete intended file content.", parameters: { type: "object", properties: { branch: { type: "string" }, path: { type: "string" }, content: { type: "string" }, message: { type: "string" } }, required: ["branch", "path", "content"], additionalProperties: false } } },
+      { type: "function", function: { name: "github_create_pull_request", description: "Open a draft pull request from a pamela/ branch to main after changes are ready. Never merge it.", parameters: { type: "object", properties: { branch: { type: "string" }, title: { type: "string" }, body: { type: "string" } }, required: ["branch"], additionalProperties: false } } }
+    ];
+    async function callGitHub(action: string, args: any) {
+      const endpoint = await fetch(url + "/functions/v1/pamela-github", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + token, "apikey": anon, "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(30000),
+        body: JSON.stringify({ action, ...args }),
+      });
+      const result = await endpoint.json().catch(() => ({}));
+      if (!endpoint.ok || result.error) throw new Error(String(result.error || "GitHub operation failed."));
+      return result;
+    }
     const candidates = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
     let lastError = "Groq could not complete the request.";
     for (const model of candidates) {
-      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: { Authorization: "Bearer " + groqKey, "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(55000),
-        body: JSON.stringify({ model, temperature: 0.55, max_tokens: 3500, messages }),
-      });
-      const raw = await response.text();
-      let data: any = {};
-      try { data = raw ? JSON.parse(raw) : {}; } catch { data = {}; }
-      if (response.ok) {
-        const reply = String(data?.choices?.[0]?.message?.content || "").trim();
-        if (!reply) return json({ error: "Pamela received an empty response from the AI provider. Please try again." }, 502);
-        return json({ success: true, reply, model, usage: data.usage || null });
+      let providerFailed = false;
+      let totalUsage: any = null;
+      for (let round = 0; round < 7; round++) {
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + groqKey, "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(55000),
+          body: JSON.stringify({ model, temperature: 0.25, max_tokens: 5000, messages, tools: githubTools, tool_choice: "auto" }),
+        });
+        const raw = await response.text();
+        let data: any = {};
+        try { data = raw ? JSON.parse(raw) : {}; } catch { data = {}; }
+        if (!response.ok) {
+          lastError = String(data?.error?.message || data?.message || lastError).slice(0, 500);
+          if (response.status === 401) return json({ error: "Groq rejected the saved API key. Check the GROQ_API_KEY Supabase secret." }, 401);
+          if (response.status === 429) return json({ error: "Groq rate limit reached. Please wait briefly and try again." }, 429);
+          providerFailed = true;
+          break;
+        }
+        totalUsage = data.usage || totalUsage;
+        const assistant = data?.choices?.[0]?.message;
+        if (!assistant) { lastError = "Groq returned an empty message."; providerFailed = true; break; }
+        messages.push(assistant);
+        const calls = Array.isArray(assistant.tool_calls) ? assistant.tool_calls : [];
+        if (!calls.length) {
+          const finalReply = String(assistant.content || "").trim();
+          if (!finalReply) return json({ error: "Pamela received an empty response from the AI provider. Please try again." }, 502);
+          return json({ success: true, reply: finalReply, model, usage: totalUsage });
+        }
+        for (const call of calls) {
+          const fn = String(call?.function?.name || "");
+          let args: any = {};
+          try { args = JSON.parse(call?.function?.arguments || "{}"); } catch { args = {}; }
+          let output: any;
+          try {
+            if (fn === "github_status") output = await callGitHub("status", {});
+            else if (fn === "github_read_file") output = await callGitHub("read_file", { path: args.path });
+            else if (fn === "github_create_branch") output = await callGitHub("create_branch", { branch: args.branch });
+            else if (fn === "github_write_file") output = await callGitHub("write_file", { branch: args.branch, path: args.path, content: args.content, message: args.message });
+            else if (fn === "github_create_pull_request") output = await callGitHub("create_pull_request", { branch: args.branch, title: args.title, body: args.body });
+            else output = { error: "Unknown GitHub tool." };
+          } catch (toolError) {
+            output = { error: toolError instanceof Error ? toolError.message : "GitHub tool failed." };
+          }
+          messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(output).slice(0, 20000) });
+        }
       }
-      lastError = String(data?.error?.message || data?.message || lastError).slice(0, 500);
-      if (response.status === 401) return json({ error: "Groq rejected the saved API key. Check the GROQ_API_KEY Supabase secret." }, 401);
-      if (response.status === 429) return json({ error: "Groq rate limit reached. Please wait briefly and try again." }, 429);
-      if (![400, 404, 422, 500, 502, 503].includes(response.status)) break;
+      if (!providerFailed) {
+        lastError = "Pamela reached the tool-call limit before completing a response.";
+        break;
+      }
+      if (![400, 404, 422, 500, 502, 503].some(code => lastError.includes(String(code)))) break;
     }
     console.error("Pamela provider error:", lastError);
-    return json({ error: "Pamela could not reach an available Groq model. " + lastError }, 502);
+    return json({ error: "Pamela could not complete the request. " + lastError }, 502);
   } catch (error) {
     console.error("Pamela AI error:", error);
     return json({ error: error instanceof Error ? error.message : "Pamela request failed." }, 500);
