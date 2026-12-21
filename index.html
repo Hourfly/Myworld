@@ -226,11 +226,12 @@ html[data-theme="light"] .community-link.announcement{background:linear-gradient
 <script id="mw-live-diagnostics">
 (function(){
 if(window.__mwDiagnosticsInstalled)return;window.__mwDiagnosticsInstalled=true;
-var storeKey="myworld-live-diagnostics-v4",legacyKey="myworld-live-diagnostics-v3",issues=[],limit=80,maxAge=10*60*1000,ready=false,toast,panel,adminEmail="ugohjeremiah16@gmail.com",autoOpened=false,toastTimer=null,cleanupTimer=null;
-function persist(){try{sessionStorage.setItem(storeKey,JSON.stringify(issues.slice(-limit)));sessionStorage.removeItem(legacyKey)}catch(_){}}
+var storeKey="myworld-live-diagnostics-v5",issues=[],limit=80,maxAge=10*60*1000,ready=false,toast,panel,adminEmail="ugohjeremiah16@gmail.com",autoOpened=false,toastTimer=null,cleanupTimer=null;
+/* A full page reload starts a fresh diagnostic session: never replay errors from a previous load. */
+try{sessionStorage.removeItem("myworld-live-diagnostics-v4");sessionStorage.removeItem("myworld-live-diagnostics-v3");sessionStorage.removeItem(storeKey)}catch(_){}
+function persist(){try{sessionStorage.setItem(storeKey,JSON.stringify(issues.slice(-limit)))}catch(_){}}
 function safe(v){try{return String(v==null?"":v)}catch(_){return "[unavailable]"}}
 function prune(){var cutoff=Date.now()-maxAge,before=issues.length;issues=issues.filter(function(x){return x&&Number(x.time)>=cutoff});if(issues.length!==before)persist();return before!==issues.length}
-try{var raw=sessionStorage.getItem(storeKey);if(!raw)raw=sessionStorage.getItem(legacyKey);issues=JSON.parse(raw||"[]");if(!Array.isArray(issues))issues=[];prune();issues=issues.slice(-limit)}catch(_){issues=[]}
 var adminVerified=false;function isAdmin(){if(adminVerified)return true;try{var raw=localStorage.getItem("sb-wjffjcaloydlkcuxychf-auth-token");if(!raw)return false;var s=JSON.parse(raw);return String(s&&s.user&&s.user.email||"").toLowerCase()===adminEmail}catch(_){return false}}
 function esc(s){return safe(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function report(){prune();return ["MYWORLD LIVE DIAGNOSTICS","Captured: "+new Date().toISOString(),"Page: "+location.href.split("?")[0]+location.hash,"Browser: "+navigator.userAgent,"Online: "+navigator.onLine,"Issues: "+issues.length,"",issues.map(function(x,i){return (i+1)+". ["+x.type+"] "+new Date(x.time).toISOString()+"\n"+x.message+"\n"+x.detail+"\nPage: "+x.page}).join("\n\n---\n\n")].join("\n")}
