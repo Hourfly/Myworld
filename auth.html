@@ -125,6 +125,7 @@ $('googleBtn').addEventListener('click',()=>{
 });
 $('whatsappBtn').addEventListener('click',()=>notify('WhatsApp verification is not connected yet. It needs a WhatsApp OTP provider and credentials before this button can send a real code.'));
 (async()=>{try{const oauthReturn=readHashSession();if(oauthReturn)authDiag('Google OAuth callback','Access and refresh tokens received from redirect');const s=await getSession();if(s){const referral=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);if(oauthReturn&&referral.length>=8){try{await fetch(SUPABASE_URL+'/functions/v1/myworld-services',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'affiliate-attach-referral',referral_code:referral})})}catch(e){console.warn('Referral attribution could not be confirmed',e)}}authDiag('Session validation','Stored session validated; opening dashboard');location.replace('index.html');}}catch(err){authDiag('Authentication callback/session failure',err.message,err.stack||'');notify(err.message);showAuthDiagnostics();}})();
+if(localStorage.getItem(AUTH_DIAG_KEY))showAuthDiagnostics();
 
 </script>
 </body>
