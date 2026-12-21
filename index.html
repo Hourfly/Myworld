@@ -2391,6 +2391,11 @@ function lbOrderCard(o,admin=false){
 async function lbLoadOrders(){const host=$('lbMyOrders');try{const rows=await lbRequest('/rest/v1/lovebox_orders?select=*&order=created_at.desc&limit=20');host.innerHTML=rows.length?rows.map(o=>lbOrderCard(o)).join(''):'<div class="lb-empty">No gift requests yet. Your orders will appear here.</div>'}catch(e){host.innerHTML='<div class="lb-empty">Sign in to view your gift orders.</div>'}}
 async function lbLoadPendingImports(){
  const host=$('lbPendingImports');if(!host||!lbIsAdmin())return;
+ if(!host.dataset.handlers){host.dataset.handlers='1';host.addEventListener('click',async e=>{
+  const a=e.target.closest('[data-lb-approve]'),r=e.target.closest('[data-lb-reject]'),b=a||r;if(!b)return;
+  b.disabled=true;try{if(a)await lbRequest('/rest/v1/lovebox_products?id=eq.'+encodeURIComponent(a.dataset.lbApprove),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({active:true})});else await lbRequest('/rest/v1/lovebox_products?id=eq.'+encodeURIComponent(r.dataset.lbReject),{method:'DELETE'});await lbLoadPendingImports();await lbLoadProducts()}catch(err){alert(err.message);b.disabled=false}
+ });}
+ const refresh=$('lbPendingRefresh');if(refresh&&!refresh.dataset.bound){refresh.dataset.bound='1';refresh.addEventListener('click',lbLoadPendingImports);}
  try{const rows=await lbRequest('/rest/v1/lovebox_products?select=*&active=eq.false&order=created_at.desc&limit=100');
  host.innerHTML=rows.length?rows.map(p=>'<article class="lb-order-card"><div class="lb-order-top"><strong>'+lbEsc(p.title)+'</strong><span class="lb-order-status">PENDING APPROVAL</span></div><p>'+lbEsc(p.category)+' · '+lbMoney(p.price_kobo)+' · '+lbEsc(p.source||'supplier')+'</p>'+(p.image_url?'<img src="'+lbSafeImage(p.image_url)+'" alt="" style="width:88px;height:88px;object-fit:cover;border-radius:12px">':'')+'<div class="lb-pay-actions"><button type="button" data-lb-approve="'+p.id+'">Approve & publish</button><button type="button" data-lb-reject="'+p.id+'">Reject</button></div></article>').join(''):'<div class="lb-empty">No products awaiting approval. Run automatic discovery or search Etsy.</div>';
  }catch(e){host.innerHTML='<div class="lb-empty">'+lbEsc(e.message)+'</div>'}
