@@ -46,7 +46,7 @@ textarea:focus{border-color:var(--mint);box-shadow:0 0 0 3px #45d6b022}
  const $=id=>document.getElementById(id),messages=$('messages'),form=$('form'),prompt=$('prompt'),send=$('send');
  let history=[];
  const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function render(){messages.innerHTML=history.map(m=>'<div class="msg '+(m.role==='user'?'user':'ai')+'"><small>'+(m.role==='user'?'YOU':'PAMELA')+'</small>'+escapeHtml(m.content)+(m.role==='assistant'&&m.provider&&m.model?'<small class="provider-meta">VERIFIED BY SERVER · '+escapeHtml(m.provider)+' · '+escapeHtml(m.model)+(m.fallback_used?' · BACKUP PROVIDER':'')+'</small>':'')+'</div>').join('');messages.scrollTop=messages.scrollHeight}
+ function render(){messages.innerHTML=history.map(m=>'<div class="msg '+(m.role==='user'?'user':'ai')+'"><small>'+(m.role==='user'?'YOU':'PAMELA')+'</small>'+(m.role==='assistant'&&m.provider&&m.model?'<small class="provider-meta">ACTUAL PROVIDER · SERVER VERIFIED · '+escapeHtml(m.provider)+' · '+escapeHtml(m.model)+(m.fallback_used?' · BACKUP PROVIDER USED':' · PRIMARY PROVIDER')+'</small>':'')+escapeHtml(m.content)+(m.role==='assistant'&&m.provider&&m.model?'<small class="provider-meta">Provider identity above comes from the server, not Pamela\'s generated text.</small>':'')+'</div>').join('');messages.scrollTop=messages.scrollHeight}
  try{const saved=JSON.parse(localStorage.getItem('mw-pamela-chat-v1')||'[]');if(Array.isArray(saved))history=saved.slice(-40).filter(x=>x&&['user','assistant'].includes(x.role)&&typeof x.content==='string');}catch{}
  if(history.length)render();
  function session(){try{return JSON.parse(localStorage.getItem(STORE)||'null')}catch{return null}}
