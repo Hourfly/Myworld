@@ -87,7 +87,7 @@ Be practical and direct. For development requests, begin with the implementation
       if (!endpoint.ok || result.error) throw new Error(String(result.error || "GitHub operation failed."));
       return result;
     }
-    const candidates = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+    const candidates = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile"];
     let lastError = "Groq could not complete the request.";
     let lastStatus = 0;
     for (const model of candidates) {
@@ -142,11 +142,10 @@ Be practical and direct. For development requests, begin with the implementation
         lastError = "Pamela reached the tool-call limit before completing a response.";
         break;
       }
-      if (lastStatus === 429) {
-        console.warn("Groq model rate-limited; trying next configured model:", model);
+      if ([400, 404, 422, 429, 500, 502, 503, 504].includes(lastStatus)) {
+        console.warn("Groq model unavailable or temporarily failing; trying next configured model:", model, lastStatus);
         continue;
       }
-      if ([400, 404, 422].includes(lastStatus)) continue;
       break;
     }
     console.error("Pamela provider error:", lastError);
