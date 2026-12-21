@@ -1374,6 +1374,11 @@ function openAdminRoom(id){
  document.querySelectorAll('[data-admin-room]').forEach(b=>b.classList.toggle('active',b.dataset.adminRoom===id));
  const room=adminRooms.find(r=>r[0]===id),target=$('adminRoomContent');
  if(!target||!room)return;
+ if(id==='hail-ai'){
+  target.innerHTML='<div class="mw-admin-roombar"><button type="button" class="mw-admin-back" id="mwAdminBack">&#8592; Command centre</button><span>ADMIN WORKSPACE / PAMELA AI</span></div><div class="admin-room-head"><small>MYWORLD AI DEVELOPMENT · PRIVATE OWNER ACCESS</small><h2>✦ Pamela AI</h2><p>Your collaborative AI developer for MyWorld planning, coding, debugging and technical problem-solving.</p></div><iframe src="pamela-admin.html" title="Pamela AI workspace" loading="eager" referrerpolicy="same-origin" style="display:block;width:100%;height:min(980px,calc(100vh - 190px));min-height:680px;border:0;border-radius:16px;background:#0b1422"></iframe>';
+  const back=$('mwAdminBack');if(back)back.addEventListener('click',()=>openAdminRoom('overview'));
+  return;
+ }
 
  const roomDesign=`<style id="mwAdminRoomDesign">
 #adminRoomContent{width:100%;max-width:100%;min-width:0;overflow:hidden;display:grid;gap:12px}
