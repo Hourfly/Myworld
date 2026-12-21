@@ -34,9 +34,9 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const message = String(body.message || "").trim();
     if (!message || message.length > 12000) return json({ error: "Please enter a message of 1–12,000 characters." }, 400);
-    const history = Array.isArray(body.history) ? body.history.slice(-18).map((item: any) => ({
+    const history = Array.isArray(body.history) ? body.history.slice(-8).map((item: any) => ({
       role: item?.role === "assistant" ? "assistant" : "user",
-      content: String(item?.content || "").slice(0, 12000),
+      content: String(item?.content || "").slice(0, 2500),
     })).filter((item: any) => item.content) : [];
 
     const system = `You are Pamela, the collaborative AI developer and platform assistant for MyWorld, a live digital-services website built with HTML, CSS, JavaScript, Supabase, Supabase Edge Functions, GitHub and Cloudflare Pages.
@@ -98,7 +98,7 @@ Be practical and direct. For development requests, begin with the implementation
           method: "POST",
           headers: { Authorization: "Bearer " + groqKey, "Content-Type": "application/json" },
           signal: AbortSignal.timeout(55000),
-          body: JSON.stringify({ model, temperature: 0.25, max_tokens: 5000, messages, tools: githubTools, tool_choice: "auto" }),
+          body: JSON.stringify({ model, temperature: 0.25, max_tokens: 2048, messages, tools: githubTools, tool_choice: "auto" }),
         });
         const raw = await response.text();
         let data: any = {};
@@ -135,7 +135,7 @@ Be practical and direct. For development requests, begin with the implementation
           } catch (toolError) {
             output = { error: toolError instanceof Error ? toolError.message : "GitHub tool failed." };
           }
-          messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(output).slice(0, 20000) });
+          messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(output).slice(0, 10000) });
         }
       }
       if (!providerFailed) {
