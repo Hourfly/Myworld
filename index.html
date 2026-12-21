@@ -181,6 +181,20 @@ html[data-theme="light"] .community-link.announcement{background:linear-gradient
 @keyframes communityGlow{0%,100%{transform:translateX(-12%);opacity:.35}50%{transform:translateX(12%);opacity:.9}}
 @media(prefers-reduced-motion:reduce){.community-flame,.community-link.announcement:before{animation:none}}
 
+
+/* MyWorld compact notification inbox and iPhone-style sheets */
+.notification-tabs{display:flex;gap:8px;margin:10px 0 12px}.notification-tabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 15px;border-radius:22px;font-size:12px}.notification-tabs button.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.notification-list{display:grid;gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.notification-item{display:flex;align-items:center;gap:11px;padding:11px 13px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;min-height:66px}
+.notification-item:last-child{border-bottom:0}.notification-item.unread{background:color-mix(in srgb,var(--panel) 91%,#2878ff 9%)}
+.notification-icon{width:36px;height:36px;flex:0 0 36px;border-radius:12px;font-size:17px}
+.notification-copy strong{font-size:13px}.notification-copy p{font-size:11px;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68vw}.notification-copy small{font-size:10px}
+.notification-item .notification-copy{overflow:hidden}.mw-notice-overlay{position:fixed;inset:0;z-index:99999;background:rgba(4,9,22,.38);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.mw-notice-overlay.open{opacity:1;visibility:visible}.mw-notice-sheet{width:min(100%,620px);max-height:min(82vh,760px);overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:25px 25px 0 0;padding:12px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -18px 70px #0004;transform:translateY(35px);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.mw-notice-overlay.open .mw-notice-sheet{transform:translateY(0)}.mw-notice-grabber{width:42px;height:5px;border-radius:9px;background:var(--muted);opacity:.45;margin:0 auto 16px}
+.mw-notice-head{display:flex;align-items:center;justify-content:space-between;font-size:25px}.mw-notice-head button{border:0;background:var(--soft);color:var(--text);width:34px;height:34px;border-radius:50%;font-size:22px}
+.mw-notice-sheet h2{font-size:21px;margin:7px 0 12px}.mw-notice-body{font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.mw-notice-actions{display:flex;gap:10px;margin-top:22px}.mw-notice-actions>*{flex:1}
+.mw-push-sheet{text-align:center;padding-top:26px}.mw-push-art{width:68px;height:68px;margin:4px auto 14px;display:grid;place-items:center;background:var(--soft);border-radius:22px;font-size:31px}.mw-push-sheet p{font-size:13px;color:var(--muted);line-height:1.6}.mw-push-sheet .mw-notice-actions{margin-top:22px}
 </style>
 
 <style id="mw-diagnostics-style">
@@ -364,7 +378,7 @@ var originalFetch=window.fetch;window.fetch=function(){var args=arguments;return
 </section>
 <section class="view" id="view-projects"><p class="eyebrow">YOUR WORKSPACE</p></section>
 <section class="view" id="view-inbox"><p class="eyebrow">MESSAGES</p><h1>MyWorld Chat</h1><p class="muted">One messaging room, with two separate conversation portals. Each portal keeps its own conversations and message history.</p><div class="mw-chat-portals" role="tablist" aria-label="Message categories"><button type="button" class="mw-chat-portal active" id="portalJobOffer" role="tab" aria-selected="true" aria-controls="portalJobOfferPanel"><span class="portal-symbol">💼</span><span><strong>Job Offer messages</strong><small>Employees and hiring companies</small></span></button><button type="button" class="mw-chat-portal" id="portalTracking" role="tab" aria-selected="false" aria-controls="portalTrackingPanel"><span class="portal-symbol">📦</span><span><strong>Tracking link messages</strong><small>Shipment recipients and carriers</small></span></button></div><section class="mw-chat-portal-panel active" id="portalJobOfferPanel" role="tabpanel" aria-labelledby="portalJobOffer"><div id="jobOfferInbox" class="inbox-list"><div class="panel">Loading employer messages…</div></div></section><section class="mw-chat-portal-panel" id="portalTrackingPanel" role="tabpanel" aria-labelledby="portalTracking"><div id="shipmentInbox" class="inbox-list"><div class="panel">Loading tracking conversations…</div></div></section></section></section>
-<section class="view" id="view-notifications"><p class="eyebrow">MYWORLD UPDATES</p><div class="section-heading"><div><h1>Notifications</h1><p class="muted">Your private account activity, requests, payments and shipment updates.</p></div><button class="action secondary" id="markNotificationsRead" type="button">Mark all read</button></div><div id="notificationList" class="notification-list"><div class="panel">Loading notifications…</div></div></section>
+<section class="view" id="view-notifications"><p class="eyebrow">MYWORLD UPDATES</p><div class="section-heading"><div><h1>Notifications</h1><p class="muted">Your updates, messages and account activity.</p></div><button class="action secondary" id="markNotificationsRead" type="button">Mark all read</button></div><div class="notification-tabs"><button class="active" data-notification-tab="inbox">Inbox</button><button data-notification-tab="archive">Archive</button></div><div id="notificationList" class="notification-list"><div class="panel">Loading notifications…</div></div><div class="mw-notice-overlay" id="mwNoticeOverlay" aria-hidden="true"><section class="mw-notice-sheet" role="dialog" aria-modal="true" aria-labelledby="mwNoticeTitle"><div class="mw-notice-grabber"></div><div class="mw-notice-head"><span id="mwNoticeIcon">🔔</span><button type="button" id="mwNoticeClose" aria-label="Close">×</button></div><p class="eyebrow" id="mwNoticeDate"></p><h2 id="mwNoticeTitle">Notification</h2><div id="mwNoticeBody" class="mw-notice-body"></div><div id="mwNoticeAttachments"></div><div class="mw-notice-actions"><button class="action secondary" id="mwNoticeArchive">Archive</button><button class="action secondary" id="mwNoticeDelete">Delete</button></div></section></div><div class="mw-notice-overlay" id="mwPushPrompt" aria-hidden="true"><section class="mw-notice-sheet mw-push-sheet" role="dialog" aria-modal="true"><div class="mw-notice-grabber"></div><div class="mw-push-art">🔔</div><h2>Stay in the loop</h2><p>Allow MyWorld notifications to receive important account updates, messages, offers and delivery alerts.</p><div class="mw-notice-actions"><button class="action secondary" id="mwPushLater">Not now</button><button class="action" id="mwPushAllow">Allow notifications</button></div></section></div></section>
 <section class="view" id="view-marketplace">
 <div class="lb-wrap">
  <nav class="lb-customer-rooms" aria-label="LoveBox customer rooms"><button type="button" class="lb-room-card active" data-lb-customer-room="shop"><span>🎁</span><b>Shop gifts</b><small>Browse the collection</small></button><button type="button" class="lb-room-card" data-lb-customer-room="cart"><span>🛍️</span><b>My cart</b><small>Review your selection</small></button><button type="button" class="lb-room-card" data-lb-customer-room="checkout"><span>💳</span><b>Checkout</b><small>Delivery and one payment</small></button><button type="button" class="lb-room-card" data-lb-customer-room="orders"><span>📦</span><b>My orders</b><small>Payments and tracking</small></button></nav><div class="lb-hero"><div class="lb-hero-copy"><span class="lb-kicker">A LITTLE LOVE, DELIVERED</span><h1>Make someone’s day. 💝</h1><p>Thoughtful gifts for the people who make life special — wherever they are.</p><div class="lb-hero-tags"><span>🌍 International gifting</span><span>🎁 Personal messages</span></div></div><div class="lb-hero-art" aria-hidden="true">🎀</div></div>
@@ -1034,23 +1048,55 @@ function escapeInbox(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;'
 let notificationsLoading=false,notificationRefreshTimer=null;
 function notificationDate(v){const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleString()}
 function notificationMoney(kobo){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN'}).format((Number(kobo)||0)/100)}
+
+let notificationRows=[],notificationTab='inbox',activeNotification=null;
+function notificationIcon(type){return ({wallet_topup:'💰',shipment_started:'🚚',shipment_ended:'📦',admin_message:'💬',fundsflash:'⚡',withdrawal:'🏦',affiliate:'🤝',support:'🎧',membership:'💎',order:'🛍️',gift_card:'🎁',account:'👤',spiderweb:'🕸️'})[type]||'🔔'}
+function notificationSheet(open){const el=$('mwNoticeOverlay');if(!el)return;el.classList.toggle('open',!!open);el.setAttribute('aria-hidden',String(!open));document.body.style.overflow=open?'hidden':''}
+function renderNotificationRows(){
+ const list=$('notificationList');if(!list)return;
+ const rows=notificationRows.filter(n=>notificationTab==='archive'?!!n.archived_at:!n.archived_at);
+ $('markNotificationsRead').hidden=notificationTab==='archive';
+ list.innerHTML=rows.length?rows.map(n=>'<button type="button" class="notification-item '+(!n.read_at?'unread':'')+'" data-notice-open="'+walletEsc(n.id)+'"><span class="notification-icon">'+notificationIcon(n.type)+'</span><span class="notification-copy"><strong>'+walletEsc(n.title)+'</strong><p>'+walletEsc(n.body)+'</p><small>'+walletEsc(notificationDate(n.created_at))+'</small></span>'+(!n.read_at?'<span class="notification-unread-dot"></span>':'')+'</button>').join(''):'<div class="notification-empty">'+(notificationTab==='archive'?'Your archive is empty.':'You’re all caught up. New account updates will appear here.')+'</div>';
+ document.querySelectorAll('[data-notification-tab]').forEach(b=>b.classList.toggle('active',b.dataset.notificationTab===notificationTab));
+}
+async function notificationAction(id,action){
+ const session=getStoredSession(),access=session?.access_token||token;if(!access)throw Error('Please sign in again.');
+ const r=await fetch(API+'/rest/v1/rpc/myworld_notification_set_state',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json'},body:JSON.stringify({p_id:id,p_action:action})});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.message||d.error||'Notification action failed.');
+ await loadMyNotifications();
+}
+function openNotification(id){
+ const n=notificationRows.find(x=>x.id===id);if(!n)return;activeNotification=n;
+ $('mwNoticeIcon').textContent=notificationIcon(n.type);$('mwNoticeDate').textContent=notificationDate(n.created_at);$('mwNoticeTitle').textContent=n.title||'Notification';$('mwNoticeBody').textContent=n.body||'';
+ const attachments=Array.isArray(n.data?.attachments)?n.data.attachments:[];
+ $('mwNoticeAttachments').innerHTML=attachments.map(a=>'<p><a href="'+walletEsc(a.url||'#')+'" target="_blank" rel="noopener">'+walletEsc(a.name||'Open attachment')+'</a></p>').join('');
+ $('mwNoticeArchive').textContent=n.archived_at?'Restore':'Archive';notificationSheet(true);
+ if(!n.read_at)notificationAction(n.id,'read').catch(e=>console.warn(e));
+}
 async function loadMyNotifications(){
  const list=$('notificationList');if(notificationsLoading)return;notificationsLoading=true;
  try{
   const session=getStoredSession(),access=session?.access_token||token;if(!access)throw Error('Please sign in to view notifications.');
   const r=await fetch(API+'/rest/v1/rpc/get_my_notifications',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json'},body:'{}'});
   const d=await r.json().catch(()=>[]);if(!r.ok)throw Error(d.message||d.error||'Notifications could not be loaded.');
-  const rows=Array.isArray(d)?d:[],unread=rows.filter(x=>!x.read_at).length,badge=$('notificationBadge');
+  notificationRows=Array.isArray(d)?d:[];const unread=notificationRows.filter(x=>!x.read_at&&!x.archived_at).length,badge=$('notificationBadge');
   if(badge){badge.hidden=!unread;badge.textContent=unread>9?'9+':String(unread)}
-  if(list)list.innerHTML=rows.length?rows.map(n=>{
-   const icon=({wallet_topup:'💰',shipment_started:'🚚',shipment_ended:'📦',admin_message:'💬',fundsflash:'⚡',withdrawal:'🏦',affiliate:'🤝',support:'🎧',membership:'💎',order:'🛍️',gift_card:'🎁',account:'👤',spiderweb:'🕸️'})[n.type]||'🔔';
-   let body=n.body||'';if(n.type==='wallet_topup'&&n.data?.amount_kobo)body+=' Amount: '+notificationMoney(n.data.amount_kobo)+'.';
-   return '<button type="button" class="notification-item '+(!n.read_at?'unread':'')+'" data-notification-id="'+walletEsc(n.id)+'"><span class="notification-icon">'+icon+'</span><span class="notification-copy"><strong>'+walletEsc(n.title)+'</strong><p>'+walletEsc(body)+'</p><small>'+walletEsc(notificationDate(n.created_at))+'</small></span>'+(!n.read_at?'<span class="notification-unread-dot"></span>':'')+'</button>';
-  }).join(''):'<div class="panel notification-empty">You’re all caught up. Your account requests, payments and shipment updates will appear here.</div>';
+  renderNotificationRows();
  }catch(e){if(list)list.innerHTML='<div class="panel">'+walletEsc(e.message)+'</div>'}
  finally{notificationsLoading=false}
  if(!notificationRefreshTimer)notificationRefreshTimer=setInterval(()=>{if(document.visibilityState==='visible')loadMyNotifications()},30000);
 }
+$('notificationList')?.addEventListener('click',e=>{const b=e.target.closest('[data-notice-open]');if(b)openNotification(b.dataset.noticeOpen)});
+document.querySelectorAll('[data-notification-tab]').forEach(b=>b.addEventListener('click',()=>{notificationTab=b.dataset.notificationTab;renderNotificationRows()}));
+$('mwNoticeClose')?.addEventListener('click',()=>notificationSheet(false));
+$('mwNoticeOverlay')?.addEventListener('click',e=>{if(e.target.id==='mwNoticeOverlay')notificationSheet(false)});
+$('mwNoticeArchive')?.addEventListener('click',async()=>{if(!activeNotification)return;const action=activeNotification.archived_at?'restore':'archive';try{await notificationAction(activeNotification.id,action);notificationSheet(false)}catch(e){alert(e.message)}});
+$('mwNoticeDelete')?.addEventListener('click',async()=>{if(!activeNotification)return;try{await notificationAction(activeNotification.id,'delete');notificationSheet(false)}catch(e){alert(e.message)}});
+$('markNotificationsRead')?.addEventListener('click',async()=>{const session=getStoredSession(),access=session?.access_token||token;if(!access)return;await fetch(API+'/rest/v1/user_notifications?read_at=is.null&deleted_at=is.null&archived_at=is.null',{method:'PATCH',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({read_at:new Date().toISOString()})});loadMyNotifications()});
+function maybeShowPushPrompt(){if(!('Notification'in window)||Notification.permission!=='default')return;if(localStorage.getItem('mw-push-prompt-dismissed-session')===String(Date.now()).slice(0,8))return;setTimeout(()=>{const p=$('mwPushPrompt');if(p)p.classList.add('open')},1800)}
+$('mwPushLater')?.addEventListener('click',()=>{$('mwPushPrompt').classList.remove('open');localStorage.setItem('mw-push-prompt-dismissed-session',String(Date.now()).slice(0,8))});
+$('mwPushAllow')?.addEventListener('click',()=>{const p=$('mwPushPrompt');p.classList.remove('open');$('pushNotificationsButton')?.click()});
+
 
 const membershipPlanOrder=['gold','diamond','platinum','lifetime'];let membershipBusy=false;
 function membershipMoney(kobo){return new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format((Number(kobo)||0)/100)}
