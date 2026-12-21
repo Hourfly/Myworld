@@ -63,6 +63,12 @@ const STORAGE_KEY='sb-wjffjcaloydlkcuxychf-auth-token';
 const $=id=>document.getElementById(id);
 let mode='login';
 function notify(text){$('message').textContent=text;$('message').classList.add('show')}
+const AUTH_DIAG_KEY='myworld-auth-diagnostics-v1';
+function authDiag(type,message,detail=''){try{const rows=JSON.parse(localStorage.getItem(AUTH_DIAG_KEY)||'[]');rows.push({time:new Date().toISOString(),type,message:String(message||''),detail:String(detail||''),page:location.href.split('?')[0]});localStorage.setItem(AUTH_DIAG_KEY,JSON.stringify(rows.slice(-25)))}catch(_){}}
+window.addEventListener('error',e=>authDiag('JavaScript error',e.message,e.filename+':'+e.lineno+':'+e.colno));
+window.addEventListener('unhandledrejection',e=>authDiag('Unhandled promise rejection',e.reason?.message||e.reason));
+function showAuthDiagnostics(){let rows=[];try{rows=JSON.parse(localStorage.getItem(AUTH_DIAG_KEY)||'[]')}catch(_){}const box=document.getElementById('authDiagnostics');if(box)box.remove();const panel=document.createElement('section');panel.id='authDiagnostics';panel.style.cssText='margin:14px 0;padding:13px;border:1px solid #65708b;border-radius:13px;background:#111827;color:#f2f4fa;font:12px/1.5 Inter,sans-serif';const heading=document.createElement('strong');heading.textContent='MyWorld sign-in diagnostics · '+rows.length+' issue(s)';const note=document.createElement('p');note.textContent='This report contains technical errors and browser details, not your password or sign-in code.';const report=['MYWORLD SIGN-IN DIAGNOSTICS','Captured: '+new Date().toISOString(),'Page: '+location.href,'Browser: '+navigator.userAgent,'Online: '+navigator.onLine,'Stored session: '+(!!localStorage.getItem(STORAGE_KEY)),...rows.map((x,n)=>'\n'+(n+1)+'. ['+x.type+'] '+x.time+'\n'+x.message+'\n'+x.detail+'\n'+x.page)].join('\n');const copy=document.createElement('button');copy.type='button';copy.textContent='Copy diagnostics report';copy.style.cssText='width:100%;padding:12px;border:0;border-radius:10px;background:linear-gradient(100deg,#a99bff,#4fd1c5);font-weight:800';copy.onclick=async()=>{try{await navigator.clipboard.writeText(report);copy.textContent='Report copied — paste it here'}catch(_){const ta=document.createElement('textarea');ta.value=report;panel.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();copy.textContent='Report copied — paste it here'}};panel.append(heading,note,copy);document.querySelector('.panel').appendChild(panel)}
+
 function saveSession(data){
  if(!data||!data.access_token)return false;
  const session={...data,expires_at:data.expires_at||Math.floor(Date.now()/1000)+(data.expires_in||3600)};
@@ -105,7 +111,7 @@ $('authForm').addEventListener('submit',async e=>{
    notify('Account created. Check your email to confirm your address, then sign in.');
   }else{
    data=await authRequest('/auth/v1/token?grant_type=password',{email,password});
-   if(!saveSession(data))throw new Error('Sign-in succeeded but no session was returned. Please try again.');
+   if(!saveSession(data))throw new Error('Sign-in succeeded but no session was returned. Please try again.');authDiag('Password sign-in','Session saved successfully');
    location.replace('index.html');
   }
  }catch(err){notify(err.message||'Something went wrong. Please try again.');}
@@ -115,10 +121,10 @@ $('googleBtn').addEventListener('click',()=>{
  const b=$('googleBtn');b.disabled=true;
  const referral=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);const redirect='https://myworld-4by.pages.dev/auth.html'+(referral.length>=8?'?ref='+encodeURIComponent(referral):'');
  const url=SUPABASE_URL+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(redirect)+'&apikey='+encodeURIComponent(SUPABASE_KEY);
- location.assign(url);
+ authDiag('Google OAuth','Redirecting to Google sign-in');location.assign(url);
 });
 $('whatsappBtn').addEventListener('click',()=>notify('WhatsApp verification is not connected yet. It needs a WhatsApp OTP provider and credentials before this button can send a real code.'));
-(async()=>{try{const oauthReturn=readHashSession();const s=await getSession();if(s){const referral=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);if(oauthReturn&&referral.length>=8){try{await fetch(SUPABASE_URL+'/functions/v1/myworld-services',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'affiliate-attach-referral',referral_code:referral})})}catch(e){console.warn('Referral attribution could not be confirmed',e)}}location.replace('index.html');}}catch(err){localStorage.removeItem(STORAGE_KEY);notify(err.message);}})();
+(async()=>{try{const oauthReturn=readHashSession();if(oauthReturn)authDiag('Google OAuth callback','Access and refresh tokens received from redirect');const s=await getSession();if(s){const referral=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);if(oauthReturn&&referral.length>=8){try{await fetch(SUPABASE_URL+'/functions/v1/myworld-services',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'affiliate-attach-referral',referral_code:referral})})}catch(e){console.warn('Referral attribution could not be confirmed',e)}}authDiag('Session validation','Stored session validated; opening dashboard');location.replace('index.html');}}catch(err){authDiag('Authentication callback/session failure',err.message,err.stack||'');notify(err.message);showAuthDiagnostics();}})();
 
 </script>
 </body>
