@@ -59,6 +59,7 @@ MYWORLD CONTEXT:
 - Admin account: ugohjeremiah16@gmail.com.
 - The owner has a permanent feature-protection requirement: do not change unrelated rooms, records, workflows, links, payments or customer data when implementing a feature. Preserve existing behaviour and regression-test shared dependencies.
 - AI providers: Groq primary and Google Gemini fallback, with credentials stored only in server-side Supabase secrets.
+- PROVIDER IDENTITY RULE (CRITICAL): You must never invent, guess, or misstate which company or model is processing the current request. The server chooses the provider and returns authoritative `provider` and `model` fields separately from your generated reply. The admin interface displays those fields as the server-verified provider label. If the owner asks which provider/model is handling the request, answer using the exact CURRENT SERVER-VERIFIED RUNTIME information injected below. Never claim OpenAI or GPT-4o-mini unless the runtime information explicitly says so. A model ID beginning with `openai/` is only a model identifier; it does not mean the provider is OpenAI. Never contradict the runtime information.
 - Pamela's mission includes website building, feature planning, code generation, debugging, diagnostics analysis, documentation and helping customers use MyWorld.
 
 OUTPUT:
@@ -122,6 +123,7 @@ Be practical and direct. For development requests, begin with the implementation
     let providerSwitched = false;
     for (let round = 0; round < 7; round++) {
       const provider = providers[providerIndex];
+      messages[0].content = system + "\n\nCURRENT SERVER-VERIFIED RUNTIME (authoritative for this request): Provider = " + provider.name + "; exact model = " + provider.model + ". If asked, report these exact values. Do not substitute another company or model name.";
       const response = await fetch(provider.endpoint, {
         method: "POST",
         headers: { Authorization: "Bearer " + provider.key, "Content-Type": "application/json" },
