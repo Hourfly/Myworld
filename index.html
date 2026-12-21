@@ -266,9 +266,10 @@ var originalFetch=window.fetch;window.fetch=function(){var args=arguments;return
 <link rel="stylesheet" href="/projects.css">
 
 <style id="pm-social-import-styles">.pm-social-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 16px}.pm-social-option{display:flex;align-items:center;gap:7px;padding:9px 6px;border:1px solid #d8dee8;border-radius:12px;background:#fff;color:#172033;font-weight:700;font-size:12px}.pm-social-option b{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#eef1f5;font-size:16px}.pm-social-option.active{border:2px solid #078a78;background:#e8f6f2}.pm-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.pm-preview-tile{display:flex;flex-direction:column;gap:6px;border:1px solid #dce2ea;border-radius:12px;padding:8px}.pm-preview-tile img{display:block;width:100%;height:170px;object-fit:contain;border-radius:8px;background:#edf0f4}.pm-preview-tile.pm-image-error img{opacity:.25}.pm-preview-tile.pm-image-error:after{content:"Preview failed to load";font-size:11px;color:#b42318}.pm-preview-tile input{width:20px;min-height:20px}.pm-fetching:before{content:"";display:inline-block;width:13px;height:13px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:pms .7s linear infinite;margin-right:8px;vertical-align:-2px}@keyframes pms{to{transform:rotate(360deg)}}@media(min-width:640px){.pm-preview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>
-<style id="mw-pamela-native-room-style">
-body.mw-pamela-room-open{overflow:hidden!important}body.mw-pamela-room-open .bottom-nav{display:none!important}body.mw-pamela-room-open #adminRoomContent{position:fixed!important;inset:0!important;z-index:80!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;padding:0!important;margin:0!important;background:#0b1422!important;display:block!important}body.mw-pamela-room-open #menuPageContent{padding:0!important;margin:0!important}
-.mw-pamela-native-shell{height:100%;width:100%;display:flex;flex-direction:column;background:#0b1422}.mw-pamela-native-top{height:42px;flex:0 0 42px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#0b1422;border-bottom:1px solid #203349;color:#dbe9f7}.mw-pamela-exit{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:#b8c9da;font-size:11px;padding:6px 4px}.mw-pamela-exit svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.mw-pamela-native-label{margin-left:auto;color:#6ddfc2;font-size:9px;font-weight:900;letter-spacing:1.5px}.mw-pamela-native-shell iframe{display:block;flex:1 1 auto;width:100%;height:calc(100% - 42px);min-height:0;border:0;border-radius:0;background:#0b1422}
+<style id="mw-pamela-room-integration">
+#adminRoomContent .mw-pamela-room-frame{width:100%;height:calc(100dvh - 205px);min-height:540px;max-height:900px;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 10px 32px rgba(20,30,55,.08)}
+#adminRoomContent .mw-pamela-room-frame iframe{display:block;width:100%;height:100%;border:0;background:var(--page)}
+@media(max-width:600px){#adminRoomContent .mw-pamela-room-frame{height:calc(100dvh - 205px);min-height:500px;border-radius:16px}}
 </style></head>
 <body>
 <div class="app">
@@ -1378,9 +1379,7 @@ function openAdminRoom(id){
  const room=adminRooms.find(r=>r[0]===id),target=$('adminRoomContent');
  if(!target||!room)return;
  if(id==='hail-ai'){
-  document.body.classList.add('mw-pamela-room-open');
-  target.innerHTML='<div class="mw-pamela-native-shell"><div class="mw-pamela-native-top"><button type="button" class="mw-pamela-exit" id="mwAdminBack" aria-label="Back to admin workspace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg><span>Admin workspace</span></button><span class="mw-pamela-native-label">PAMELA AI</span></div><iframe src="pamela-admin.html" title="Pamela AI workspace" loading="eager" referrerpolicy="same-origin"></iframe></div>';
-  const back=$('mwAdminBack');if(back)back.addEventListener('click',()=>{document.body.classList.remove('mw-pamela-room-open');openAdminRoom('overview')});
+  target.innerHTML='<section class="mw-pamela-room-frame" aria-label="Pamela AI"><iframe src="pamela-admin.html" title="Pamela AI workspace" loading="eager" referrerpolicy="same-origin"></iframe></section>';
   return;
  }
 
