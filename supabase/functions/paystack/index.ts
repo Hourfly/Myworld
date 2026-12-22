@@ -233,7 +233,7 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Payment could not be applied." }, 500);
       }
 
-      if (String(paymentIntent?.metadata?.purpose || "").startsWith("projects_")) {
+      if (String(paymentIntent?.metadata?.purpose || "").startsWith("projects_") || String(paymentIntent?.metadata?.purpose || "").startsWith("link_ads_")) {
         try {
           const result = await applyProjectsPayment(admin, paymentIntent, data);
           return json({ received:true, projects:result });
