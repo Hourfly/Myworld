@@ -27,8 +27,9 @@ label{color:var(--muted)}
 .btn.alt{background:var(--bg);color:var(--txt);border:1px solid var(--line)}
 .item,.job{background:var(--panel);border-color:var(--line)}
 .mw-bottom-nav{position:fixed;z-index:20;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,1000px);display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:7px 12px calc(7px + env(safe-area-inset-bottom));border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;background:color-mix(in srgb,var(--panel) 95%,transparent);backdrop-filter:blur(18px)}
-.mw-bottom-nav a{min-width:0;min-height:48px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;border:0;border-radius:13px;background:transparent;color:var(--muted);font-size:10px;font-weight:650;text-decoration:none}
-.mw-bottom-nav .nav-icon{font-size:18px;line-height:1}
+.mw-bottom-nav .tab{min-width:0;min-height:52px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;border:0;border-radius:13px;background:transparent;color:var(--muted);font-size:10px;font-weight:650;text-decoration:none}
+.mw-bottom-nav .tab svg{width:20px;height:20px}.mw-bottom-nav .tab.active{background:#252E4B;color:var(--txt)}
+html[data-theme="light"] .mw-bottom-nav .tab.active{background:#E8EAF8}
 html[data-public="true"] .mw-topbar,html[data-public="true"] .mw-bottom-nav{display:none!important}
 html[data-public="true"] .shell{padding:24px 17px 70px}
 @media(max-width:560px){.mw-topbar{min-height:62px;padding-left:10px;padding-right:10px;gap:8px}.mw-topbar .mw-brand img{width:135px;max-width:35vw}.mw-topbar .mw-room-label{font-size:9px;letter-spacing:.6px}.shell{padding:18px 13px calc(94px + env(safe-area-inset-bottom))}.hero{padding:23px 19px}}
@@ -39,7 +40,7 @@ html[data-public="true"] .shell{padding:24px 17px 70px}
 <a class="mw-brand" href="/index.html#home" aria-label="MyWorld home"><img class="mw-logo-dark" src="/assets/myworld-logo-dark.svg" alt="MyWorld"><img class="mw-logo-light" src="/assets/myworld-logo.svg" alt="MyWorld"></a>
 <span class="mw-room-label">LINK ADS POSTER</span>
 <a class="mw-action" href="/index.html#notifications" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a>
-<a class="mw-action" href="/index.html#menu-admin" aria-label="Open MyWorld menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a>
+<a class="mw-action" href="/index.html#settings" aria-label="Open MyWorld settings"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a>
 </header>
 <main class="shell"><section id="intro"><section class="hero"><div class="mark">PROFESSIONAL EMPLOYER PROFILES</div><h1>One trusted profile.<br>Every opportunity.</h1><p class="intro-copy">Create a permanent employer profile, publish reviewed vacancies and give applicants a clear way to contact you. Profiles become public only after MyWorld administrator approval.</p></section><div class="card ambient"><h2>Build your employer identity</h2><p class="muted">For employers, recruitment agencies, business owners, HR managers and independent professional recruiters.</p><div class="actions"><button class="btn" id="start">Create / manage my profile</button><button class="btn alt" id="viewPublic">Open a public profile link</button></div><p class="small">You need to sign in to MyWorld to register or manage an employer profile.</p></div></section>
 <section id="authNotice" class="card hidden"><h2>Sign in required</h2><p class="muted">Sign in to your MyWorld account first, then return here to continue.</p><button class="btn" onclick="location.href='/auth.html'">Open MyWorld sign in</button></section>
@@ -52,12 +53,12 @@ html[data-public="true"] .shell{padding:24px 17px 70px}
 <div id="admin" class="hidden"><div class="mark">ADMIN WORKSPACE</div><h2>Employer and vacancy review</h2><div class="actions"><button class="btn alt" id="reloadAdmin">Refresh review queue</button></div><div id="adminQueue" class="list"></div><div class="card"><h3>Applicant complaints · Pamela AI intake</h3><div id="complaintQueue" class="list"></div></div></div></section>
 <section id="public" class="hidden"><div id="publicProfile"></div></section>
 </main>
-<nav class="mw-bottom-nav" aria-label="MyWorld navigation">
-<a href="/index.html#home"><span class="nav-icon">⌂</span><span>Home</span></a>
-<a href="/index.html#inbox"><span class="nav-icon">✉</span><span>Inbox</span></a>
-<a href="/index.html#wallet"><span class="nav-icon">◉</span><span>Wallet</span></a>
-<a href="/index.html#notifications"><span class="nav-icon">♧</span><span>Alerts</span></a>
-<a href="/index.html#menu-admin"><span class="nav-icon">☰</span><span>Menu</span></a>
+<nav class="mw-bottom-nav" aria-label="Main navigation">
+<a class="tab active" href="/index.html#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Home</span></a>
+<a class="tab" href="/index.html#projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>PINSDOWN</span></a>
+<a class="tab" href="/index.html#inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m4 6 8 7 8-7"/></svg><span>Inbox</span></a>
+<a class="tab" href="/index.html#marketplace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18l-1.5-5h-15L3 9Z"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg><span>LoveBox</span></a>
+<a class="tab" href="/index.html#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 1-14 0 7 7 0 0 1 14 0"/></svg><span>Settings</span></a>
 </nav>
 <script>
 const API='https://wjffjcaloydlkcuxychf.supabase.co',KEY='sb_publishable_sFkmhaGDNPfyyMMs5tiagQ_RBCZAOUB',STORE='sb-wjffjcaloydlkcuxychf-auth-token',ADMIN='ugohjeremiah16@gmail.com';
