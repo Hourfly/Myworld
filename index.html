@@ -197,10 +197,6 @@ html[data-theme="light"] .community-link.announcement{background:linear-gradient
 .mw-notice-sheet h2{font-size:21px;margin:7px 0 12px}.mw-notice-body{font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.mw-notice-actions{display:flex;gap:10px;margin-top:22px}.mw-notice-actions>*{flex:1}
 .mw-push-sheet{text-align:center;padding-top:26px}.mw-push-art{width:68px;height:68px;margin:4px auto 14px;display:grid;place-items:center;background:var(--soft);border-radius:22px;font-size:31px}.mw-push-sheet p{font-size:13px;color:var(--muted);line-height:1.6}.mw-push-sheet .mw-notice-actions{margin-top:22px}
 
-/* LINK ADS POSTER uses the same compact native room heading and back control. */
-.linkads-heading{display:flex;align-items:center;gap:13px;margin-bottom:12px}
-.linkads-heading h1{margin:0;font-size:clamp(20px,3vw,27px)}
-.linkads-back{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:13px;padding:10px 14px;font:600 13px inherit;min-height:42px;white-space:nowrap}
 </style>
 
 <style id="mw-diagnostics-style">
@@ -322,7 +318,6 @@ var originalFetch=window.fetch;window.fetch=function(){var args=arguments,method
 <div class="rooms" id="roomGrid">
 <a class="room searchable" href="fly-abroad.html" data-search="fly abroad flights documents journeys travel"><span class="room-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m2 16 20-5-20-5 4 5-4 5Z"/><path d="m6 11-2 8 6-6"/></svg></span><h3>Fly Abroad</h3><p>Flight journeys & simulation</p><span class="status-tag">OPEN ROOM</span></a>
 <a class="room searchable" href="#job-offer" data-search="job offer hiring manager employer employee profile hiring team applicant messages workforce"><span class="room-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/></svg></span><h3>Job Offer</h3><p>Employer workspace & employee profiles</p><span class="status-tag">OPEN STUDIO</span></a>
-<a class="room searchable" href="#link-ads-poster" data-search="link ads poster employer profile recruitment agency business owner hr manager vacancies job listings employer verification complaint assistance"><span class="room-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6M7 17h3M16 14l2 2 3-4"/></svg></span><h3>LINK ADS POSTER</h3><p>Employer identity & reviewed vacancies</p><span class="status-tag">NEW STUDIO</span></a>
 <a class="room searchable" href="#link-scan" data-search="link scan biometric face verification applicant identity liveness employer"><span class="room-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="10" r="3"/><path d="M7 19c.8-2.5 2.4-3.7 5-3.7s4.2 1.2 5 3.7M7 6h.01M17 6h.01"/></svg></span><h3>Link Scan</h3><p>Applicant biometric verification</p><span class="status-tag">NEW ROOM</span></a>
 <a class="room searchable" href="2nd-identity.html" data-search="2nd identity fictional identity persona generator country gender occupation fictional company email character profile"><span class="room-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.1-5.3 7-5.3s6.2 1.8 7 5.3"/><path d="M18.5 4.5 20 3m0 4V3h-4"/></svg></span><h3>2ND Identity</h3><p>Fictional identity generator</p><span class="status-tag">OPEN STUDIO</span></a>
 <a class="room searchable" href="#verify-id" data-search="verify id identity card document upload approval trusted verification"><span class="room-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M5.8 16c.5-1.8 1.6-2.7 3.2-2.7 1.2 0 2.1.5 2.7 1.6M14 9h4M14 13h4M14 16h3"/></svg></span><h3>Verify ID</h3><p>Secure identity document review</p><span class="status-tag">OPEN</span></a>
@@ -350,7 +345,6 @@ var originalFetch=window.fetch;window.fetch=function(){var args=arguments,method
 </section>
 <section class="view" id="view-link-scan"><div class="section-heading"><div><button class="action secondary" type="button" onclick="location.hash='#home'">&#8592; Back</button><p class="eyebrow" style="margin-top:12px">MYWORLD WORKSPACE</p><h1>Link Scan</h1><p class="muted">Applicant verification and review links.</p></div></div><iframe id="linkScanRoomFrame" title="MyWorld Link Scan room" src="/link-scan.html?embedded=1" loading="lazy" style="display:block;width:100%;height:calc(100dvh - 235px);min-height:720px;border:0;border-radius:18px;background:transparent;overflow:auto"></iframe></section>
 <section class="view" id="view-job-offer"><div class="section-heading"><div><p class="eyebrow">MYWORLD WORKSPACE</p><h1>Job Offer</h1><p class="muted">Employer profiles and employee conversations, inside MyWorld.</p></div></div><iframe id="jobOfferRoomFrame" title="MyWorld Job Offer room" src="/job-offer.html?embedded=1&build=20261204-company-plans" loading="lazy" style="display:block;width:100%;height:calc(100dvh - 205px);min-height:620px;border:0;border-radius:18px;background:transparent;overflow:auto"></iframe></section>
-<section class="view" id="view-link-ads-poster"><div class="section-heading linkads-heading"><button type="button" class="linkads-back" onclick="location.hash='#home'" aria-label="Back to MyWorld home">← Back</button><div><p class="eyebrow">MYWORLD WORKSPACE</p><h1>LINK ADS POSTER</h1></div></div><iframe id="linkAdsPosterRoomFrame" title="MyWorld LINK ADS POSTER room" src="/link-ads-poster.html?embedded=1" loading="eager" fetchpriority="high" style="display:block;width:100%;height:calc(100dvh - 155px);min-height:620px;border:0;background:transparent;overflow:auto"></iframe></section>
 </section>
 <section class="view" id="view-verify-id">
 <style>
@@ -478,13 +472,13 @@ var originalFetch=window.fetch;window.fetch=function(){var args=arguments,method
 const API='https://wjffjcaloydlkcuxychf.supabase.co',KEY='sb_publishable_sFkmhaGDNPfyyMMs5tiagQ_RBCZAOUB',STORE='sb-wjffjcaloydlkcuxychf-auth-token';
 window.MYWORLD_CONFIG={API,KEY};
 const $=id=>document.getElementById(id);let token='';
-function applyPrefs(){if(!localStorage.getItem('myworld-theme-fix-v1')){localStorage.setItem('myworld-theme','light');localStorage.setItem('myworld-theme-fix-v1','1')}const theme=localStorage.getItem('myworld-theme')||'light',size=localStorage.getItem('myworld-text-size')||'normal';document.documentElement.dataset.theme=theme;document.documentElement.style.fontSize=size==='large'?'17px':size==='xlarge'?'19px':'16px';document.dispatchEvent(new Event('myworld:themechange'));const linkAdsFrame=document.getElementById('linkAdsPosterRoomFrame');if(linkAdsFrame?.contentWindow)linkAdsFrame.contentWindow.postMessage({type:'MYWORLD_THEME',theme},location.origin);if($('theme'))$('theme').value=theme;if($('textSize'))$('textSize').value=size}
+function applyPrefs(){if(!localStorage.getItem('myworld-theme-fix-v1')){localStorage.setItem('myworld-theme','light');localStorage.setItem('myworld-theme-fix-v1','1')}const theme=localStorage.getItem('myworld-theme')||'light',size=localStorage.getItem('myworld-text-size')||'normal';document.documentElement.dataset.theme=theme;document.documentElement.style.fontSize=size==='large'?'17px':size==='xlarge'?'19px':'16px';document.dispatchEvent(new Event('myworld:themechange'));if($('theme'))$('theme').value=theme;if($('textSize'))$('textSize').value=size}
 applyPrefs();
 let currentUserEmail='',authReady=false;const ADMIN_EMAIL='ugohjeremiah16@gmail.com';
 let myWorldFeatureFlags=null,featureSyncBusy=false;
 function updateComingSoonRoomAccess(){const admin=authReady&&currentUserEmail===ADMIN_EMAIL;document.querySelectorAll('[data-coming-soon]').forEach(room=>{room.setAttribute('aria-disabled',admin?'false':'true');room.tabIndex=admin?0:-1;room.title=admin?'Administrator preview access':'Coming soon — available to users when launched'})}
 document.addEventListener('click',e=>{const room=e.target?.closest?.('[data-coming-soon]');if(room&&!(authReady&&currentUserEmail===ADMIN_EMAIL)){e.preventDefault();e.stopPropagation()}},true);
-function navigate(){const route=(location.hash||'#home').slice(1);const valid=['home','projects','inbox','notifications','marketplace','settings','job-offer','link-scan','verify-id','link-ads-poster'];const requestedAdmin=route==='menu-admin';if(requestedAdmin&&authReady&&currentUserEmail!==ADMIN_EMAIL){location.hash='#home';return}const isMenu=route.startsWith('menu-')&&!!menuPages[route.slice(5)]&&(!requestedAdmin||!authReady||currentUserEmail===ADMIN_EMAIL);const active=valid.includes(route)?route:(isMenu?'menu-page':'home');document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+active));if(isMenu){renderMenuPage(route.slice(5));}document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.route===active));window.scrollTo(0,0);if(active==='settings')applyPrefs();if(active==='verify-id')loadVerifyId();if(active==='inbox')loadShipmentInbox();if(active==='notifications')loadMyNotifications();if(active==='home')loadHomeWalletBalance();refreshMyWorldFeatureFlags()}
+function navigate(){const route=(location.hash||'#home').slice(1);const valid=['home','projects','inbox','notifications','marketplace','settings','job-offer','link-scan','verify-id'];const requestedAdmin=route==='menu-admin';if(requestedAdmin&&authReady&&currentUserEmail!==ADMIN_EMAIL){location.hash='#home';return}const isMenu=route.startsWith('menu-')&&!!menuPages[route.slice(5)]&&(!requestedAdmin||!authReady||currentUserEmail===ADMIN_EMAIL);const active=valid.includes(route)?route:(isMenu?'menu-page':'home');document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+active));if(isMenu){renderMenuPage(route.slice(5));}document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.route===active));window.scrollTo(0,0);if(active==='settings')applyPrefs();if(active==='verify-id')loadVerifyId();if(active==='inbox')loadShipmentInbox();if(active==='notifications')loadMyNotifications();if(active==='home')loadHomeWalletBalance();refreshMyWorldFeatureFlags()}
 
 const menuPages={
 social:["My Social","Discover digital accounts and services from MyWorld. Browse listings, preview available profiles and purchase securely with your Naira wallet or Paystack.",["Search email, social, streaming and VPN listings","Review listing details before buying","Your purchases are delivered privately after payment"]],
@@ -1310,7 +1304,6 @@ const adminRooms=[
  ['affiliates','Affiliate Management','🤝','Manage affiliate earnings and approve Paystack payouts'],
  ['admin-applications','Admin Applications','📝','Review staff and moderator applications'],
  ['job-offer','Job Offer Administration','💼','Review employer access requests and manage Job Offer settings'],
- ['link-ads','Link ADS Poster','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h8M8 12h5M8 16h8"/><path d="m15 11 2 2 3-4"/></svg>','Manage employer posters, company verification, vacancies and applicant reports'],
  ['users','User Management','👥','Find and manage MyWorld accounts'],
  ['tracking','Live Tracking','📍','Shipment operations workspace'],
  ['fly-abroad','Fly Abroad','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 16 20-5-20-5 4 5-4 5Z"/><path d="m6 11-2 8 6-6"/></svg>','Travel and flight simulation operations'],
@@ -1362,7 +1355,7 @@ function renderAdminDashboard(){
   ['Customer care & people','🎧',[ 'support-queue','users','admin-applications','notifications']],
   ['Money & payments','💳',['wallet','withdrawals','affiliates','memberships']],
   ['Marketplace & logistics','📦',['tracking','gift-cards','gift-rates','gift-submissions']],
-  ['Platform & products','🧩',['features','api','fly-abroad','identify','hail-ai','business-chat','social','spiderweb','projects','nextotp','lovebox','link-ads','auto-reporter']],
+  ['Platform & products','🧩',['features','api','fly-abroad','identify','hail-ai','business-chat','social','spiderweb','projects','nextotp','lovebox','auto-reporter']],
   ['Security & oversight','🛡️',['link-scan','verify-id','audit']]
  ];
  const directory=$('mwAdminDirectory');
@@ -1619,10 +1612,6 @@ c.messages.forEach((m,i)=>{const row=document.createElement('div');row.className
  if(mwAdminLiveTimer){clearInterval(mwAdminLiveTimer);mwAdminLiveTimer=null;}
  target.onclick=e=>{if(e.target.closest('#mwAdminBack'))openAdminRoom('overview')};
 
- if(id==='link-ads'){
-  target.innerHTML=head+'<section class="panel" style="padding:0;overflow:hidden;border:0;background:transparent;box-shadow:none"><iframe title="Link ADS administrator dashboard" src="/link-ads-poster.html?admin=1&embedded=1" style="display:block;width:100%;height:1800px;max-width:100%;border:0;border-radius:16px;background:transparent" loading="eager" referrerpolicy="same-origin"></iframe></section>';
-  return;
- }
  if(id==='verify-id'){
   target.innerHTML=head+`
    <section class="panel"><div class="section-heading"><div><h2>Identity document review queue</h2><p class="admin-hint">Private submissions. Open each document securely, inspect its details, then approve or decline.</p></div><button class="action" id="vidAdminRefresh" type="button">↻ Refresh</button></div>
