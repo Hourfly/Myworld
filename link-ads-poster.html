@@ -80,6 +80,26 @@ html[data-embedded="true"] input,html[data-embedded="true"] textarea,html[data-e
 html[data-embedded="true"] label{color:var(--muted)}
 html[data-embedded="true"] .item,html[data-embedded="true"] .job{background:var(--panel);border-color:var(--line)}
 @media(max-width:560px){html[data-embedded="true"] .shell{padding:0 2px 24px}html[data-embedded="true"] .hero{padding:17px}html[data-embedded="true"] .card{padding:16px}}
+
+/* Native embedded presentation: no dark nested canvas, no promotional landing-page styling. */
+html[data-embedded="true"],html[data-embedded="true"] body{background:transparent!important;color:var(--txt)}
+html[data-embedded="true"]{--bg:#F3F5FB;--panel:#FFFFFF;--line:#DCE2EF;--txt:#172033;--muted:#65718A;--mint:#168F83;--violet:#7865D8;color-scheme:light}
+html[data-embedded="true"][data-theme="dark"]{--bg:#0A0D1A;--panel:#141A2E;--line:#252D47;--txt:#F2F4FA;--muted:#A3ABC2;--mint:#4FD1C5;--violet:#A99BFF;color-scheme:dark}
+html[data-embedded="true"] body{min-height:0;background:transparent!important;font-family:inherit}
+html[data-embedded="true"] .shell{max-width:100%;padding:0 0 28px;margin:0}
+html[data-embedded="true"] #intro{padding:0;margin:0}
+html[data-embedded="true"] .intro-card{margin:0 0 14px;padding:20px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+html[data-embedded="true"] .intro-card h1{font-size:24px;letter-spacing:-.6px;margin:7px 0}
+html[data-embedded="true"] .intro-card .intro-copy{font-size:13px;color:var(--muted);margin:0 0 15px}
+html[data-embedded="true"] .card{background:var(--panel)!important;color:var(--txt);border:1px solid var(--line);border-radius:16px;box-shadow:none;backdrop-filter:none}
+html[data-embedded="true"] .hero{display:none!important}
+html[data-embedded="true"] .card h2,html[data-embedded="true"] h1,html[data-embedded="true"] h2,html[data-embedded="true"] h3{color:var(--txt)}
+html[data-embedded="true"] .muted,html[data-embedded="true"] .small,html[data-embedded="true"] label{color:var(--muted)}
+html[data-embedded="true"] input,html[data-embedded="true"] textarea,html[data-embedded="true"] select{background:var(--bg);color:var(--txt);border-color:var(--line)}
+html[data-embedded="true"] .btn.alt{background:var(--bg);color:var(--txt);border:1px solid var(--line)}
+html[data-embedded="true"] .step-back{margin:0 0 13px;padding:9px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--txt);font-weight:700}
+html[data-embedded="true"] .mw-topbar,html[data-embedded="true"] .mw-bottom-nav{display:none!important}
+@media(max-width:560px){html[data-embedded="true"] .shell{padding:0 1px 20px}html[data-embedded="true"] .intro-card{padding:17px}}
 </style></head><body>
 <header class="mw-topbar" id="mwTopbar">
 <a class="mw-back" href="/index.html#home" aria-label="Back to MyWorld home"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h11"/></svg></a>
@@ -88,9 +108,9 @@ html[data-embedded="true"] .item,html[data-embedded="true"] .job{background:var(
 <a class="mw-action" href="/index.html#notifications" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a>
 <a class="mw-action" href="/index.html#settings" aria-label="Open MyWorld settings"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a>
 </header>
-<main class="shell"><section id="intro"><section class="hero"><div class="mark">PROFESSIONAL EMPLOYER PROFILES</div><h1>One trusted profile.<br>Every opportunity.</h1><p class="intro-copy">Create a permanent employer profile, publish reviewed vacancies and give applicants a clear way to contact you. Profiles become public only after MyWorld administrator approval.</p></section><div class="card ambient"><h2>Build your employer identity</h2><p class="muted">For employers, recruitment agencies, business owners, HR managers and independent professional recruiters.</p><div class="actions"><button class="btn" id="start">Create / manage my profile</button><button class="btn alt" id="viewPublic">Open a public profile link</button></div><p class="small">You need to sign in to MyWorld to register or manage an employer profile.</p></div></section>
-<section id="authNotice" class="card hidden"><h2>Sign in required</h2><p class="muted">Sign in to your MyWorld account first, then return here to continue.</p><button class="btn" onclick="location.href='/auth.html'">Open MyWorld sign in</button></section>
-<section id="dashboard" class="hidden"><div class="mark">EMPLOYER WORKSPACE</div><h1>Manage your profile</h1><p class="intro">Your generated link remains the same while your profile and approved vacancies are updated.</p><div id="profileState" class="card"></div><div class="card"><h2>Employer application / profile</h2><form id="profileForm"><div class="grid">
+<main class="shell"><section id="intro"><div class="card intro-card"><div class="mark">EMPLOYER TOOLS</div><h1>Employer profile</h1><p class="intro-copy">Create your profile and manage reviewed vacancies.</p><div class="actions"><button class="btn" id="start">Continue</button><button class="btn alt" id="viewPublic">Open public profile</button></div></div></section>
+<section id="authNotice" class="card hidden"><button class="step-back" type="button" onclick="show('intro')">← Back</button><h2>Sign in required</h2><p class="muted">Sign in to continue.</p><button class="btn" onclick="location.href='/auth.html'">Sign in</button></section>
+<section id="dashboard" class="hidden"><button class="step-back" type="button" onclick="show('intro')">← Back</button><div class="mark">EMPLOYER WORKSPACE</div><h1>Manage profile</h1><div id="profileState" class="card"></div><div class="card"><h2>Employer application / profile</h2><form id="profileForm"><div class="grid">
 <label>Applicant category<select name="applicant_type"><option value="employer">Employer</option><option value="agency">Recruitment agency</option><option value="business_owner">Business owner</option><option value="hr_manager">HR manager</option><option value="independent_recruiter">Independent professional recruiter</option></select></label>
 <label>Full legal name<input name="full_name" required maxlength="120"></label><label>Position / professional title<input name="position_title" required maxlength="120"></label><label>Company / organisation name<input name="company_name" required maxlength="160"></label><label>City / location<input name="location" required></label><label>Country<input name="country" required></label><label>Company logo URL<input name="company_logo_url" type="url" placeholder="https://..."></label><label>Represented employer logo URL<input name="represented_company_logo_url" type="url" placeholder="Logo of the company recruiting"></label><label>Profile photo URL<input name="profile_photo_url" type="url" placeholder="https://..."></label><label>Company registration number<input name="registration_number"></label><label>Business licence details<input name="licence_details"></label><label>Years operating<input name="years_operating" type="number" min="0" max="200"></label><label class="wide">Company description<textarea name="company_description" required></textarea></label><label class="wide">Employment / recruitment details<textarea name="recruitment_details"></textarea></label><label class="wide">Professional experience and references<textarea name="experience_details"></textarea></label>
 <label>WhatsApp link / number<input name="whatsapp" placeholder="https://wa.me/..."></label><label>Telegram link<input name="telegram" placeholder="https://t.me/..."></label><label>X / Twitter link<input name="x" placeholder="https://x.com/..."></label><label>LinkedIn link<input name="linkedin" placeholder="https://linkedin.com/..."></label><label>Email<input name="email" type="email"></label><label>Telephone<input name="telephone"></label>
