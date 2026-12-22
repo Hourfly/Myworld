@@ -129,6 +129,15 @@ async function applyProjectsPayment(admin: any, payment: any, transaction: any) 
     throw new Error("The confirmed Projects payment amount or currency does not match.");
   }
   const purpose = String(payment.metadata?.purpose || "");
+  if (purpose === "link_ads_verification") {
+    const profileId=String(payment.metadata?.profile_id||"");
+    const {data:profile,error}=await admin.from("link_ads_profiles").select("id,owner_id,verification_payment_status").eq("id",profileId).eq("owner_id",payment.user_id).maybeSingle();
+    if(error)throw error;if(!profile)throw new Error("The LINK ADS profile linked to this payment was not found.");
+    const {error:updateError}=await admin.from("link_ads_profiles").update({verification_payment_status:"paid",verification_payment_method:"paystack",verification_payment_reference:payment.reference,verification_paid_at:transaction.paid_at||new Date().toISOString()}).eq("id",profileId).eq("owner_id",payment.user_id);
+    if(updateError)throw updateError;
+    await admin.from("payment_transactions").update({status:"success",channel:transaction.channel||null,gateway_response:transaction.gateway_response||null,paid_at:transaction.paid_at||new Date().toISOString()}).eq("reference",payment.reference);
+    return {link_ads_verification_paid:true,profile_id:profileId};
+  }
   if (purpose === "projects_poster_approval") {
     const tier = String(payment.metadata?.tier || "gold");
     if (!["gold","diamond","platinum"].includes(tier)) throw new Error("The selected poster tier is invalid.");
@@ -224,7 +233,7 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Payment could not be applied." }, 500);
       }
 
-      if (String(paymentIntent?.metadata?.purpose || "").startsWith("projects_")) {
+      if (String(paymentIntent?.metadata?.purpose || "").startsWith("projects_") || String(paymentIntent?.metadata?.purpose || "").startsWith("link_ads_")) {
         try {
           const result = await applyProjectsPayment(admin, paymentIntent, data);
           return json({ received:true, projects:result });
@@ -381,6 +390,25 @@ Deno.serve(async (req: Request) => {
     const body = JSON.parse(rawBody || "{}");
     const action = String(body.action || "");
 
+
+    if (action === "link-ads-verification-initialize") {
+      const profileId=String(body.profile_id||"");
+      if(!/^[0-9a-f-]{36}$/i.test(profileId))return json({error:"Choose a valid LINK ADS profile."},400);
+      if(!user.email)return json({error:"Your MyWorld account needs an email address before checkout."},400);
+      const {data:profile,error:profileError}=await admin.from("link_ads_profiles").select("id,status,verification_payment_status").eq("id",profileId).eq("owner_id",user.id).maybeSingle();
+      if(profileError)throw profileError;
+      if(!profile)return json({error:"Your LINK ADS profile was not found."},404);
+      if(profile.verification_payment_status==="paid")return json({error:"Verification payment has already been received."},409);
+      const amountKobo=500000,reference=randomRef();
+      const {error:insertError}=await admin.from("payment_transactions").insert({user_id:user.id,provider:"paystack",reference,amount_kobo:amountKobo,currency:"NGN",status:"pending",metadata:{purpose:"link_ads_verification",profile_id:profileId,amount_kobo:amountKobo,environment:publicKey.startsWith("pk_test_")?"test":"live"}});
+      if(insertError)throw insertError;
+      await admin.from("link_ads_profiles").update({verification_payment_status:"pending",verification_payment_method:"paystack",verification_payment_reference:reference}).eq("id",profileId).eq("owner_id",user.id);
+      let callbackUrl:string|undefined;try{const candidate=new URL(String(body.callback_url||""));const origin=req.headers.get("origin");if(candidate.protocol==="https:"&&origin&&candidate.origin===origin)callbackUrl=candidate.toString()}catch{}
+      const gatewayResponse=await fetch("https://api.paystack.co/transaction/initialize",{method:"POST",headers:{Authorization:"Bearer "+secret,"Content-Type":"application/json"},body:JSON.stringify({email:user.email,amount:amountKobo,currency:"NGN",reference,...(callbackUrl?{callback_url:callbackUrl}:{}),metadata:{user_id:user.id,purpose:"link_ads_verification",profile_id:profileId}})});
+      const gateway=await gatewayResponse.json();
+      if(!gatewayResponse.ok||!gateway.status||!gateway.data?.authorization_url){await admin.from("payment_transactions").update({status:"failed",gateway_response:String(gateway.message||"Paystack initialization failed")}).eq("reference",reference);await admin.from("link_ads_profiles").update({verification_payment_status:"failed"}).eq("id",profileId).eq("owner_id",user.id);return json({error:gateway.message||"Paystack could not initialize verification payment."},502)}
+      return json({authorization_url:gateway.data.authorization_url,reference,amount_kobo:amountKobo,currency:"NGN"});
+    }
 
     if (action === "projects-approval-initialize") {
       const tier=String(body.tier||"gold");
@@ -926,7 +954,7 @@ Deno.serve(async (req: Request) => {
       if (paymentError) throw paymentError;
       if (!payment) return json({ error: "Payment reference not found for this account." }, 404);
 
-      if (String(payment.metadata?.purpose || "").startsWith("projects_")) {
+      if (String(payment.metadata?.purpose || "").startsWith("projects_") || String(payment.metadata?.purpose || "").startsWith("link_ads_")) {
         let transaction:any={amount:Number(payment.amount_kobo),currency:"NGN",status:"success",paid_at:new Date().toISOString()};
         if(payment.status!=="success"){
           const verifyResponse=await fetch("https://api.paystack.co/transaction/verify/"+encodeURIComponent(reference),{headers:{Authorization:"Bearer "+secret}});
