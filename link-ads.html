@@ -76,7 +76,7 @@ async function boot(){
  }catch(e){$('privateApp').innerHTML='<div class="panel"><h2>Sign in required</h2><p class="muted">'+esc(e.message)+'</p><a class="btn" href="/index.html#home">Return to MyWorld</a></div>'}
 }
 async function loadCompanies(){
- companies=await req('/rest/v1/job_offer_companies?select=id,company_name,employer_name,city,status&status=eq.approved&order=company_name.asc');
+ companies=await req('/rest/v1/rpc/link_ads_available_companies',{method:'POST',body:'{}'});
  $('companySelect').innerHTML='<option value="">Select an approved Job Offer company</option>'+companies.map(c=>'<option value="'+c.id+'">'+esc(c.company_name)+' · '+esc(c.city||'')+'</option>').join('');
 }
 async function loadMine(){
