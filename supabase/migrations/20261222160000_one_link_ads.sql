@@ -192,3 +192,17 @@ begin
  return jsonb_build_object('success',true);
 end $$;
 grant execute on function public.link_ads_cancel_my_link(uuid) to authenticated;
+
+-- Public recruiter photographs; private company documents remain in link-ads-private.
+insert into storage.buckets(id,name,public)
+values('link-ads-media','link-ads-media',true)
+on conflict(id) do update set public=true;
+drop policy if exists link_ads_media_public_read on storage.objects;
+create policy link_ads_media_public_read on storage.objects for select to anon,authenticated
+using (bucket_id='link-ads-media');
+drop policy if exists link_ads_media_owner_insert on storage.objects;
+create policy link_ads_media_owner_insert on storage.objects for insert to authenticated
+with check (bucket_id='link-ads-media' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists link_ads_media_owner_delete on storage.objects;
+create policy link_ads_media_owner_delete on storage.objects for delete to authenticated
+using (bucket_id='link-ads-media' and (storage.foldername(name))[1]=auth.uid()::text);
