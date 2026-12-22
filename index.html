@@ -2491,7 +2491,7 @@ async function startWalletFunding(){
   const data=await walletRequest('initialize',{amount_naira:amount,callback_url:location.origin+location.pathname});
   if(data.environment!=='test'&&data.environment!=='live')throw Error('Paystack did not return a valid payment environment.');
   if(!data.authorization_url||!/^https:\/\/checkout\.paystack\.com\//.test(data.authorization_url))throw Error('Paystack returned an invalid checkout address.');
-  status.textContent='Opening Paystack secure checkout…';location.assign(data.authorization_url);
+  status.textContent='Opening Paystack secure checkout…';localStorage.setItem('myworld-pending-payment-kind','wallet');location.assign(data.authorization_url);
  }catch(e){status.textContent=e.message;button.disabled=false;button.textContent='Add money with Paystack'}
 }
 async function handlePaystackReturn(){
@@ -2517,8 +2517,9 @@ async function handlePaystackReturn(){
   return;
  }
  if(localStorage.getItem('myworld-pending-payment-kind')==='membership'){if(!location.hash)location.hash='#menu-subscriptions';await handleMembershipReturn(reference);history.replaceState({},document.title,location.pathname+location.hash);return}
+ if(localStorage.getItem('myworld-pending-payment-kind')!=='wallet')return;
  if(!location.hash)location.hash='#menu-wallet';const status=$('walletStatus');if(status)status.textContent='Payment returned from Paystack. Verifying securely…';
- try{const result=await walletRequest('verify',{reference});if(result.verified){if(status)status.textContent='Payment verified successfully. Your wallet has been credited.'}else if(status)status.textContent=result.message||'Payment is not yet confirmed. Refresh in a moment.';history.replaceState({},document.title,location.pathname+location.hash);await loadWallet()}catch(e){if(status)status.textContent=e.message+' If you completed payment, refresh the wallet shortly; the Paystack webhook may still confirm it.'}
+ try{const result=await walletRequest('verify',{reference});if(result.verified){localStorage.removeItem('myworld-pending-payment-kind');if(status)status.textContent='Payment verified successfully. Your wallet has been credited.'}else if(status)status.textContent=result.message||'Payment is not yet confirmed. Refresh in a moment.';history.replaceState({},document.title,location.pathname+location.hash);await loadWallet()}catch(e){if(status)status.textContent=e.message+' If you completed payment, refresh the wallet shortly; the Paystack webhook may still confirm it.'}
 }
 document.addEventListener('click',e=>{
  if(e.target?.id==='walletFund')startWalletFunding();
