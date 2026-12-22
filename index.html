@@ -1310,6 +1310,7 @@ const adminRooms=[
  ['affiliates','Affiliate Management','🤝','Manage affiliate earnings and approve Paystack payouts'],
  ['admin-applications','Admin Applications','📝','Review staff and moderator applications'],
  ['job-offer','Job Offer Administration','💼','Review employer access requests and manage Job Offer settings'],
+ ['link-ads','Link ADS Poster','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h8M8 12h5M8 16h8"/><path d="m15 11 2 2 3-4"/></svg>','Manage employer posters, company verification, vacancies and applicant reports'],
  ['users','User Management','👥','Find and manage MyWorld accounts'],
  ['tracking','Live Tracking','📍','Shipment operations workspace'],
  ['fly-abroad','Fly Abroad','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 16 20-5-20-5 4 5-4 5Z"/><path d="m6 11-2 8 6-6"/></svg>','Travel and flight simulation operations'],
@@ -1361,7 +1362,7 @@ function renderAdminDashboard(){
   ['Customer care & people','🎧',[ 'support-queue','users','admin-applications','notifications']],
   ['Money & payments','💳',['wallet','withdrawals','affiliates','memberships']],
   ['Marketplace & logistics','📦',['tracking','gift-cards','gift-rates','gift-submissions']],
-  ['Platform & products','🧩',['features','api','fly-abroad','identify','hail-ai','business-chat','social','spiderweb','projects','nextotp','lovebox','auto-reporter']],
+  ['Platform & products','🧩',['features','api','fly-abroad','identify','hail-ai','business-chat','social','spiderweb','projects','nextotp','lovebox','link-ads','auto-reporter']],
   ['Security & oversight','🛡️',['link-scan','verify-id','audit']]
  ];
  const directory=$('mwAdminDirectory');
@@ -1618,6 +1619,16 @@ c.messages.forEach((m,i)=>{const row=document.createElement('div');row.className
  if(mwAdminLiveTimer){clearInterval(mwAdminLiveTimer);mwAdminLiveTimer=null;}
  target.onclick=e=>{if(e.target.closest('#mwAdminBack'))openAdminRoom('overview')};
 
+ if(id==='link-ads'){
+  const icon=paths=>'<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
+  const cards=[
+   {title:'Employer profiles',desc:'Review company identity, contact details, documents and verification status.',path:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h8"/>',url:'/link-ads-poster.html?admin=1&section=profiles'},
+   {title:'Vacancy moderation',desc:'Review recruitment listings, disclosed fees and publication decisions.',path:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>',url:'/link-ads-poster.html?admin=1&section=vacancies'},
+   {title:'Applicant reports',desc:'Review complaints and concerns submitted about employers and vacancies.',path:'<path d="M12 3 21 19H3L12 3Z"/><path d="M12 9v4m0 3h.01"/>',url:'/link-ads-poster.html?admin=1&section=reports'}
+  ];
+  target.innerHTML=head+'<section class="panel" style="display:grid;gap:12px"><div class="section-heading"><div><h2>Link ADS operations</h2><p class="admin-hint">Dedicated controls for employer poster profiles and recruitment listings.</p></div><span class="planned">OWNER ACCESS</span></div><div class="admin-grid">'+cards.map(c=>'<a href="'+c.url+'" class="menu-page-card" style="display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--text);min-height:118px"><span style="width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,#0f9f8b 13%,var(--card));color:#0f9f8b">'+icon(c.path)+'</span><span><strong style="display:block;font-size:12px">'+c.title+'</strong><small class="admin-hint" style="display:block;margin-top:5px">'+c.desc+'</small><span style="display:inline-flex;align-items:center;gap:5px;margin-top:10px;color:#0f9f8b;font-size:10px;font-weight:850">Open workspace <span aria-hidden="true">↗</span></span></span></a>').join('')+'</div></section><section class="panel"><div class="section-heading"><div><h2>Poster management console</h2><p class="admin-hint">Open the existing Link ADS administration tools for review actions and records.</p></div><a class="mw-admin-back" href="/link-ads-poster.html?admin=1">Open console ↗</a></div></section>';
+  return;
+ }
  if(id==='verify-id'){
   target.innerHTML=head+`
    <section class="panel"><div class="section-heading"><div><h2>Identity document review queue</h2><p class="admin-hint">Private submissions. Open each document securely, inspect its details, then approve or decline.</p></div><button class="action" id="vidAdminRefresh" type="button">↻ Refresh</button></div>
