@@ -76,19 +76,29 @@ function setRoom(id){document.querySelectorAll('.room').forEach(x=>x.classList.r
 document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>setRoom(b.dataset.room));document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>setRoom('home'));
 function fillSocialFields(values={}){$('socialFields').innerHTML=Object.keys(platformNames).map(k=>'<label class="field">'+platformNames[k]+'<input name="social_'+k+'" type="'+(k==='email'?'email':k==='telephone'?'tel':'url')+'" placeholder="'+(k==='telephone'?'International phone number':'https://…')+'" value="'+esc(values[k]||'')+'"></label>').join('')}
 fillSocialFields();
+async function restoreMyWorldSession(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(STORE)||'null')}catch{}
+ if(!saved?.access_token&&!saved?.refresh_token)return false;
+ session=saved;
+ let response=await fetch(API+'/auth/v1/user',{headers:headers()});
+ if(response.ok){user=await response.json();return true}
+ if(!saved.refresh_token){session=null;user=null;return false}
+ const refreshed=await fetch(API+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:saved.refresh_token})});
+ if(!refreshed.ok){session=null;user=null;return false}
+ const fresh=await refreshed.json();
+ session={...saved,...fresh,expires_at:Math.floor(Date.now()/1000)+Number(fresh.expires_in||3600)};
+ localStorage.setItem(STORE,JSON.stringify(session));
+ response=await fetch(API+'/auth/v1/user',{headers:headers()});
+ if(!response.ok){session=null;user=null;return false}
+ user=await response.json();return true;
+}
 async function boot(){
  if(new URLSearchParams(location.search).has('profile')){await loadPublicProfile();return;}
  try{
-  let saved=null;try{saved=JSON.parse(localStorage.getItem(STORE)||'null')}catch{}
-  if(saved?.access_token){
-   session=saved;
-   const r=await fetch(API+'/auth/v1/user',{headers:headers()});
-   if(r.ok){user=await r.json()}else{session=null;user=null}
-   else{session=null;user=null}
-  }
-  if(!user){
-   $('companySelect').innerHTML='<option value="">Sign in with a customer account to load approved companies</option>';
-   $('profileList').innerHTML='<p class="muted">Explore the 1link Ads features above. Sign in with your customer MyWorld account when you are ready to enroll, manage profiles or track activity. Your administrator account can also use the customer workspace. Sign in to load approved company profiles and your own 1link Ads records.</p>';
+  const restored=await restoreMyWorldSession();
+  if(!restored){
+   $('companySelect').innerHTML='<option value="">Sign in to load approved company profiles</option>';
+   $('profileList').innerHTML='<p class="muted">Explore the 1link Ads features above. Sign in to MyWorld when you are ready to enroll, manage profiles or track activity.</p>';
    return;
   }
   await loadCompanies();await loadMine();
