@@ -399,7 +399,7 @@ Deno.serve(async (req: Request) => {
       if(profileError)throw profileError;
       if(!profile)return json({error:"Your LINK ADS profile was not found."},404);
       if(profile.verification_payment_status==="paid")return json({error:"Verification payment has already been received."},409);
-      const amountKobo=500000,reference=randomRef();
+      const amountKobo=800000,reference=randomRef();
       const {error:insertError}=await admin.from("payment_transactions").insert({user_id:user.id,provider:"paystack",reference,amount_kobo:amountKobo,currency:"NGN",status:"pending",metadata:{purpose:"link_ads_verification",profile_id:profileId,amount_kobo:amountKobo,environment:publicKey.startsWith("pk_test_")?"test":"live"}});
       if(insertError)throw insertError;
       await admin.from("link_ads_profiles").update({verification_payment_status:"pending",verification_payment_method:"paystack",verification_payment_reference:reference}).eq("id",profileId).eq("owner_id",user.id);
