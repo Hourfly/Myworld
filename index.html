@@ -1339,7 +1339,7 @@ const adminRoomStatus={
  'hail-ai':'AI service credentials and moderation/usage backend are not connected yet.',
  'business-chat':'Business Chat administration and message moderation backend are not connected yet.',
  social:'Social moderation and community administration backend are not connected yet.',
- spiderweb:'SpiderWEB project and hosting administration backend is not connected yet.',
+ spiderweb:'Connected to the SpiderWEB Supabase backend. Manage websites, hosting, conversations and AI service health.',
  notifications:'Notification delivery settings and queue controls need a server-side administration endpoint.',
  'auto-reporter':'Scheduled reporting and delivery destinations need a server-side job configuration.',
  features:'Persistent feature flags need a server-side configuration store before switches can safely affect all users.',
@@ -1793,6 +1793,7 @@ c.messages.forEach((m,i)=>{const row=document.createElement('div');row.className
   faLoad().catch(e=>faMsg(e.message,true));
   return;
  }
+ if(id==='spiderweb'){if(window.renderSpiderWebAdmin){window.renderSpiderWebAdmin(target,head);return;}target.innerHTML=head+'<div class="panel">SpiderWEB administration module is loading. Refresh this room.</div>';return;}
  if(id==='overview'){renderAdminDashboard();return;}
  if(id==='fundsflash'){renderAdminFundsFlash(target,head);return;}
  if(id==='affiliates'){
@@ -2739,6 +2740,7 @@ lbRenderCart();lbLoadProducts();lbLoadOrders();if(lbIsAdmin()){lbLoadAdminOrders
 
 </script>
 <script src="spiderweb.js"></script>
+<script src="spiderweb-admin.js"></script>
 
 <style id="mw-community-spotlight-style">
 .mw-community-spotlight[hidden]{display:none!important}
