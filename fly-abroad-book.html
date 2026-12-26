@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101a34"><meta name="description" content="Create a personalised MyWorld Fly Abroad flight simulation journey.">
-<title>Book a Journey · Fly Abroad · MyWorld</title>
+<meta name="theme-color" content="#101a34"><meta name="description" content="Create a personalised MyWorld Booking.fly flight simulation journey.">
+<title>Book a Journey · Booking.fly · MyWorld</title>
 <link rel="stylesheet" href="assets/fly-abroad-shell.css">
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px/1.55 Inter,system-ui,sans-serif}.wrap{max-width:1040px;margin:auto;padding:14px 18px 40px}
@@ -18,14 +18,14 @@
 .section-label{display:flex;align-items:center;gap:9px;margin:2px 0 13px}.section-label span{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:color-mix(in srgb,var(--mw-violet) 15%,var(--mw-card));color:var(--mw-violet)}.section-label svg{width:16px;height:16px}
 .package{display:grid;grid-template-columns:1fr 1fr;gap:10px}.package label{position:relative;display:flex;flex-direction:column;gap:5px;padding:14px;border:1px solid var(--mw-line);border-radius:15px;background:var(--mw-page);cursor:pointer}.package label:has(input:checked){border-color:var(--mw-violet);box-shadow:0 0 0 2px color-mix(in srgb,var(--mw-violet) 17%,transparent)}.package input{position:absolute;right:12px;top:12px;accent-color:var(--mw-violet)}.package small{font-size:9px;color:var(--mw-muted);letter-spacing:.8px;font-weight:850}.package strong{font-size:22px;letter-spacing:-.7px}.package em{font-size:10px;color:var(--mw-muted);font-style:normal}
 .payments{display:grid;grid-template-columns:1fr 1fr;gap:10px}.payment-option{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid var(--mw-line);border-radius:14px;background:var(--mw-page);cursor:pointer}.payment-option:has(input:checked){border-color:var(--mw-violet);background:color-mix(in srgb,var(--mw-violet) 9%,var(--mw-page))}.payment-option input{accent-color:var(--mw-violet)}.payment-option svg{width:23px;height:23px;color:var(--mw-violet);flex:none}.payment-option b{display:block;font-size:12px}.payment-option small{display:block;font-size:10px;color:var(--mw-muted)}
-.primary{display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:48px;padding:12px 18px;border:0;border-radius:13px;background:linear-gradient(110deg,#8c83ff,#4fd1c5);color:#10172c;font-weight:900;font-size:13px;cursor:pointer}.primary svg{width:18px;height:18px}.primary:disabled{opacity:.55;cursor:not-allowed}.result{min-height:20px;margin:12px 0 0;font-size:12px}.error{color:#d94d5d}.success{color:#138a68}.hidden{display:none!important}.fine{font-size:10px;color:var(--mw-muted);line-height:1.6}
+.primary{display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:48px;padding:12px 18px;border:0;border-radius:13px;background:linear-gradient(110deg,#8c83ff,#4fd1c5);color:#10172c;font-weight:900;font-size:13px;cursor:pointer}.primary svg{width:18px;height:18px}.primary:disabled{opacity:.55;cursor:not-allowed}.result{min-height:20px;margin:12px 0 0;font-size:12px}.error{color:#d94d5d}.success{color:#138a68}.hidden{display:none!important}.fine{font-size:10px;color:var(--mw-muted);line-height:1.6}.booking-loader{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(8,14,29,.72);backdrop-filter:blur(18px)}.booking-loader.active{display:flex}.loader-card{width:min(100%,340px);padding:30px 24px;border:1px solid #ffffff24;border-radius:26px;background:linear-gradient(155deg,#182541,#10182b);color:#fff;text-align:center;box-shadow:0 25px 80px #0008}.loader-orbit{width:76px;height:76px;margin:0 auto 18px;border:3px solid #ffffff20;border-top-color:#91a6ff;border-right-color:#4fd1c5;border-radius:50%;animation:bookingSpin .9s linear infinite;position:relative}.loader-orbit:after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:24px}.loader-card h2{font-size:19px;margin:0 0 7px}.loader-card p{font-size:12px;color:#c3cee4;margin:0}.loader-dots:after{content:"";animation:bookingDots 1.2s steps(4,end) infinite}@keyframes bookingSpin{to{transform:rotate(360deg)}}@keyframes bookingDots{0%{content:""}25%{content:"."}50%{content:".."}75%,100%{content:"..."}}
 @media(max-width:580px){.grid{grid-template-columns:1fr}.wrap{padding-left:13px;padding-right:13px}.payments{grid-template-columns:1fr}.hero{border-radius:19px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">MYWORLD · FLY ABROAD EXPERIENCE</div><h1>Plan your next<br>great journey.</h1><p>Create a personalised airline-style travel simulation with a passenger profile, route, airline, aircraft, pilot, itinerary and digital travel-document previews.</p></section>
+<section class="hero"><div class="eyebrow">MYWORLD · BOOKING.FLY EXPERIENCE</div><h1>Plan your next<br>great journey.</h1><p>Create a personalised airline-style travel simulation with a passenger profile, route, airline, aircraft, pilot, itinerary and digital travel-document previews.</p></section>
 <div class="notice"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5m0 3h.01" stroke-linecap="round"/></svg><div><strong>Simulation only — not valid for travel.</strong><br>Airlines, aircraft, pilots, routes and travel documents are fictional. This service does not create a real airline reservation, airport booking or travel permission.</div></div>
 <section class="card" id="status">Checking your secure MyWorld account…</section>
 <section class="card hidden" id="formCard">
@@ -71,6 +71,7 @@
 <p id="result" class="result" role="status" aria-live="polite"></p>
 </form></section>
 </main>
+<div class="booking-loader" id="bookingLoader" role="status" aria-live="polite"><div class="loader-card"><div class="loader-orbit"></div><h2>Preparing your journey</h2><p id="loaderMessage">Securely processing your Booking.fly request<span class="loader-dots"></span></p><p style="margin-top:13px;font-size:10px">Please keep this page open.</p></div></div>
 <script>
 (()=>{
 const API='https://wjffjcaloydlkcuxychf.supabase.co',KEY='sb_publishable_sFkmhaGDNPfyyMMs5tiagQ_RBCZAOUB';
@@ -78,7 +79,7 @@ const client=window.supabase.createClient(API,KEY,{auth:{storageKey:'sb-wjffjcal
 const $=id=>document.getElementById(id);let user,aircraftRows=[],settings,requestKey=null;
 const money=k=>'₦'+(Number(k||0)/100).toLocaleString('en-NG',{maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const show=(message,kind)=>{$('result').className='result '+(kind||'muted');$('result').textContent=message};
+const show=(message,kind)=>{$('result').className='result '+(kind||'muted');$('result').textContent=message};const loader=(on,message)=>{$('bookingLoader').classList.toggle('active',!!on);if(message)$('loaderMessage').textContent=message};
 function fill(id,rows,label){$(id).innerHTML=rows.map(x=>'<option value="'+x.id+'">'+esc(label(x))+'</option>').join('')}
 function updateAircraft(){fill('aircraft',aircraftRows.filter(x=>x.airline_id===$('airline').value),x=>x.model+' · '+x.registration)}
 async function refreshWallet(){const {data,error}=await client.from('wallets').select('balance_kobo').eq('user_id',user.id).eq('currency','NGN').maybeSingle();if(error)throw error;$('walletBalance').textContent=money(data?.balance_kobo||0)}
@@ -131,7 +132,7 @@ $('bookingForm').addEventListener('submit',async e=>{
  if(!['one_way','return'].includes(fd.get('trip_type')))throw Error('Choose a valid journey type.');
  if(!['normal','premium'].includes(fd.get('flight_type')))throw Error('Choose a valid flight package.');
  if(!fd.get('airline_id')||!fd.get('aircraft_id')||!fd.get('pilot_id'))throw Error('Choose an active airline, matching aircraft and fictional pilot.');
- const photoPath=await uploadPhoto(fd.get('photo'));const payload=payloadFromForm(fd,photoPath);
+ loader(true,'Preparing your secure Booking.fly request…');const photoPath=await uploadPhoto(fd.get('photo'));const payload=payloadFromForm(fd,photoPath);
  if(!requestKey)requestKey=crypto.randomUUID();
  const method=fd.get('payment_method');
  if(method==='wallet'){
@@ -142,11 +143,11 @@ $('bookingForm').addEventListener('submit',async e=>{
   const {data,error}=await client.functions.invoke('paystack',{body:{action:'fly-abroad-initialize',payload,request_key:requestKey,callback_url:location.origin+location.pathname}});
   if(error)throw error;if(!data?.authorization_url||!/^https:\/\/checkout\.paystack\.com\//.test(data.authorization_url))throw Error('Paystack did not return a valid secure checkout link.');
   localStorage.setItem('myworld-fly-abroad-pending-reference',data.reference);
-  location.assign(data.authorization_url);return;
+  loader(true,'Opening secure Paystack checkout…');location.assign(data.authorization_url);return;
  }
- }catch(err){show(err.message||'We could not complete this booking. Please try again.','error')}finally{btn.disabled=false}
+ }catch(err){show(err.message||'We could not complete this booking. Please try again.','error')}finally{loader(false);btn.disabled=false}
 });
-init().catch(e=>{$('status').textContent='Fly Abroad could not load: '+e.message});
+init().catch(e=>{$('status').textContent='Booking.fly could not load: '+e.message});
 })();
 </script>
 <script src="assets/fly-abroad-shell.js"></script>
