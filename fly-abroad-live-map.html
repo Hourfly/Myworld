@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101a34"><meta name="description" content="Follow your private Fly Abroad flight simulation route on the MyWorld map.">
-<title>Flight Radar · Fly Abroad · MyWorld</title>
+<meta name="theme-color" content="#101a34"><meta name="description" content="Follow your private Booking.fly flight simulation route on the MyWorld map.">
+<title>Flight Radar · Booking.fly · MyWorld</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="assets/fly-abroad-shell.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -21,7 +21,7 @@ button{min-height:45px;padding:10px 15px;border:0;border-radius:12px;background:
 .status{font-size:12px;margin-top:10px;min-height:18px}.error{color:#d94d5d}.success{color:#138a68}.hidden{display:none!important}
 @media(max-width:580px){.wrap{padding-left:13px;padding-right:13px}.stats{grid-template-columns:1fr 1fr 1fr}.stat{padding:9px}.stat strong{font-size:12px}#map{height:360px}.hero{border-radius:19px}}
 </style></head><body><main class="wrap">
-<section class="hero"><div class="eyebrow">MYWORLD · FLY ABROAD RADAR</div><h1>Your journey,<br>on the map.</h1><p class="muted">Enter the private tracking number from your booking confirmation to view its simulated route and latest progress.</p></section>
+<section class="hero"><div class="eyebrow">MYWORLD · BOOKING.FLY RADAR</div><h1>Your journey,<br>on the map.</h1><p class="muted">Enter the private tracking number from your booking confirmation to view its simulated route and latest progress.</p></section>
 <div class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5m0 3h.01" stroke-linecap="round"/></svg><div><strong>SIMULATION ONLY — NOT VALID FOR TRAVEL.</strong> This map displays fictional route progress, not real aircraft telemetry, an airline reservation or a travel credential.</div></div>
 <section class="card"><div class="search"><input id="tracking" maxlength="100" autocomplete="off" placeholder="Enter your tracking number" aria-label="Tracking number"><button id="find" type="button">Find my flight</button></div><p class="status muted" id="message" role="status" aria-live="polite">Your private route will appear here after lookup.</p></section>
 <section class="card hidden" id="flightCard"><div class="route"><div><small id="originCountry"></small><strong id="originCity">—</strong><small>DEPARTURE</small></div><div class="plane"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 16 20-5-20-5 4 5-4 5Z"/><path d="m6 11-2 8 6-6"/></svg></div><div class="to"><small id="destinationCountry"></small><strong id="destinationCity">—</strong><small>DESTINATION</small></div></div><div class="progress"><span id="progressBar"></span></div><div class="stats" style="margin-top:12px"><div class="stat"><small>Flight status</small><strong id="flightStatus">—</strong></div><div class="stat"><small>Journey progress</small><strong id="flightProgress">—</strong></div><div class="stat"><small>Estimated arrival</small><strong id="flightEta">—</strong></div></div><p class="muted" id="lastUpdated" style="margin:12px 0 0"></p></section>
