@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101a34"><title>My Fly Abroad · MyWorld</title>
+<meta name="theme-color" content="#101a34"><title>My Booking.fly · MyWorld</title>
 <style>
  :root{--bg:#0b1224;--panel:#151f39;--line:#293858;--text:#f5f7ff;--muted:#aab7d2;--accent:#8c83ff;--mint:#55d7c1}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0,#26396a 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -24,7 +24,7 @@ html[data-theme="light"] .hero{background:linear-gradient(125deg,#e7edff,#eef8f8
 <body>
 <div class="wrap">
 
-<section class="hero"><h1>My Fly Abroad</h1><p>View your saved simulation journeys and open your personal simulation documents.</p></section>
+<section class="hero"><h1>My Booking.fly</h1><p>View your saved simulation journeys and open your personal simulation documents.</p></section>
 <div class="notice">SIMULATION ONLY — NOT VALID FOR TRAVEL. These records are fictional demonstrations, not airline reservations, boarding credentials or permission to travel.</div>
 <section class="card" id="status">Checking your secure MyWorld session…</section>
 <section id="content" class="hidden">
@@ -51,11 +51,11 @@ function docHtml(doc,booking){
  const safeColor=/^#[0-9a-f]{6}$/i.test(d.airline_color||'')?d.airline_color:'#3157D5';
  const trackUrl=booking?.tracking_number?location.origin+'/fly-abroad-live-map.html?tracking='+encodeURIComponent(booking.tracking_number):'';
  const w=window.open('','_blank');if(!w){alert('Allow pop-ups to print or save your document.');return}
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Fly Abroad Simulation Document</title><style>body{font:15px Arial;padding:28px;color:#15213b}header{border-bottom:5px solid '+safeColor+';padding-bottom:12px}.warning{border:3px solid #b42318;color:#b42318;font-weight:900;letter-spacing:1.5px;text-align:center;padding:12px;margin:20px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid div{border:1px solid #ccd3df;border-radius:8px;padding:10px}.grid small{display:block;color:#667085;margin-bottom:5px}.qrwrap{display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px;border:1px solid #ccd3df;border-radius:10px}.qrwrap small{font-weight:800;color:#667085;letter-spacing:1px}p{font-size:12px;color:#566} @media print{body{padding:12px}}</style></head><body><header><small>MYWORLD · FLY ABROAD</small><h1>'+esc(d.airline_name||'Simulation airline')+'</h1><b>'+esc(doc.document_type.replaceAll('_',' ').toUpperCase())+'</b></header><div class="warning">SIMULATION ONLY — NOT VALID FOR TRAVEL</div><div class="grid">'+fields.map(f=>'<div><small>'+esc(f[0])+'</small><strong>'+esc(f[1])+'</strong></div>').join('')+'</div>'+(trackUrl?'<div class="qrwrap"><div id="qr"></div><small>SIMULATION TRACKING LOOKUP</small></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>window.onload=()=>{if(window.QRCode)new QRCode(document.getElementById("qr"),{text:'+JSON.stringify(trackUrl)+',width:108,height:108});setTimeout(()=>window.print(),300)}<\/script>':'<script>window.onload=()=>window.print()<\/script>')+'<p>This fictional simulation document is not issued by an airline, is not a confirmed reservation and cannot be used for airport check-in, boarding, immigration or travel.</p><script src="assets/fly-abroad-shell.js"><\/script></body></html>');
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Booking.fly Simulation Document</title><style>body{font:15px Arial;padding:28px;color:#15213b}header{border-bottom:5px solid '+safeColor+';padding-bottom:12px}.warning{border:3px solid #b42318;color:#b42318;font-weight:900;letter-spacing:1.5px;text-align:center;padding:12px;margin:20px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid div{border:1px solid #ccd3df;border-radius:8px;padding:10px}.grid small{display:block;color:#667085;margin-bottom:5px}.qrwrap{display:flex;align-items:center;gap:14px;margin-top:18px;padding:12px;border:1px solid #ccd3df;border-radius:10px}.qrwrap small{font-weight:800;color:#667085;letter-spacing:1px}p{font-size:12px;color:#566} @media print{body{padding:12px}}</style></head><body><header><small>MYWORLD · BOOKING.FLY</small><h1>'+esc(d.airline_name||'Simulation airline')+'</h1><b>'+esc(doc.document_type.replaceAll('_',' ').toUpperCase())+'</b></header><div class="warning">SIMULATION ONLY — NOT VALID FOR TRAVEL</div><div class="grid">'+fields.map(f=>'<div><small>'+esc(f[0])+'</small><strong>'+esc(f[1])+'</strong></div>').join('')+'</div>'+(trackUrl?'<div class="qrwrap"><div id="qr"></div><small>SIMULATION TRACKING LOOKUP</small></div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>window.onload=()=>{if(window.QRCode)new QRCode(document.getElementById("qr"),{text:'+JSON.stringify(trackUrl)+',width:108,height:108});setTimeout(()=>window.print(),300)}<\/script>':'<script>window.onload=()=>window.print()<\/script>')+'<p>This fictional simulation document is not issued by an airline, is not a confirmed reservation and cannot be used for airport check-in, boarding, immigration or travel.</p><script src="assets/fly-abroad-shell.js"><\/script></body></html>');
  w.document.close();
 }
 function render(){
- if(!rows.length){$('bookings').innerHTML='<div class="card empty"><h3>No journeys yet</h3><p class="muted">You do not have any Fly Abroad simulation bookings on this account.</p><p class="muted">Booking access will appear here after the simulation is enabled by MyWorld.</p></div>';return}
+ if(!rows.length){$('bookings').innerHTML='<div class="card empty"><h3>No journeys yet</h3><p class="muted">You do not have any Booking.fly simulation bookings on this account.</p><p class="muted">Booking access will appear here after the simulation is enabled by MyWorld.</p></div>';return}
  $('bookings').innerHTML=rows.map(b=>{
  const docs=b.docs||[];
  const buttons=docs.map(d=>'<button class="btn" data-doc="'+esc(d.id)+'">'+esc(d.document_type.replaceAll('_',' '))+'</button>').join('');
@@ -80,7 +80,7 @@ async function load(){
 async function init(){
  const {data,error}=await client.auth.getUser();
  user=data?.user;
- if(error||!user){$('status').innerHTML='Please <a href="auth.html">sign in to MyWorld</a> to view your private Fly Abroad journeys.';return}
+ if(error||!user){$('status').innerHTML='Please <a href="auth.html">sign in to MyWorld</a> to view your private Booking.fly journeys.';return}
  $('status').textContent='Signed in as '+(user.email||'MyWorld user')+'. Your booking records are protected by your account permissions.';
  await load();
 }
