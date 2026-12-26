@@ -95,7 +95,7 @@ begin
   v_event := 'bookingfly:'||p_booking_id::text||':'||p_action||':'||extract(epoch from clock_timestamp())::text;
   insert into public.user_notifications(user_id,event_key,type,title,body,data)
   values (
-    v_booking.user_id,v_event,'system',v_title,v_body,
+    v_booking.user_id,v_event,'account',v_title,v_body,
     jsonb_build_object('service','booking_fly','booking_id',p_booking_id,'booking_reference',v_booking.booking_reference,'action',p_action)
   );
 
