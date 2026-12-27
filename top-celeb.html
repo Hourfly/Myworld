@@ -18,7 +18,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}
 </style></head>
 <body><div id="publicRoot" hidden></div>
 <div class="shell" id="appRoot">
-<header class="mw-topbar"><button class="mw-back" id="mwBack" type="button" aria-label="Go back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h11"/></svg></button><a class="mw-brand" href="/index.html#home" target="_top" aria-label="MyWorld home"><img class="mw-logo-dark" src="/assets/myworld-logo-dark.svg" alt="MyWorld"><img class="mw-logo-light" src="/assets/myworld-logo.svg" alt="MyWorld"></a><span class="mw-room-label">TOP CELEB</span><a class="mw-action" href="/index.html#notifications" target="_top" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a><a class="mw-action" href="/index.html?openMenu=1" target="_top" aria-label="Open MyWorld menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a></header>
+<header class="mw-topbar"><button class="mw-back" id="mwBack" type="button" aria-label="Go back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h11"/></svg></button><a class="mw-brand" href="/index.html#home" target="_top" aria-label="MyWorld home"><img class="mw-logo-dark" src="/assets/myworld-logo-dark.svg" alt="MyWorld"><img class="mw-logo-light" src="/assets/myworld-logo.svg" alt="MyWorld"></a><span class="mw-room-label">TOP CELEB</span><a class="mw-action" href="/index.html#notifications" target="_top" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a></header>
 <section class="hero"><div class="eyebrow">BUILD YOUR MARKETING PRESENCE</div><h1>Ready-made profiles.<br> Your own audience.</h1><p>Choose a giveaway, job, marketplace or marketing profile. Purchase your own copy, add your contact channels and share a unique link with your customers.</p><div class="hero-tags"><span>✦ Reusable profiles</span><span>✦ Personal sharing links</span><span>✦ Wallet or Paystack</span></div></section>
 <div class="tabs" id="mainTabs"><button class="active" data-tab="browse">Browse profiles</button><button data-tab="mine">My links</button><button data-tab="admin" id="adminTab" hidden>Admin workspace</button></div>
 <section id="browsePane"><div class="toolbar"><input id="search" class="search" type="search" placeholder="Search profile name, giveaway, job, product…"><button class="btn soft" id="refresh">Refresh ↻</button></div><div class="chips" id="categoryChips"></div><div class="section-head"><h2>Available profiles</h2><small id="countLabel">Loading…</small></div><div class="grid" id="catalog"></div></section>
@@ -78,6 +78,7 @@ const isEmbeddedAdmin=params.get("embedded")==="1"&&params.get("admin")==="1"&&(
 $("adminTab").hidden=true;
 if(params.get("embedded")==="1"){
  document.querySelector(".bottom-nav")?.setAttribute("hidden","");
+ document.querySelector(".mw-topbar")?.setAttribute("hidden","");
  if(!isEmbeddedAdmin){$("appRoot").hidden=true;document.body.innerHTML='<main style="max-width:520px;margin:40px auto;padding:24px;font:600 15px system-ui;color:#172238">Administrator access denied. Open Top Celeb from the MyWorld Admin Dashboard.</main>';return;}
  $("mainTabs").hidden=true;$("browsePane").hidden=true;$("minePane").hidden=true;
 }
