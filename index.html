@@ -1501,7 +1501,7 @@ c.messages.forEach((m,i)=>{const row=document.createElement('div');row.className
 
  if(id==='top-celeb'){
   if(mwAdminLiveTimer){clearInterval(mwAdminLiveTimer);mwAdminLiveTimer=null;}
-  target.innerHTML=head+'<section class="panel" style="padding:0;overflow:hidden"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)"><div><strong style="font-size:12px">Top Celeb management</strong><small style="display:block;color:var(--muted);font-size:10px;margin-top:3px">Create profiles · Set prices · Manage customer links</small></div><a class="mw-admin-refresh" href="/top-celeb.html" target="_blank" rel="noopener">Open full room ↗</a></div><iframe title="Top Celeb admin workspace" src="/top-celeb.html?admin=1&embedded=1" loading="eager" style="display:block;width:100%;height:calc(100dvh - 260px);min-height:690px;border:0;background:transparent"></iframe></section>';
+  target.innerHTML=head+'<section class="panel" style="padding:0;overflow:hidden"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)"><div><strong style="font-size:12px">Top Celeb management</strong><small style="display:block;color:var(--muted);font-size:10px;margin-top:3px">Create profiles · Set prices · Manage customer links</small></div><span class="mw-admin-refresh" aria-label="Private admin workspace">PRIVATE · DASHBOARD ONLY</span></div><iframe title="Top Celeb admin workspace" src="/top-celeb.html?admin=1&embedded=1" loading="eager" style="display:block;width:100%;height:calc(100dvh - 260px);min-height:690px;border:0;background:transparent"></iframe></section>';
   return;
  }
  if(id==='projects'){
