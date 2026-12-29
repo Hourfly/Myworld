@@ -14,3 +14,21 @@ button, [role="button"] { touch-action: manipulation; }
   .bottom-nav { background-color: var(--card, #141a2e); }
   .notification-item.unread { background-color: var(--card, #141a2e); }
 }
+
+
+/* Legacy iOS Safari layout fallbacks. Modern browsers keep their dynamic viewport sizing. */
+html, body { min-height: 100%; }
+.app { min-height: 100vh; }
+.menu-drawer { height: 100vh; }
+.bottom-nav { background-color: var(--card, #141a2e); }
+@supports (height: 100dvh) {
+  .menu-drawer { height: 100dvh; }
+}
+@supports not (padding: max(0px, env(safe-area-inset-bottom))) {
+  .app { padding-bottom: calc(var(--nav-h, 70px) + 24px); }
+  .bottom-nav { padding-bottom: 7px; }
+}
+@supports not (color: color-mix(in srgb, white, black)) {
+  .bottom-nav { background: var(--card, #141a2e); }
+  .tab.active { background: #252e4b; }
+}
