@@ -1095,7 +1095,7 @@ function notificationHref(value){
 }
 function notificationRichText(value){
  let safe=walletEsc(String(value||''));safe=safe.replace(/((https?:\/\/|www\.)[^\s<]+)/gi,(m)=>{const href=notificationHref(m.startsWith('www.')?'https://'+m:m);return href?'<a href="'+walletEsc(href)+'" target="_blank" rel="noopener noreferrer">'+m+'</a>':m});
- safe=safe.replace(/(?<![\w/])((?:\+?\d[\d ()-]{6,}\d))/g,(m)=>'<a href="tel:'+m.replace(/[^+\d]/g,'')+'">'+m+'</a>');return safe.replace(/\n/g,'<br>');
+ safe=safe.replace(/(^|[^\w/])(\+?\d[\d ()-]{6,}\d)/g,(m,prefix,number)=>prefix+'<a href="tel:'+number.replace(/[^+\d]/g,'')+'">'+number+'</a>');return safe.replace(/\n/g,'<br>');
 }
 function openNotification(id){
  const n=notificationRows.find(x=>x.id===id);if(!n)return;activeNotification=n;const data=n.data&&typeof n.data==='object'?n.data:{};
