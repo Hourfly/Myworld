@@ -257,6 +257,18 @@ Deno.serve(async (req: Request) => {
       const custom = data.custom_content && typeof data.custom_content === "object" ? data.custom_content : {};
       return json({ profile: data, custom_content: custom, organic_follower_count: followerCount || 0, follower_count: (followerCount || 0) + Number(data.supporters_count || 0), boosted_follower_count: Number(data.supporters_count || 0), organic_likes: likeCount || 0, boosted_likes: Number(data.boosted_likes_count || 0), likes: (likeCount || 0) + Number(data.boosted_likes_count || 0) });
     }
+    if (action === "like") {
+      const slug = clean(body.slug, 100), visitor = clean(body.visitor_key, 100);
+      if (!user && !visitor) return json({ error: "Like identity is required." }, 400);
+      const { data: instance, error: ie } = await admin.from("top_celeb_instances").select("id,status,boosted_likes_count").eq("public_slug", slug).eq("status", "active").maybeSingle();
+      if (ie) throw ie; if (!instance) return json({ error: "Profile unavailable." }, 404);
+      const row = { instance_id: instance.id, user_id: user?.id || null, visitor_key: user?.id ? null : visitor };
+      const { error } = await admin.from("top_celeb_likes").upsert(row, { onConflict: user?.id ? "instance_id,user_id" : "instance_id,visitor_key", ignoreDuplicates: true });
+      if (error) throw error;
+      const { count, error: ce } = await admin.from("top_celeb_likes").select("id", { count: "exact", head: true }).eq("instance_id", instance.id);
+      if (ce) throw ce;
+      return json({ success: true, organic_likes: count || 0, boosted_likes: Number(instance.boosted_likes_count || 0), likes: (count || 0) + Number(instance.boosted_likes_count || 0) });
+    }
     if (action === "follow") {
       const slug = clean(body.slug, 100), visitor = clean(body.visitor_key, 100);
       if (!visitor) return json({ error: "Follower identity is required." }, 400);
