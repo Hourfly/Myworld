@@ -82,13 +82,16 @@ body.tc-customer-marketplace .tc-seller-card:active .tc-seller-avatar{transform:
 @media(min-width:700px){.tc-admin-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){.tc-admin-tile{min-height:105px;padding:11px}.tc-room-heading{gap:8px}.tc-room-heading>button{padding:9px;font-size:10px}}
 </style>
-</head>
+<style id="tc-admin-boot-style">
+html.tc-admin-boot body .hero,html.tc-admin-boot body #mainTabs,html.tc-admin-boot body #browsePane,html.tc-admin-boot body #minePane{display:none!important}
+html.tc-admin-boot body #adminPane{display:block!important}
+</style><script>if(new URLSearchParams(location.search).get("admin")==="1")document.documentElement.classList.add("tc-admin-boot")</script></head>
 <body><div id="publicRoot" hidden></div>
 <div class="shell" id="appRoot">
-<header class="mw-topbar"><button class="mw-back" id="mwBack" type="button" aria-label="Go back"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h11"/></svg></button><a class="mw-brand" href="/index.html#home" target="_top" aria-label="MyWorld home"><img class="mw-logo-dark" src="/assets/myworld-logo-dark.svg" alt="MyWorld"><img class="mw-logo-light" src="/assets/myworld-logo.svg" alt="MyWorld"></a><span class="mw-room-label">TOP CELEB</span><a class="mw-action" href="/index.html#notifications" target="_top" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a></header>
+<header class="mw-topbar"><button class="mw-back" id="mwBack" type="button" aria-label="Go back to MyWorld"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h11"/></svg></button><a class="mw-brand" href="/index.html#home" target="_top" aria-label="MyWorld home"><img class="mw-logo-dark" src="/assets/myworld-logo-dark.svg" alt="MyWorld"><img class="mw-logo-light" src="/assets/myworld-logo.svg" alt="MyWorld"></a><span class="mw-room-label">TOP CELEB</span><a class="mw-action" href="/index.html#notifications" target="_top" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a><a class="mw-action" href="/index.html?openMenu=1#home" target="_top" aria-label="Open MyWorld menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a></header>
 <section class="hero"><div class="eyebrow">BUILD YOUR MARKETING PRESENCE</div><h1>Ready-made profiles.<br> Your own audience.</h1><p>Choose a giveaway, job, marketplace or marketing profile. Purchase your own copy, add your contact channels and share a unique link with your customers.</p><div class="hero-tags"><span>✦ Reusable profiles</span><span>✦ Personal sharing links</span><span>✦ Wallet or Paystack</span></div></section>
 <div class="tabs" id="mainTabs"><button class="active" data-tab="browse">Browse profiles</button><button data-tab="mine">My links</button><button data-tab="admin" id="adminTab" hidden>Admin workspace</button></div>
-<section id="browsePane"><div class="toolbar"><input id="search" class="search" type="search" placeholder="Search profile name, giveaway, job, product…"><button class="btn soft" id="refresh">Refresh ↻</button></div><div class="chips" id="categoryChips"></div><div class="section-head tc-listing-heading"><h2>All Listings</h2><div class="tc-listing-actions"><button type="button" class="tc-my-links" id="myLinksShortcut">My Links</button><small id="countLabel">Loading…</small></div></div><div class="grid" id="catalog"></div></section>
+<section id="browsePane"><div class="toolbar"><input id="search" class="search" type="search" placeholder="Search profile name, giveaway, job, product…"><button class="btn soft" id="refresh">Refresh ↻</button></div><div class="chips" id="categoryChips"></div><div class="section-head tc-listing-heading"><h2>Available Profiles</h2><small id="countLabel">Loading profiles…</small></div><div class="grid" id="catalog"></div></section>
 <section id="minePane" hidden><div class="section-head"><h2>My profile links</h2><small>Each link belongs to you</small></div><div id="myInstances" class="table-list"></div></section>
 <section id="adminPane" hidden><section class="tc-admin-room" id="tcRoom-overview"><div class="tc-dashboard-intro"><div><small>CONTROL PANEL</small><h2>Overview</h2><p>Manage each Top Celeb function in its own room.</p></div><span class="tc-live-state"><i></i> SYSTEM READY</span></div><div class="admin-grid" id="adminStats"></div></section>
 <nav class="tc-admin-nav" aria-label="Top Celeb admin rooms">
@@ -158,23 +161,45 @@ $("adminPane").addEventListener("click",e=>{const b=e.target.closest("[data-admi
 function renderBoostRoom(){const select=$("tcBoostInstance"),list=$("tcBoostList");if(!select||!list)return;const current=select.value;select.innerHTML='<option value="">Choose a purchased customer profile</option>'+instances.filter(i=>i.status==="active").map(i=>'<option value="'+esc(i.id)+'">'+esc(i.top_celeb_templates?.name||"Customer profile")+' · '+esc(i.public_slug)+'</option>').join("");if(current)select.value=current;const rows=instances.filter(i=>i.boosted_until&&new Date(i.boosted_until)>new Date());list.innerHTML=rows.length?rows.map(i=>'<div class="admin-row"><div class="admin-row-copy"><strong>'+esc(i.top_celeb_templates?.name||"Customer profile")+'</strong><small>'+esc(i.public_slug)+' · Boost active until '+new Date(i.boosted_until).toLocaleString()+'</small></div><span class="tc-boost-live">BOOSTED</span></div>').join(""):'<div class="empty">No active profile boosts yet.</div>'}
 $("tcBoostForm")?.addEventListener("submit",async e=>{e.preventDefault();const b=$("tcBoostSubmit"),status=$("tcBoostStatus");b.disabled=true;status.textContent="Recording verified boost…";try{const result=await call("admin-boost-profile",{instance_id:$("tcBoostInstance").value,amount_kobo:Math.round(Number($("tcBoostAmount").value)*100),duration_days:Number($("tcBoostDays").value),payment_reference:$("tcBoostReference").value.trim(),payment_verified:$("tcBoostVerified").checked});status.textContent="Boost activated until "+new Date(result.boost.ends_at).toLocaleString()+".";e.currentTarget.reset();await loadAdmin();setAdminRoom("boost")}catch(err){status.textContent=err.message;status.style.color="#c33e56"}finally{b.disabled=false}});
 function editTemplate(id){const t=templates.find(x=>x.id===id);if(!t)return;setAdminRoom("create");$("templateId").value=t.id;$("profileName").value=t.name;$("profileType").value=t.profile_type;$("profileCategory").value=t.top_celeb_categories?.name||"";$("profilePrice").value=(Number(t.price_kobo)/100).toFixed(2);$("profilePhotoUrl").value=t.photo_url||"";$("profileDescription").value=t.description||"";$("maxPurchases").value=t.max_purchases||"";$("availableFrom").value=t.available_from||"";$("availableUntil").value=t.available_until||"";$("profileStatus").value=t.status;$("editorTitle").textContent="Edit reusable profile";renderTypeFields(t.profile_type,t.content||{});window.scrollTo({top:$("templateForm").getBoundingClientRect().top+scrollY-30,behavior:"smooth"})}
-$("search").oninput=renderCatalog;$("refresh").onclick=loadCatalog;$("myLinksShortcut").onclick=()=>tab("mine");
+$("search").oninput=renderCatalog;$("refresh").onclick=loadCatalog;
 async function publicProfile(slug){document.body.classList.add("public-mode");$("appRoot").hidden=true;$("publicRoot").hidden=false;try{const d=await call("public-profile",{slug}),p=d.profile,t=p.top_celeb_templates,c=t.content||{},items=Array.isArray(c.items)?c.items:[];const contactLink=x=>{const v=x.value.trim(),platform=x.platform.toLowerCase();if(platform==="gmail")return /^https?:/i.test(v)?v:"mailto:"+v;if(platform==="phone")return "tel:"+v;if(platform==="whatsapp")return /^https?:/i.test(v)?v:"https://wa.me/"+v.replace(/\D/g,"");if(platform==="signal")return /^https?:/i.test(v)?v:"https://signal.me/#p/"+v.replace(/\D/g,"");if(platform==="website"||platform==="instagram"||platform==="facebook"||platform==="telegram"||platform==="zangi"||platform==="other")return /^https?:/i.test(v)?v:"https://"+v;return v};$("publicRoot").innerHTML='<div class="public-shell"><section class="public-card"><div class="avatar">'+(t.photo_url?'<img src="'+esc(t.photo_url)+'" alt="">':'✦')+'</div><span class="verified">✓ PURCHASED & ACTIVE</span><h1>'+esc(t.name)+'</h1>'+(p.boosted_until&&new Date(p.boosted_until)>new Date()?'<div class="tc-boost-public">✦ BOOSTED PROFILE</div>':'')+(p.verification_status==="approved"&&Number(p.verification_stars)>=1&&Number(p.verification_stars)<=5?'<div class="tc-public-verification" aria-label="MyWorld verified profile"><span class="tc-public-stars">'+('★'.repeat(Number(p.verification_stars)))+('☆'.repeat(5-Number(p.verification_stars)))+'</span><span>MYWORLD VERIFIED</span></div>':'')+'<p>'+esc(t.description)+'</p><div class="public-actions"><button class="btn" id="publicMessage">MESSAGE</button><button class="btn soft" id="publicFollow">＋ FOLLOW</button></div><div class="public-content">'+(t.profile_type==="job"?'<article class="public-item"><h3>'+esc(c.job_title||"Job opportunity")+'</h3><p><b>'+esc(c.salary||"")+'</b><br>'+esc(c.details||"")+'</p></article>':"")+(items.map(i=>'<article class="public-item">'+(i.image_url?'<img src="'+esc(i.image_url)+'" alt="">':'')+'<h3>'+esc(i.caption||"")+'</h3><p>'+esc(i.description||"")+'</p>'+(i.price_naira?'<div class="item-price">'+cash(Number(i.price_naira)*100)+'</div>':'')+'</article>').join(""))+(c.details?'<article class="public-item"><p>'+esc(c.details)+'</p></article>':"")+'</div></section></div><div class="modal show" id="publicMessageModal"><div class="glass-modal"><div class="modal-head"><h2>Choose how to message</h2><button class="x" id="publicClose">×</button></div><p class="muted">Select a contact channel to continue.</p><div id="publicChoices"></div></div></div>';const msgModal=$("publicMessageModal");msgModal.classList.remove("show");$("publicMessage").onclick=()=>msgModal.classList.add("show");$("publicClose").onclick=()=>msgModal.classList.remove("show");msgModal.onclick=e=>{if(e.target===msgModal)msgModal.classList.remove("show")};$("publicChoices").innerHTML=(p.contacts||[]).map(x=>'<a class="message-choice" href="'+esc(contactLink(x))+'" target="_blank" rel="noopener noreferrer">'+esc(x.platform)+'<span>OPEN ↗</span></a>').join("")||'<div class="empty">No contact channels have been configured.</div>';$("publicFollow").onclick=async()=>{const key="tc-visitor";let visitor=localStorage.getItem(key);if(!visitor){visitor=crypto.randomUUID();localStorage.setItem(key,visitor)}const f=await call("follow",{slug,visitor_key:visitor});$("publicFollow").textContent="✓ FOLLOWING · "+f.followers};}catch(e){$("publicRoot").innerHTML='<div class="public-shell"><div class="public-card"><h2>Profile unavailable</h2><p>'+esc(e.message)+'</p></div></div>'}}
-async function start(){const params=new URLSearchParams(location.search),slug=params.get("p");if(slug){await publicProfile(slug);return}if(params.get("payment")==="top-celeb"){const reference=new URLSearchParams(location.search).get("reference")||localStorage.getItem("top-celeb-pending");if(reference&&auth.token){try{const d=await call("paystack-verify",{reference});localStorage.removeItem("top-celeb-pending");if(d.instance){await loadCatalog();tab("mine");configureInstance(d.instance.id,d.instance.public_slug)}}catch(e){alert(e.message)}}}
-const isEmbedded=params.get("embedded")==="1";
-const wantsAdmin=params.get("admin")==="1";
-if(!isEmbedded&&!wantsAdmin)document.body.classList.add("tc-customer-marketplace");
-let isEmbeddedAdmin=false;if(wantsAdmin){try{await call("admin-check");isEmbeddedAdmin=true}catch(e){$("appRoot").hidden=true;document.body.innerHTML='<main role="alert" style="max-width:520px;margin:40px auto;padding:24px;font:600 15px system-ui;color:#172238">Administrator access denied. Sign in with the authorised MyWorld administrator account.</main>';return}}
-if(isEmbedded&&!isEmbeddedAdmin)document.body.classList.add("tc-customer-marketplace");
-$("adminTab").hidden=true;
-if(isEmbedded){
- document.body.classList.add("mw-embedded-room");
- document.querySelector(".bottom-nav")?.setAttribute("hidden","");
- document.querySelector(".mw-topbar")?.setAttribute("hidden","");
- if(wantsAdmin&&!isEmbeddedAdmin){$("appRoot").hidden=true;document.body.innerHTML='<main style="max-width:520px;margin:40px auto;padding:24px;font:600 15px system-ui;color:#172238">Administrator access denied. Open Top Celeb from the MyWorld Admin Dashboard.</main>';return;}
- if(isEmbeddedAdmin){document.body.classList.add("mw-embedded-admin");$("mainTabs").hidden=true;$("browsePane").hidden=true;$("minePane").hidden=true;}else{$("adminPane").hidden=true;}
+async function start(){
+ const params=new URLSearchParams(location.search),slug=params.get("p");
+ if(slug){await publicProfile(slug);return}
+ if(params.get("payment")==="top-celeb"){
+  const reference=params.get("reference")||localStorage.getItem("top-celeb-pending");
+  if(reference&&auth.token){try{const d=await call("paystack-verify",{reference});localStorage.removeItem("top-celeb-pending");if(d.instance){await loadCatalog();tab("mine");configureInstance(d.instance.id,d.instance.public_slug)}}catch(e){console.warn("Top Celeb payment verification:",e.message)}}
+ }
+ const wantsAdmin=params.get("admin")==="1";
+ if(wantsAdmin){
+  document.documentElement.classList.add("tc-admin-boot");
+  document.body.classList.add("tc-admin-boot");
+  if(params.get("embedded")==="1"){
+   document.body.classList.add("mw-embedded-room");
+   document.querySelector(".bottom-nav")?.setAttribute("hidden","");
+   document.querySelector(".mw-topbar")?.setAttribute("hidden","");
+  }
+  $("appRoot").hidden=false;
+  $("mainTabs").hidden=true;
+  $("browsePane").hidden=true;
+  $("minePane").hidden=true;
+  $("adminTab").hidden=true;
+  $("adminPane").hidden=false;
+  try{
+   await call("admin-check");
+   renderTypeFields($("profileType").value);
+   await loadAdmin();
+   setAdminRoom("overview");
+  }catch(e){
+   document.body.innerHTML='<main role="alert" style="max-width:520px;margin:40px auto;padding:24px;font:600 14px system-ui;color:#172238">Administrator access denied. Sign in with the authorised MyWorld administrator account.</main>';
+  }
+  return;
+ }
+ document.body.classList.add("tc-customer-marketplace");
+ $("adminPane").hidden=true;
+ $("adminTab").hidden=true;
+ renderTypeFields($("profileType").value);
+ await loadCatalog();
 }
-$("mwBack")?.addEventListener("click",()=>{if(history.length>1&&document.referrer){history.back();return}location.href="/index.html#home"});
-renderTypeFields($("profileType").value);await loadCatalog();if(isEmbeddedAdmin){tab("admin");setAdminRoom("overview");}}
 start();
 </script></body></html>
