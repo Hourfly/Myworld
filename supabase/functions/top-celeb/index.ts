@@ -44,7 +44,7 @@ Deno.serve(async (req: Request) => {
       const [{ data: templates, error: te }, { data: categories, error: ce }, { data: instances, error: ie }] = await Promise.all([
         admin.from("top_celeb_templates").select("*,top_celeb_categories(name,slug)").order("created_at", { ascending: false }),
         admin.from("top_celeb_categories").select("*").order("name"),
-        admin.from("top_celeb_instances").select("id,template_id,owner_id,public_slug,status,payment_reference,purchased_at,contacts,verification_stars,verification_status,boosted_until,top_celeb_templates(name,profile_type)").order("purchased_at", { ascending: false }).limit(300),
+        admin.from("top_celeb_instances").select("id,template_id,owner_id,public_slug,status,payment_reference,purchased_at,contacts,verification_stars,verification_status,boosted_until,supporters_count,top_celeb_templates(name,profile_type)").order("purchased_at", { ascending: false }).limit(300),
       ]);
       if (te) throw te; if (ce) throw ce; if (ie) throw ie;
       const enriched = await Promise.all((instances || []).map(async (instance: any) => {
@@ -87,25 +87,24 @@ Deno.serve(async (req: Request) => {
     if (action === "admin-boost-profile") {
       requireAdmin();
       const id = clean(body.instance_id, 60);
-      const reference = clean(body.payment_reference, 120);
-      const supporters = Number(body.supporters_count);
-      const amount = supporters * 500;
+      const followers = Number(body.followers_count);
+      const amount = followers * 500;
       const days = 30;
-      if (!id || reference.length < 5 || !Number.isSafeInteger(supporters) || supporters < 1 || supporters > 100000 || body.payment_verified !== true) {
-        return json({ error: "Choose a profile, enter a valid supporter amount and confirm the payment before approval." }, 400);
+      if (!id || !Number.isSafeInteger(followers) || followers < 1 || followers > 100000) {
+        return json({ error: "Select a customer profile and enter a follower amount from 1 to 100,000." }, 400);
       }
       const { data: instance, error: ie } = await admin.from("top_celeb_instances").select("id,owner_id,status,supporters_count").eq("id", id).maybeSingle();
       if (ie) throw ie;
       if (!instance || instance.status !== "active") return json({ error: "The customer profile link is unavailable or suspended." }, 404);
       const now = new Date();
       const { data: boost, error: be } = await admin.from("top_celeb_boosts").insert({
-        instance_id: id, owner_id: instance.owner_id, amount_kobo: amount, supporters_count: supporters, payment_reference: reference,
-        payment_verified: true, duration_days: days, starts_at: now.toISOString(),
+        instance_id: id, owner_id: instance.owner_id, amount_kobo: amount, supporters_count: followers, payment_reference: "ADMIN_APPROVED_" + crypto.randomUUID(),
+        payment_verified: false, duration_days: days, starts_at: now.toISOString(),
         ends_at: new Date(now.getTime() + days * 86400000).toISOString(), status: "active", created_by: user!.id
-      }).select("id,instance_id,amount_kobo,payment_reference,duration_days,starts_at,ends_at,status").single();
+      }).select("id,instance_id,amount_kobo,supporters_count,duration_days,starts_at,ends_at,status").single();
       if (be) throw be;
       const { error: ue } = await admin.from("top_celeb_instances").update({
-        boosted_at: now.toISOString(), boosted_until: boost.ends_at, boosted_by: user!.id, supporters_count: Number(instance.supporters_count || 0) + supporters, updated_at: now.toISOString()
+        boosted_at: now.toISOString(), boosted_until: boost.ends_at, boosted_by: user!.id, supporters_count: Number(instance.supporters_count || 0) + followers, updated_at: now.toISOString()
       }).eq("id", id);
       if (ue) throw ue;
       return json({ success: true, boost, supporters_count: Number(instance.supporters_count || 0) + supporters });
