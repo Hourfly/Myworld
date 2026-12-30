@@ -107,7 +107,7 @@ Deno.serve(async (req: Request) => {
         boosted_at: now.toISOString(), boosted_until: boost.ends_at, boosted_by: user!.id, supporters_count: Number(instance.supporters_count || 0) + followers, updated_at: now.toISOString()
       }).eq("id", id);
       if (ue) throw ue;
-      return json({ success: true, boost, supporters_count: Number(instance.supporters_count || 0) + supporters });
+      return json({ success: true, boost, supporters_count: Number(instance.supporters_count || 0) + followers });
     }
     if (action === "admin-instance-status") {
       requireAdmin();
@@ -216,7 +216,7 @@ Deno.serve(async (req: Request) => {
       if (!data || data.status !== "active") return json({ error: "This profile link is unavailable." }, 404);
       const { count: followerCount, error: followerError } = await admin.from("top_celeb_follows").select("id", { count: "exact", head: true }).eq("instance_id", data.id);
       if (followerError) throw followerError;
-      return json({ profile: data, follower_count: followerCount || 0 });
+      return json({ profile: data, organic_follower_count: followerCount || 0, follower_count: (followerCount || 0) + Number(data.supporters_count || 0), boosted_follower_count: Number(data.supporters_count || 0) });
     }
     if (action === "follow") {
       const slug = clean(body.slug, 100), visitor = clean(body.visitor_key, 100);
