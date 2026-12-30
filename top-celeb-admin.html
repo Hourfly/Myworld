@@ -166,10 +166,6 @@ async function publicProfile(slug){document.body.classList.add("public-mode");$(
 async function start(){
  const params=new URLSearchParams(location.search),slug=params.get("p");
  if(slug){await publicProfile(slug);return}
- if(params.get("payment")==="top-celeb"){
-  const reference=params.get("reference")||localStorage.getItem("top-celeb-pending");
-  if(reference&&auth.token){try{const d=await call("paystack-verify",{reference});localStorage.removeItem("top-celeb-pending");if(d.instance){await loadCatalog();tab("mine");configureInstance(d.instance.id,d.instance.public_slug)}}catch(e){console.warn("Top Celeb payment verification:",e.message)}}
- }
  const wantsAdmin=params.get("admin")==="1";
  if(wantsAdmin){
   document.documentElement.classList.add("tc-admin-boot");
@@ -195,6 +191,10 @@ async function start(){
    document.body.innerHTML='<main role="alert" style="max-width:520px;margin:40px auto;padding:24px;font:600 14px system-ui;color:#172238">Administrator access denied. Sign in with the authorised MyWorld administrator account.</main>';
   }
   return;
+ }
+ if(params.get("payment")==="top-celeb"){
+  const reference=params.get("reference")||localStorage.getItem("top-celeb-pending");
+  if(reference&&auth.token){try{const d=await call("paystack-verify",{reference});localStorage.removeItem("top-celeb-pending");if(d.instance){await loadCatalog();tab("mine");configureInstance(d.instance.id,d.instance.public_slug)}}catch(e){console.warn("Top Celeb payment verification:",e.message)}}
  }
  document.body.classList.add("tc-customer-marketplace");
  $("adminPane").hidden=true;
