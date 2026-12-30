@@ -107,7 +107,7 @@ Deno.serve(async (req: Request) => {
         boosted_at: now.toISOString(), boosted_until: boost.ends_at, boosted_by: user!.id, supporters_count: Number(instance.supporters_count || 0) + followers, updated_at: now.toISOString()
       }).eq("id", id);
       if (ue) throw ue;
-      return json({ success: true, boost, supporters_count: Number(instance.supporters_count || 0) + followers });
+      return json({ success: true, boost, followers_count: Number(instance.supporters_count || 0) + followers, amount_naira: amount / 100 });
     }
     if (action === "admin-instance-status") {
       requireAdmin();
