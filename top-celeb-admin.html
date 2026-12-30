@@ -84,7 +84,7 @@ body.tc-customer-marketplace .tc-seller-card:active .tc-seller-avatar{transform:
 </style>
 <style id="tc-admin-boot-style">
 html.tc-admin-boot body .hero,html.tc-admin-boot body #mainTabs,html.tc-admin-boot body #browsePane,html.tc-admin-boot body #minePane{display:none!important}
-html.tc-admin-boot body #adminPane{display:block!important}
+html.tc-admin-boot:not(.tc-admin-ready) body #adminPane{display:none!important}html.tc-admin-ready body #adminPane{display:block!important}
 </style><script>if(new URLSearchParams(location.search).get("admin")==="1")document.documentElement.classList.add("tc-admin-boot")</script></head>
 <body><div id="publicRoot" hidden></div>
 <div class="shell" id="appRoot">
@@ -187,6 +187,7 @@ async function start(){
   $("adminPane").hidden=false;
   try{
    await call("admin-check");
+   document.documentElement.classList.add("tc-admin-ready");
    renderTypeFields($("profileType").value);
    await loadAdmin();
    setAdminRoom("overview");
