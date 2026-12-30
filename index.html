@@ -1514,7 +1514,10 @@ c.messages.forEach((m,i)=>{const row=document.createElement('div');row.className
 
  if(id==='top-celeb'){
   if(mwAdminLiveTimer){clearInterval(mwAdminLiveTimer);mwAdminLiveTimer=null;}
-  target.innerHTML='<div id="mwTopCelebAdmin">'+head+'<section class="mw-tc-admin-frame"><iframe title="Top Celeb administration dashboard" src="/top-celeb-admin.html?admin=1&embedded=1&v=tc-admin-native-5" loading="eager" style="display:block;width:100%;height:calc(100dvh - 190px);min-height:760px;border:0;background:transparent"></iframe></section></div>';
+  target.innerHTML='<div id="mwTopCelebAdmin">'+head+'<section class="mw-tc-admin-frame"><div id="mwTopCelebAdminFrameHost"></div></section></div>';
+  const tcFrame=ensureTopCelebAdminFrame(),tcHost=target.querySelector('#mwTopCelebAdminFrameHost');
+  tcFrame.style.cssText='display:block;width:100%;height:calc(100dvh - 190px);min-height:760px;border:0;background:transparent;opacity:1;visibility:visible;pointer-events:auto;position:relative;left:auto;top:auto';
+  tcHost.appendChild(tcFrame);
   return;
  }
  if(id==='projects'){
