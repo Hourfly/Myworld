@@ -88,26 +88,27 @@ Deno.serve(async (req: Request) => {
       requireAdmin();
       const id = clean(body.instance_id, 60);
       const reference = clean(body.payment_reference, 120);
-      const amount = Number(body.amount_kobo);
-      const days = Number(body.duration_days);
-      if (!id || reference.length < 5 || !Number.isSafeInteger(amount) || amount < 100 || !Number.isInteger(days) || days < 1 || days > 90 || body.payment_verified !== true) {
-        return json({ error: "Enter a valid buyer profile, confirmed payment reference, amount and duration. Only activate after verifying payment." }, 400);
+      const supporters = Number(body.supporters_count);
+      const amount = supporters * 500;
+      const days = 30;
+      if (!id || reference.length < 5 || !Number.isSafeInteger(supporters) || supporters < 1 || supporters > 100000 || body.payment_verified !== true) {
+        return json({ error: "Choose a profile, enter a valid supporter amount and confirm the payment before approval." }, 400);
       }
-      const { data: instance, error: ie } = await admin.from("top_celeb_instances").select("id,owner_id,status").eq("id", id).maybeSingle();
+      const { data: instance, error: ie } = await admin.from("top_celeb_instances").select("id,owner_id,status,supporters_count").eq("id", id).maybeSingle();
       if (ie) throw ie;
       if (!instance || instance.status !== "active") return json({ error: "The customer profile link is unavailable or suspended." }, 404);
       const now = new Date();
       const { data: boost, error: be } = await admin.from("top_celeb_boosts").insert({
-        instance_id: id, owner_id: instance.owner_id, amount_kobo: amount, payment_reference: reference,
+        instance_id: id, owner_id: instance.owner_id, amount_kobo: amount, supporters_count: supporters, payment_reference: reference,
         payment_verified: true, duration_days: days, starts_at: now.toISOString(),
         ends_at: new Date(now.getTime() + days * 86400000).toISOString(), status: "active", created_by: user!.id
       }).select("id,instance_id,amount_kobo,payment_reference,duration_days,starts_at,ends_at,status").single();
       if (be) throw be;
       const { error: ue } = await admin.from("top_celeb_instances").update({
-        boosted_at: now.toISOString(), boosted_until: boost.ends_at, boosted_by: user!.id, updated_at: now.toISOString()
+        boosted_at: now.toISOString(), boosted_until: boost.ends_at, boosted_by: user!.id, supporters_count: Number(instance.supporters_count || 0) + supporters, updated_at: now.toISOString()
       }).eq("id", id);
       if (ue) throw ue;
-      return json({ success: true, boost });
+      return json({ success: true, boost, supporters_count: Number(instance.supporters_count || 0) + supporters });
     }
     if (action === "admin-instance-status") {
       requireAdmin();
@@ -211,10 +212,12 @@ Deno.serve(async (req: Request) => {
     }
     if (action === "public-profile") {
       const slug = clean(body.slug, 100);
-      const { data, error } = await admin.from("top_celeb_instances").select("id,public_slug,contacts,status,verification_stars,verification_status,verified_at,boosted_until,top_celeb_templates(name,profile_type,photo_url,description,content,top_celeb_categories(name))").eq("public_slug", slug).maybeSingle();
+      const { data, error } = await admin.from("top_celeb_instances").select("id,public_slug,contacts,status,verification_stars,verification_status,verified_at,boosted_until,supporters_count,top_celeb_templates(name,profile_type,photo_url,description,content,top_celeb_categories(name))").eq("public_slug", slug).maybeSingle();
       if (error) throw error;
       if (!data || data.status !== "active") return json({ error: "This profile link is unavailable." }, 404);
-      return json({ profile: data });
+      const { count: followerCount, error: followerError } = await admin.from("top_celeb_follows").select("id", { count: "exact", head: true }).eq("instance_id", data.id);
+      if (followerError) throw followerError;
+      return json({ profile: data, follower_count: followerCount || 0 });
     }
     if (action === "follow") {
       const slug = clean(body.slug, 100), visitor = clean(body.visitor_key, 100);
