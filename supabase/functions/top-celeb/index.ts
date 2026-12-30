@@ -44,7 +44,7 @@ Deno.serve(async (req: Request) => {
       const [{ data: templates, error: te }, { data: categories, error: ce }, { data: instances, error: ie }] = await Promise.all([
         admin.from("top_celeb_templates").select("*,top_celeb_categories(name,slug)").order("created_at", { ascending: false }),
         admin.from("top_celeb_categories").select("*").order("name"),
-        admin.from("top_celeb_instances").select("id,template_id,owner_id,public_slug,status,payment_reference,purchased_at,contacts,verification_stars,verification_status,boosted_until,supporters_count,top_celeb_templates(name,profile_type)").order("purchased_at", { ascending: false }).limit(300),
+        admin.from("top_celeb_instances").select("id,template_id,owner_id,public_slug,status,payment_reference,purchased_at,contacts,verification_stars,verification_status,boosted_until,supporters_count,boosted_likes_count,top_celeb_templates(name,profile_type)").order("purchased_at", { ascending: false }).limit(300),
       ]);
       if (te) throw te; if (ce) throw ce; if (ie) throw ie;
       const enriched = await Promise.all((instances || []).map(async (instance: any) => {
@@ -108,6 +108,18 @@ Deno.serve(async (req: Request) => {
       }).eq("id", id);
       if (ue) throw ue;
       return json({ success: true, boost, followers_count: Number(instance.supporters_count || 0) + followers, amount_naira: amount / 100 });
+    }
+    if (action === "admin-boost-likes") {
+      requireAdmin();
+      const id = clean(body.instance_id, 60), likes = Number(body.likes_count), amount = likes * 300;
+      if (!id || !Number.isSafeInteger(likes) || likes < 1 || likes > 100000) return json({ error: "Select a customer profile and enter a like amount from 1 to 100,000." }, 400);
+      const { data: instance, error: ie } = await admin.from("top_celeb_instances").select("id,status,boosted_likes_count").eq("id", id).maybeSingle();
+      if (ie) throw ie;
+      if (!instance || instance.status !== "active") return json({ error: "The customer profile link is unavailable or suspended." }, 404);
+      const total = Number(instance.boosted_likes_count || 0) + likes;
+      const { error: ue } = await admin.from("top_celeb_instances").update({ boosted_likes_count: total, updated_at: new Date().toISOString() }).eq("id", id);
+      if (ue) throw ue;
+      return json({ success: true, boosted_likes_count: total, amount_naira: amount / 100 });
     }
     if (action === "admin-instance-status") {
       requireAdmin();
@@ -203,20 +215,47 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
       return json({ success: true, public_slug: data.public_slug });
     }
+    if (action === "save-profile") {
+      requireUser();
+      const id = clean(body.instance_id, 60);
+      const { data: owned, error: oe } = await admin.from("top_celeb_instances").select("id,custom_content").eq("id", id).eq("owner_id", user!.id).eq("status", "active").maybeSingle();
+      if (oe) throw oe;
+      if (!owned) return json({ error: "This private profile workspace is unavailable." }, 404);
+      const current = owned.custom_content && typeof owned.custom_content === "object" ? owned.custom_content : {};
+      const next = {
+        display_name: clean(body.display_name, 120),
+        display_description: clean(body.display_description, 1500),
+        intro: clean(body.intro, 2000),
+        photo_url: clean(body.photo_url, 2000),
+        items: Array.isArray(body.items) ? body.items.slice(0, 40).map((x: any) => ({
+          id: clean(x.id, 80) || crypto.randomUUID(), caption: clean(x.caption, 120),
+          description: clean(x.description, 700), image_url: clean(x.image_url, 2000),
+          price_naira: Math.max(0, Math.min(100000000, Number(x.price_naira) || 0)),
+          category: clean(x.category, 50) || "General", cta_label: clean(x.cta_label, 30) || "GET IT"
+        })).filter((x: any) => x.caption || x.description || x.image_url) : Array.isArray(current.items) ? current.items : []
+      };
+      const { error } = await admin.from("top_celeb_instances").update({ custom_content: next, updated_at: new Date().toISOString() }).eq("id", id).eq("owner_id", user!.id);
+      if (error) throw error;
+      return json({ success: true, custom_content: next });
+    }
     if (action === "my-instances") {
       requireUser();
-      const { data, error } = await admin.from("top_celeb_instances").select("id,template_id,public_slug,contacts,status,purchased_at,top_celeb_templates(name,profile_type,photo_url,description,content)").eq("owner_id", user!.id).order("purchased_at", { ascending: false });
+      const { data, error } = await admin.from("top_celeb_instances").select("id,template_id,public_slug,contacts,custom_content,boosted_likes_count,status,purchased_at,top_celeb_templates(name,profile_type,photo_url,description,content)").eq("owner_id", user!.id).order("purchased_at", { ascending: false });
       if (error) throw error;
       return json({ instances: data || [] });
     }
     if (action === "public-profile") {
       const slug = clean(body.slug, 100);
-      const { data, error } = await admin.from("top_celeb_instances").select("id,public_slug,contacts,status,verification_stars,verification_status,verified_at,boosted_until,supporters_count,top_celeb_templates(name,profile_type,photo_url,description,content,top_celeb_categories(name))").eq("public_slug", slug).maybeSingle();
+      const { data, error } = await admin.from("top_celeb_instances").select("id,public_slug,contacts,status,verification_stars,verification_status,verified_at,boosted_until,supporters_count,boosted_likes_count,custom_content,top_celeb_templates(name,profile_type,photo_url,description,content,top_celeb_categories(name))").eq("public_slug", slug).maybeSingle();
       if (error) throw error;
       if (!data || data.status !== "active") return json({ error: "This profile link is unavailable." }, 404);
-      const { count: followerCount, error: followerError } = await admin.from("top_celeb_follows").select("id", { count: "exact", head: true }).eq("instance_id", data.id);
-      if (followerError) throw followerError;
-      return json({ profile: data, organic_follower_count: followerCount || 0, follower_count: (followerCount || 0) + Number(data.supporters_count || 0), boosted_follower_count: Number(data.supporters_count || 0) });
+      const [{ count: followerCount, error: followerError }, { count: likeCount, error: likeError }] = await Promise.all([
+        admin.from("top_celeb_follows").select("id", { count: "exact", head: true }).eq("instance_id", data.id),
+        admin.from("top_celeb_likes").select("id", { count: "exact", head: true }).eq("instance_id", data.id)
+      ]);
+      if (followerError) throw followerError; if (likeError) throw likeError;
+      const custom = data.custom_content && typeof data.custom_content === "object" ? data.custom_content : {};
+      return json({ profile: data, custom_content: custom, organic_follower_count: followerCount || 0, follower_count: (followerCount || 0) + Number(data.supporters_count || 0), boosted_follower_count: Number(data.supporters_count || 0), organic_likes: likeCount || 0, boosted_likes: Number(data.boosted_likes_count || 0), likes: (likeCount || 0) + Number(data.boosted_likes_count || 0) });
     }
     if (action === "follow") {
       const slug = clean(body.slug, 100), visitor = clean(body.visitor_key, 100);
