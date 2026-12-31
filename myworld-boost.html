@@ -59,6 +59,31 @@ html[data-theme=light] .bottom-nav .tab.active{background:#E8EAF8}
 @media(min-width:720px){.shell{padding-bottom:30px}.bottom-nav{display:none}}
 @media(max-width:420px){.shell{padding-left:14px;padding-right:14px}.brand img{width:155px;max-width:43vw}.topbar{margin-bottom:18px}}
 
+
+.location-sheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:16px 12px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(7,16,35,.34),rgba(7,16,35,0));opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s ease}
+.location-sheet.visible{opacity:1;visibility:visible}
+.location-card{width:min(100%,430px);padding:10px 22px 18px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:28px;background:var(--surface);color:var(--ink);box-shadow:0 18px 55px rgba(0,0,0,.22);text-align:center;pointer-events:auto;transform:translateY(115%);transition:transform .48s cubic-bezier(.2,.85,.25,1);will-change:transform}
+.location-sheet.visible .location-card{transform:translateY(0)}
+.location-grabber{width:38px;height:5px;border-radius:9px;background:var(--muted);opacity:.35;margin:2px auto 20px}
+.location-icon-wrap{position:relative;width:76px;height:76px;margin:0 auto 15px;border-radius:24px;background:color-mix(in srgb,var(--brand) 13%,var(--surface));display:grid;place-items:center;color:var(--brand);overflow:hidden}
+.location-pin{font-size:42px;line-height:1;transition:transform .3s ease,opacity .25s ease}
+.location-success{position:absolute;inset:0;display:grid;place-items:center;background:#16a36a;color:white;transform:scale(.25);opacity:0;border-radius:50%;transition:transform .42s cubic-bezier(.2,.9,.25,1.25),opacity .25s ease,border-radius .3s ease}
+.location-success svg{width:38px;height:38px;stroke-dasharray:30;stroke-dashoffset:30}
+.location-sheet.success .location-icon-wrap{background:#16a36a;animation:locationPulse .55s ease}
+.location-sheet.success .location-pin{opacity:0;transform:scale(.5)}
+.location-sheet.success .location-success{opacity:1;transform:scale(1);border-radius:24px}
+.location-sheet.success .location-success svg{animation:locationDraw .55s .12s ease forwards}
+.location-card h2{font-size:21px;letter-spacing:-.45px;margin:0 0 9px}
+.location-card p{font-size:14px;line-height:1.55;color:var(--muted);margin:0 auto 12px;max-width:340px}
+.location-status{font-size:12px;color:var(--muted);min-height:18px;margin-bottom:14px}
+.location-primary,.location-secondary{width:100%;min-height:50px;border-radius:15px;font-size:15px;font-weight:750}
+.location-primary{border:0;background:var(--brand);color:var(--brand-ink)}
+.location-primary:disabled{opacity:.65}
+.location-secondary{margin-top:8px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+@keyframes locationDraw{to{stroke-dashoffset:0}}
+@keyframes locationPulse{0%{transform:scale(.88)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.location-card,.location-sheet,.location-pin,.location-success{transition:none!important;animation:none!important}.location-success svg{stroke-dashoffset:0}}
+
 </style>
 </head>
 <body>
@@ -167,12 +192,15 @@ html[data-theme=light] .bottom-nav .tab.active{background:#E8EAF8}
 
 <div class="modal" id="pickerModal" aria-hidden="true"><div class="modal-card"><div class="modal-head"><h3 id="pickerTitle">Choose category</h3><button class="modal-close" id="modalClose" type="button" aria-label="Close">×</button></div><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="pickerSearch" type="search" placeholder="Search options"></label><div class="option-list" id="pickerOptions"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div id="locationPrompt" style="display:none;position:fixed;inset:0;z-index:9999;background:transparent;padding:0;align-items:center;justify-content:center;pointer-events:none;inset:auto 12px calc(var(--nav) + 14px) auto">
- <section style="width:min(calc(100vw - 24px),340px);background:var(--surface,#fff);color:var(--ink,#152238);border:1px solid var(--line,#dce3ed);border-radius:18px;padding:16px;box-shadow:0 12px 35px #0003;pointer-events:auto">
-  <div style="font-size:30px;margin-bottom:10px">📍</div><h2 style="margin:0 0 8px;font-size:21px">Set your local currency</h2>
-  <p style="margin:0 0 18px;line-height:1.55;color:var(--muted,#64748b)">Allow location access so MyWorld Boost can identify your country and show prices in your local currency. We use your location only to determine your country; precise coordinates are not saved.</p>
-  <button id="allowLocation" style="width:100%;padding:14px;border:0;border-radius:13px;background:var(--accent,#1769e0);color:white;font-weight:700">Allow location</button>
-  <button id="skipLocation" style="width:100%;padding:12px;margin-top:8px;border:1px solid var(--line,#dce3ed);border-radius:13px;background:transparent;color:inherit">Continue without location</button>
+<div id="locationPrompt" class="location-sheet" aria-hidden="true">
+ <section class="location-card" role="dialog" aria-modal="false" aria-labelledby="locationTitle">
+  <div class="location-grabber"></div>
+  <div class="location-icon-wrap"><span class="location-pin">⌖</span><span class="location-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span></div>
+  <h2 id="locationTitle">Set your local currency</h2>
+  <p id="locationMessage">Allow location access so MyWorld Boost can identify your country and show prices in your local currency. Your precise coordinates are not saved.</p>
+  <div class="location-status" id="locationStatus" aria-live="polite">Your location is only used to identify your country.</div>
+  <button id="allowLocation" class="location-primary" type="button">Allow location</button>
+  <button id="skipLocation" class="location-secondary" type="button">Not now</button>
  </section>
 </div>
 
@@ -202,7 +230,7 @@ let detectedCountry=localStorage.getItem('myworld-boost-country')||'';
 function currencyForCountry(code){return COUNTRY_CURRENCY[String(code||'').toUpperCase()]||'NGN'}
 async function applyCountry(code){if(!code)return;detectedCountry=String(code).toUpperCase();try{localStorage.setItem('myworld-boost-country',detectedCountry)}catch(_){}displayCurrency=currencyForCountry(detectedCountry);if(displayCurrency==='NGN'){fxRates={NGN:1};fxReady=true;updateEstimate();return}try{const r=await fetch('https://open.er-api.com/v6/latest/NGN');const d=await r.json();if(d.result==='success'&&d.rates&&Number(d.rates[displayCurrency])>0){fxRates=d.rates;fxReady=true}else throw Error('FX unavailable')}catch(_){displayCurrency='NGN';fxRates={NGN:1};fxReady=false;toast('Local exchange rate unavailable. Showing NGN to avoid an incorrect USD charge.')}updateEstimate()}
 async function loadPricing(){try{pricing=await api('settings');const code=detectedCountry||pricing.country_code||'NG';await applyCountry(code)}catch(e){displayCurrency='NGN';fxRates={NGN:1};fxReady=true;updateEstimate();toast('Using NGN until your country can be confirmed.')}}
-function requestLocation(){const modal=$('locationPrompt');if(!modal)return;modal.style.display='flex';$('skipLocation').onclick=()=>{modal.style.display='none';loadPricing()};$('allowLocation').onclick=()=>{if(!navigator.geolocation){toast('Location is not supported in this browser.');modal.style.display='none';loadPricing();return}$('allowLocation').disabled=true;$('allowLocation').textContent='Checking location…';navigator.geolocation.getCurrentPosition(async pos=>{try{const url='https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+encodeURIComponent(pos.coords.latitude)+'&longitude='+encodeURIComponent(pos.coords.longitude)+'&localityLanguage=en';const r=await fetch(url);const d=await r.json();if(!d.countryCode)throw Error('Country could not be identified');await applyCountry(d.countryCode);toast('Country detected: '+d.countryName+' · '+displayCurrency)}catch(e){toast('Could not confirm your country. Using network-based country detection.');await loadPricing()}finally{modal.style.display='none';$('allowLocation').disabled=false;$('allowLocation').textContent='Allow location'}},err=>{modal.style.display='none';$('allowLocation').disabled=false;$('allowLocation').textContent='Allow location';toast(err.code===1?'Location permission was declined. You can enable it in Safari settings.':'Location unavailable. Using network-based country detection.');loadPricing()},{enableHighAccuracy:false,timeout:12000,maximumAge:600000})};}
+function requestLocation(){const modal=$('locationPrompt'),card=modal?.querySelector('.location-card'),btn=$('allowLocation'),title=$('locationTitle'),message=$('locationMessage'),status=$('locationStatus');if(!modal)return;modal.classList.remove('success');modal.classList.add('visible');modal.setAttribute('aria-hidden','false');$('skipLocation').onclick=()=>{modal.classList.remove('visible');modal.setAttribute('aria-hidden','true');loadPricing()};btn.onclick=()=>{if(!navigator.geolocation){status.textContent='Location is not supported in this browser.';return}btn.disabled=true;btn.textContent='Finding your country…';status.textContent='Waiting for location permission…';navigator.geolocation.getCurrentPosition(async pos=>{try{status.textContent='Confirming your country…';const url='https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+encodeURIComponent(pos.coords.latitude)+'&longitude='+encodeURIComponent(pos.coords.longitude)+'&localityLanguage=en';const r=await fetch(url);const d=await r.json();if(!d.countryCode)throw Error('Country could not be identified');await applyCountry(d.countryCode);modal.classList.add('success');title.textContent='Location confirmed!';message.textContent='MyWorld Boost is now showing prices in '+displayCurrency+'.';status.textContent='✓ Country detected successfully';btn.textContent='Done';btn.disabled=false;btn.onclick=()=>{modal.classList.remove('visible');modal.setAttribute('aria-hidden','true')};$('skipLocation').style.display='none';setTimeout(()=>{modal.classList.remove('visible');modal.setAttribute('aria-hidden','true')},1700)}catch(e){status.textContent='Could not confirm your country. Please try again.';btn.disabled=false;btn.textContent='Try again';loadPricing()}},err=>{status.textContent=err.code===1?'Location permission was declined. You can enable it in browser settings.':'Location unavailable. Please try again.';btn.disabled=false;btn.textContent='Try again';loadPricing()},{enableHighAccuracy:false,timeout:12000,maximumAge:600000})};}
 
 function updateEstimate(){if(!service)return;const qty=Number($('quantity').value);if(!Number.isInteger(qty)||qty<service.min||qty>service.max){$('charge').textContent='Enter '+service.min.toLocaleString()+'–'+service.max.toLocaleString();return}const naira=(Number(service.rate)*qty/1000)*(1+Number(pricing.markup_percent)/100);const converted=naira*(Number(fxRates[displayCurrency])||0);$('charge').textContent=converted>0?new Intl.NumberFormat(undefined,{style:'currency',currency:displayCurrency,maximumFractionDigits:2}).format(converted):new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:2}).format(naira)}
 async function loadCatalogue(){try{const d=await api('services');services=d.services||[];$('serviceCount').textContent=services.length;$('platformCount').textContent='15 platforms · '+services.length+' services';connection(true,'Sproute services are ready from MyWorld’s saved catalogue.');renderCatalogue()}catch(e){connection(false,'The saved service catalogue could not be reached. Please try again shortly.')}}
