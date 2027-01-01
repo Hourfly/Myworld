@@ -269,6 +269,10 @@ html[data-theme="light"]{--mw-glass-line:rgba(255,255,255,.78);--mw-glass-shadow
 @media(max-width:520px){.app{padding-left:14px;padding-right:14px}.app .room{min-height:126px;border-radius:17px}.app .panel{padding:16px;border-radius:18px}.app .section-heading{gap:8px}}
 @media(prefers-reduced-motion:reduce){.app .room,.app .icon-btn,.app .menu-close,.app .action,.menu-link{transition:none}}
 
+
+/* Preserve semantic button variants while sharing the new visual language */
+.app .action.secondary{background:color-mix(in srgb,var(--card) 84%,transparent);color:var(--text);border:1px solid var(--mw-glass-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.app .action.danger{background:linear-gradient(135deg,#9f405d,#6f2949);color:#fff;border:1px solid rgba(255,255,255,.18)}
 </style>
 
 <style id="mw-diagnostics-style">
