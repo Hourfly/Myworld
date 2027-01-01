@@ -1,0 +1,81 @@
+/* MyWorld shared navigation system — one consistent floating glass bar across app rooms. */
+.bottom-nav{
+  position:fixed!important;
+  z-index:1000!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  transform:translateX(-50%)!important;
+  width:min(680px,calc(100% - 24px))!important;
+  max-width:680px!important;
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:center!important;
+  gap:6px!important;
+  padding:7px 9px!important;
+  border:1px solid rgba(160,180,255,.28)!important;
+  border-radius:23px!important;
+  border-bottom:1px solid rgba(160,180,255,.28)!important;
+  background:linear-gradient(125deg,rgba(30,42,76,.88),rgba(19,29,53,.82) 55%,rgba(19,65,76,.82))!important;
+  -webkit-backdrop-filter:blur(24px) saturate(165%)!important;
+  backdrop-filter:blur(24px) saturate(165%)!important;
+  box-shadow:0 12px 38px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.bottom-nav[hidden],.mw-embedded-room .bottom-nav,body.public-mode .bottom-nav{display:none!important}
+.bottom-nav .tab{
+  min-width:0!important;
+  min-height:50px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:4px!important;
+  padding:5px 3px!important;
+  border:1px solid transparent!important;
+  border-radius:16px!important;
+  background:transparent!important;
+  color:rgba(224,232,250,.68)!important;
+  font-size:10px!important;
+  font-weight:700!important;
+  line-height:1.1!important;
+  text-align:center!important;
+  text-decoration:none!important;
+  white-space:nowrap!important;
+  transition:background .18s ease,color .18s ease,transform .18s ease!important;
+}
+.bottom-nav .tab svg{
+  display:block!important;
+  width:21px!important;
+  height:21px!important;
+  flex:0 0 21px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.8!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  filter:drop-shadow(0 2px 5px rgba(89,145,255,.18))!important;
+}
+.bottom-nav .tab.active,.bottom-nav .tab[aria-current="page"]{
+  border-color:rgba(150,177,255,.22)!important;
+  background:linear-gradient(135deg,rgba(116,128,255,.32),rgba(67,205,197,.20))!important;
+  color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 15px rgba(61,104,190,.15)!important;
+}
+html[data-theme="light"] .bottom-nav,html[data-theme=light] .bottom-nav{
+  border-color:rgba(120,139,190,.28)!important;
+  background:linear-gradient(125deg,rgba(255,255,255,.91),rgba(239,244,255,.88) 55%,rgba(231,250,248,.88))!important;
+  box-shadow:0 12px 34px rgba(36,53,91,.16),inset 0 1px 0 rgba(255,255,255,.9)!important;
+}
+html[data-theme="light"] .bottom-nav .tab,html[data-theme=light] .bottom-nav .tab{color:#65718b!important}
+html[data-theme="light"] .bottom-nav .tab.active,html[data-theme=light] .bottom-nav .tab.active,
+html[data-theme="light"] .bottom-nav .tab[aria-current="page"],html[data-theme=light] .bottom-nav .tab[aria-current="page"]{
+  color:#26365d!important;
+  background:linear-gradient(135deg,rgba(127,137,255,.19),rgba(69,194,183,.17))!important;
+  border-color:rgba(115,133,205,.2)!important;
+}
+@media(max-width:380px){
+  .bottom-nav{width:calc(100% - 16px)!important;gap:3px!important;padding:6px!important;border-radius:20px!important}
+  .bottom-nav .tab{min-height:47px!important;font-size:9px!important;gap:3px!important}
+  .bottom-nav .tab svg{width:19px!important;height:19px!important;flex-basis:19px!important}
+}
+@media(prefers-reduced-motion:reduce){.bottom-nav .tab{transition:none!important}}
