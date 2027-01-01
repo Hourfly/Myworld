@@ -199,6 +199,41 @@ html[data-theme="light"] .community-link.announcement{background:linear-gradient
 .mw-notice-sheet h2{font-size:21px;margin:7px 0 12px}.mw-notice-body{font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.mw-notice-actions{display:flex;gap:10px;margin-top:22px}.mw-notice-actions>*{flex:1}
 .mw-push-sheet{text-align:center;padding-top:26px}.mw-push-art{width:68px;height:68px;margin:4px auto 14px;display:grid;place-items:center;background:var(--soft);border-radius:22px;font-size:31px}.mw-push-sheet p{font-size:13px;color:var(--muted);line-height:1.6}.mw-push-sheet .mw-notice-actions{margin-top:22px}
 
+
+/* MyWorld 2028 floating glass navigation — visual-only override */
+:root{--nav-h:88px}
+.bottom-nav{
+  position:fixed;z-index:1000;left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);width:min(680px,calc(100% - 28px));
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;
+  padding:8px;border:1px solid rgba(255,255,255,.24);border-radius:26px;
+  border-bottom:1px solid rgba(255,255,255,.24);
+  background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(135,151,255,.12) 48%,rgba(79,209,197,.13));
+  -webkit-backdrop-filter:blur(26px) saturate(175%);backdrop-filter:blur(26px) saturate(175%);
+  box-shadow:0 16px 44px rgba(4,9,28,.28),inset 0 1px 0 rgba(255,255,255,.26);
+  isolation:isolate;
+}
+.bottom-nav:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(115deg,rgba(166,153,255,.8),rgba(255,255,255,.18),rgba(79,209,197,.72));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:-1}
+.tab{
+  position:relative;min-width:0;min-height:58px;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;gap:4px;padding:6px 3px;
+  border:1px solid transparent;border-radius:19px;background:transparent;
+  color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.015em;
+  transition:background .22s ease,color .22s ease,transform .22s ease,box-shadow .22s ease;
+}
+.tab svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 5px rgba(80,100,190,.12));transition:transform .22s ease}
+.tab.active,.tab.active:hover{
+  color:#fff;background:linear-gradient(135deg,#7567E8 0%,#6E8CF4 52%,#39BEB6 100%);
+  border-color:rgba(255,255,255,.3);box-shadow:0 7px 18px rgba(91,104,222,.32),inset 0 1px 0 rgba(255,255,255,.3);
+}
+html[data-theme="light"] .bottom-nav{border-color:rgba(255,255,255,.82);background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(225,231,255,.68) 52%,rgba(211,248,243,.72));box-shadow:0 14px 38px rgba(47,61,112,.18),inset 0 1px 0 rgba(255,255,255,.9)}
+html[data-theme="light"] .tab{color:#65718A}
+html[data-theme="light"] .tab.active,html[data-theme="light"] .tab.active:hover{color:#fff;background:linear-gradient(135deg,#7567E8 0%,#6E8CF4 52%,#39BEB6 100%)}
+.tab:active{transform:scale(.96)}
+@media(min-width:700px){.bottom-nav{bottom:18px;width:min(620px,calc(100% - 40px))}}
+@media(max-width:380px){.bottom-nav{width:calc(100% - 20px);gap:3px;padding:6px;border-radius:22px}.tab{min-height:54px;font-size:9px}.tab svg{width:20px;height:20px}}
+@media(prefers-reduced-motion:reduce){.tab,.tab svg{transition:none}}
+
 </style>
 
 <style id="mw-diagnostics-style">
